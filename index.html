@@ -4,12 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dawit Sharon</title>
+    <title>Dawit Sharon, video editor for UGC and short-form ads</title>
 
     <!-- Dark is the default; a visitor's own choice (the switch at the bottom left) is remembered -->
     <script>
         try {
-            // ?theme=light (or dark) in the address picks one for a shared link
             const q = new URLSearchParams(location.search).get('theme');
             const t = q === 'light' || q === 'dark' ? q : localStorage.getItem('theme');
             if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -17,34 +16,27 @@
     </script>
     <meta name="theme-color" content="#0f1012">
 
-    <!-- SEO -->
-    <meta name="description" content="Dawit Sharon: writer, programmer and producer in Addis Ababa.">
+    <meta name="description" content="Dawit Sharon, video editor for UGC and short-form ads on Meta and TikTok. 340+ UGC ads edited, three hooks on every ad.">
     <meta name="author" content="Dawit Sharon">
 
-    <!-- Open Graph (Facebook, LinkedIn, WhatsApp, Telegram, etc.) -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://dawit-sh.github.io/">
-    <meta property="og:title" content="yes, it's ANOTHER portfolio.">
-    <meta property="og:description" content="Dawit Sharon, but at least this one has good taste.">
-    <meta property="og:image" content="https://dawit-sh.github.io/assets/og-preview.jpg">
+    <meta property="og:url" content="https://dawitsh.dev/">
+    <meta property="og:title" content="Dawit Sharon, video editor">
+    <meta property="og:description" content="UGC and short-form ads for Meta and TikTok. 340+ ads edited.">
+    <meta property="og:image" content="https://dawitsh.dev/assets/og-preview.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="yes, it's ANOTHER portfolio. Dawit Sharon, but at least this one has good taste.">
+    <meta property="og:image:alt" content="Dawit Sharon, video editor for UGC and short-form ads. 340+ UGC ads edited.">
     <meta property="og:locale" content="en_US">
-
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://dawit-sh.github.io/">
-    <meta name="twitter:title" content="yes, it's ANOTHER portfolio.">
-    <meta name="twitter:description" content="Dawit Sharon, but at least this one has good taste.">
-    <meta name="twitter:image" content="https://dawit-sh.github.io/assets/og-preview.jpg">
-    <meta name="twitter:image:alt" content="yes, it's ANOTHER portfolio. Dawit Sharon, but at least this one has good taste.">
+    <meta name="twitter:title" content="Dawit Sharon, video editor">
+    <meta name="twitter:description" content="UGC and short-form ads for Meta and TikTok. 340+ ads edited.">
+    <meta name="twitter:image" content="https://dawitsh.dev/assets/og-preview.jpg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;600&display=swap">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261119a">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261215a">
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
 
@@ -56,26 +48,25 @@
         <header class="left">
             <div class="id">
                 <h1 class="nm">Dawit Sharon</h1>
-                <p class="tg">Writer, programmer and producer</p>
-                <p class="sub">I enjoy tinkering around, and I have a lot of interests, ranging from philosophy to technology.</p>
+                <p class="tg">Video editor for UGC and short-form ads</p>
+                <p class="sub">Ads for beauty and personal care brands on Meta and TikTok, cut to keep people watching.</p>
             </div>
+
+            <!-- The banner: count of ads with me as editor in the trackers (update by hand) -->
+            <p class="bn"><b>340<em>+</em></b><span>UGC ads edited</span></p>
 
             <nav class="toc" aria-label="Sections">
                 <a href="#about" class="on"><i></i>About</a>
-                <a href="#work"><i></i>Work</a>
-                <a href="#publications"><i></i>Publications</a>
-                <a href="#music"><i></i>Music</a>
-                <a href="#network"><i></i>Network</a>
+                <a href="#formats"><i></i>Formats</a>
+                <a href="#process"><i></i>Process</a>
+                <a href="#tools"><i></i>Tools</a>
+                <a href="#samples"><i></i>Samples</a>
             </nav>
 
-            <!-- Addis Ababa right now: clock ticks in main.js, weather from Open-Meteo -->
-            <p class="now">
-                Addis Ababa <b id="now-time">--:--</b><span id="now-wx"></span><br>
-                <span id="now-eth">&nbsp;</span>
-            </p>
+            <p class="now">Addis Ababa time <b id="now-time">--:--</b></p>
 
             <div class="links">
-                <ul class="soc" data-socials aria-label="Elsewhere"></ul>
+                <a href="https://www.linkedin.com/in/dawit-sharon" target="_blank" rel="noopener">LinkedIn</a>
                 <a class="cv" href="assets/dawit-sharon-resume.pdf" download="Dawit-Sharon-Resume.pdf">Resume ↓</a>
             </div>
 
@@ -89,37 +80,66 @@
             <section id="about">
                 <h2 class="lab">About</h2>
                 <div class="about">
-                    <p><span class="eth">ሰላም</span>. I'm Dawit. I enjoy <b>tinkering around</b>, and I have a lot of interests, ranging from <b>philosophy</b> to <b>technology</b>.</p>
-                    <p>I love exploring new technologies, building projects, messing around with stuff and trying to <b>link different ideas together</b>.</p>
+                    <p>I edit <b>UGC and short-form ads</b> for beauty and personal care brands on Meta and TikTok: talking heads, b-roll ads, AI dramas and Pixar-style animated ads. Every ad goes out with <b>three different hooks</b>.</p>
                 </div>
+                <ul class="stats">
+                    <li><b>15+</b><span>winning ads</span></li>
+                    <li><b>19</b><span>ads delivered last week</span></li>
+                    <li><b>3</b><span>hooks on every ad</span></li>
+                </ul>
             </section>
 
-            <section id="work">
-                <h2 class="lab">Work</h2>
-                <ol class="jobs" id="experience-list">
-                    <!-- Loaded from assets/data/experience.json -->
+            <section id="formats">
+                <h2 class="lab">Formats</h2>
+                <ul class="fm">
+                    <li><h3>Talking head</h3><p>The creator's own take, cut tight with clean captions.</p></li>
+                    <li><h3>Complex talking head</h3><p>A talking head carried by product shots, rankings, before and afters and comment replies.</p></li>
+                    <li><h3>B-roll ad</h3><p>A voiceover with a new shot every couple of seconds, each on the word it shows.</p></li>
+                    <li><h3>AI drama</h3><p>Short scripted scenes with AI actors that turn toward the product.</p></li>
+                    <li><h3>Pixar-style animated ad</h3><p>A 3D animated story, cut like a short film.</p></li>
+                </ul>
+            </section>
+
+            <section id="process">
+                <h2 class="lab">Process</h2>
+                <ol class="steps">
+                    <li>I watch the reference.</li>
+                    <li>I work out why it works.</li>
+                    <li>I cut my version, with three different hooks, and polish it.</li>
                 </ol>
             </section>
 
-            <section id="publications">
-                <h2 class="lab">Publications</h2>
-                <ul class="wrt" id="publications-list">
-                    <!-- Loaded from assets/data/publications.json -->
-                </ul>
+            <section id="tools">
+                <h2 class="lab">Tools</h2>
+                <p class="tools">DaVinci Resolve Studio, CapCut, Premiere Pro, ElevenLabs, Kling, Figma and Frame.io.</p>
             </section>
 
-            <section id="music">
-                <h2 class="lab">Music</h2>
-                <div class="albums" id="albums">
-                    <!-- Loaded from assets/data/playlists.json (tracklists: python tools/bandcamp-tracks.py) -->
+            <section id="samples">
+                <h2 class="lab">Samples</h2>
+                <div class="reel">
+                    <video controls playsinline preload="metadata" poster="assets/video/reel.jpg">
+                        <source src="assets/video/reel.mp4" type="video/mp4">
+                    </video>
+                    <div class="reel-txt">
+                        <h3>Reel</h3>
+                        <p>One minute of hooks from launched ads: talking heads, AI dramas and Pixar-style ads. Turn the sound on.</p>
+                    </div>
                 </div>
-            </section>
-
-            <section id="network">
-                <h2 class="lab">Network</h2>
-                <ul class="ppl" id="network-list">
-                    <!-- Loaded from assets/data/network.json -->
-                </ul>
+                <div class="clips">
+                    <figure>
+                        <video controls muted loop playsinline preload="none" poster="assets/video/talking-head.jpg"><source src="assets/video/talking-head.mp4" type="video/mp4"></video>
+                        <figcaption>Talking head</figcaption>
+                    </figure>
+                    <figure>
+                        <video controls muted loop playsinline preload="none" poster="assets/video/ai-drama.jpg"><source src="assets/video/ai-drama.mp4" type="video/mp4"></video>
+                        <figcaption>AI drama</figcaption>
+                    </figure>
+                    <figure>
+                        <video controls muted loop playsinline preload="none" poster="assets/video/pixar-style.jpg"><source src="assets/video/pixar-style.mp4" type="video/mp4"></video>
+                        <figcaption>Pixar-style</figcaption>
+                    </figure>
+                </div>
+                <p class="note">Watermarked samples from launched ads, shared for review only.</p>
             </section>
 
             <footer class="fin">
@@ -128,7 +148,7 @@
         </main>
     </div>
 
-    <script src="assets/js/main.js?v=20261119a"></script>
+    <script src="assets/js/main.js?v=20261215a"></script>
 </body>
 
 </html>

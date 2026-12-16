@@ -269,8 +269,15 @@ main {
     padding: 0 var(--pad);
 }
 
-section {
+section,
+.alias {
     scroll-margin-top: 72px;
+}
+
+/* Old anchor names (#about, #samples, #process) from links already sent */
+.alias {
+    display: block;
+    height: 0;
 }
 
 /* ---------- Hero ---------- */

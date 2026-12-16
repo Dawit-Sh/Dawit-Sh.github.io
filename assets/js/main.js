@@ -1,4 +1,4 @@
-// dawitsh.dev: a video editor's portfolio (2026-12-15), in the split layout of 2026-11-17.
+// dawitsh.dev: a video editor and creative strategist's portfolio (2026-12-16), in the split layout of 2026-11-17.
 
 // ---------- Theme: dark by default, the visitor's choice is remembered ----------
 const root = document.documentElement;
@@ -84,6 +84,51 @@ if (nowTime) {
   addisClock();
   setInterval(addisClock, 15 * 1000);
 }
+
+// ---------- The brief form: writes the brief into an email to me ----------
+// No server: the form opens the visitor's mail app with everything filled in.
+// Change the address here and in index.html (the "write to me directly" link) together.
+const BRIEF_TO = 'hello@dawitsh.dev';
+const form = document.getElementById('brief-form');
+const out = document.getElementById('form-out');
+
+form?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(form);
+  const get = (k) => (f.get(k) || '').toString().trim();
+
+  // name and a valid email are the only must-haves
+  let ok = true;
+  ['name', 'email'].forEach((k) => {
+    const el = form.elements[k];
+    const bad = !el.value.trim() || (k === 'email' && !el.checkValidity());
+    el.classList.toggle('bad', bad);
+    if (bad) ok = false;
+  });
+  if (!ok) {
+    out.textContent = 'Add your name and a working email, then send.';
+    form.querySelector('.bad')?.focus();
+    return;
+  }
+
+  const needs = f.getAll('need').join(', ');
+  const lines = [
+    `Name: ${get('name')}`,
+    `Email: ${get('email')}`,
+    get('brand') && `Brand: ${get('brand')}`,
+    get('site') && `Website: ${get('site')}`,
+    needs && `Needs: ${needs}`,
+    get('volume') && `Ads a week: ${get('volume')}`,
+    get('start') && `Start: ${get('start')}`,
+  ].filter(Boolean);
+  lines.push('', get('msg') || '(no brief written yet)');
+
+  const subject = `Brief from ${get('brand') || get('name')}`;
+  location.href = `mailto:${BRIEF_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  out.innerHTML = `Your mail app should open with the brief filled in. If it doesn't, email <a class="mail" href="mailto:${BRIEF_TO}">${BRIEF_TO}</a>.`;
+});
+
+form?.addEventListener('input', (e) => e.target.classList?.remove('bad'));
 
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();

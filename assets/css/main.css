@@ -492,6 +492,433 @@ video {
     font-size: 14px;
 }
 
+/* ---------- Creative strategist additions (2026-12-16) ---------- */
+
+/* A section's first line: the claim, set larger */
+.lede {
+    color: var(--hi);
+    font-size: clamp(20px, 2vw, 24px);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    max-width: 30ch;
+    margin-bottom: 24px;
+}
+
+/* Left: "open to new briefs" with a live dot, and the main call to action */
+.open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--hi);
+}
+
+.open i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2fbf71;
+    box-shadow: 0 0 0 0 rgba(47, 191, 113, .5);
+    animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(47, 191, 113, .5); }
+    70%, 100% { box-shadow: 0 0 0 8px rgba(47, 191, 113, 0); }
+}
+
+.go {
+    color: var(--bg);
+    background: var(--hi);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 500;
+    transition: background .2s;
+}
+
+.go:hover {
+    background: var(--red);
+    color: #fff;
+}
+
+.stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Client quotes (empty until there are real ones) */
+.quote {
+    margin: 32px 0 0;
+    padding-left: 18px;
+    border-left: 2px solid var(--red);
+}
+
+.quote blockquote {
+    margin: 0;
+    color: var(--hi);
+    font-size: 17px;
+}
+
+.quote figcaption {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: var(--dim);
+}
+
+.quote figcaption b {
+    color: var(--hi);
+    font-weight: 500;
+}
+
+/* Strategy: what I bring */
+.offer li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 2px 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.offer li:first-child {
+    border-top: 1px solid var(--line);
+}
+
+.offer .k {
+    grid-row: span 2;
+    font: 500 12px/2 var(--mono);
+    color: var(--red);
+}
+
+.offer h3,
+.ways h3 {
+    color: var(--hi);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.offer p {
+    font-size: 14.5px;
+}
+
+/* Breakdowns: the ad on the left, how it works on the right */
+.bd {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+}
+
+.bd:last-of-type {
+    border-bottom: 1px solid var(--line);
+}
+
+.tag {
+    font: 500 11px var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+}
+
+.bd h3 {
+    margin-top: 6px;
+    color: var(--hi);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.bd dl {
+    margin: 14px 0 0;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 10px 14px;
+    font-size: 14.5px;
+}
+
+.bd dt {
+    font: 500 11px/2.1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+}
+
+.bd dd {
+    margin: 0;
+}
+
+.bd dt:last-of-type,
+.bd dt:last-of-type + dd {
+    color: var(--hi);
+}
+
+.bd dt:last-of-type {
+    color: var(--red);
+}
+
+/* The ad's structure as a strip, widths roughly to time */
+.beats {
+    display: flex;
+    gap: 3px;
+    margin-top: 18px;
+}
+
+.beats li {
+    flex: var(--w) 1 0;
+    min-width: 0;
+    padding-top: 7px;
+    border-top: 3px solid var(--line);
+    font: 500 10.5px/1.3 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beats li:first-child {
+    border-top-color: var(--red);
+    color: var(--hi);
+}
+
+/* How I work */
+.rules {
+    counter-reset: r;
+    display: grid;
+    gap: 0;
+}
+
+.rules li {
+    counter-increment: r;
+    position: relative;
+    padding: 12px 0 12px 52px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+}
+
+.rules li:first-child {
+    border-top: 1px solid var(--line);
+}
+
+.rules li::before {
+    content: counter(r, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 12px;
+    font: 500 12px/2 var(--mono);
+    color: var(--red);
+}
+
+.rules b {
+    color: var(--hi);
+    font-weight: 500;
+}
+
+/* Questions */
+.faq details {
+    border-bottom: 1px solid var(--line);
+}
+
+.faq details:first-child {
+    border-top: 1px solid var(--line);
+}
+
+.faq summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 32px 14px 0;
+    position: relative;
+    color: var(--hi);
+    font-weight: 500;
+}
+
+.faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq summary::after {
+    content: '+';
+    position: absolute;
+    right: 4px;
+    top: 12px;
+    font: 400 20px var(--mono);
+    color: var(--dim);
+    transition: transform .25s var(--ease);
+}
+
+.faq details[open] summary::after {
+    transform: rotate(45deg);
+    color: var(--red);
+}
+
+.faq details p {
+    padding: 0 0 16px;
+    font-size: 14.5px;
+    max-width: 60ch;
+}
+
+/* Ways to work together */
+.ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.ways li {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.ways p {
+    margin-top: 6px;
+    font-size: 13.5px;
+}
+
+/* The brief form */
+.form {
+    display: grid;
+    gap: 16px;
+}
+
+.row2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.form label,
+.form legend {
+    display: grid;
+    gap: 6px;
+    font: 500 11px var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+}
+
+.form fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.form legend {
+    margin-bottom: 8px;
+}
+
+.form input:not([type="checkbox"]),
+.form select,
+.form textarea {
+    width: 100%;
+    font: 15px/1.5 var(--font);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--hi);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    transition: border-color .2s;
+}
+
+.form textarea {
+    resize: vertical;
+}
+
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+    outline: none;
+    border-color: var(--red);
+}
+
+.form .bad {
+    border-color: var(--red) !important;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chips label {
+    display: block;
+}
+
+.chips input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chips span {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 14px var(--font);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+}
+
+.chips input:checked + span {
+    border-color: var(--red);
+    color: var(--hi);
+    background: color-mix(in srgb, var(--red) 12%, transparent);
+}
+
+.chips input:focus-visible + span {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+}
+
+.send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+}
+
+.send button {
+    background: var(--hi);
+    color: var(--bg);
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-weight: 500;
+    transition: background .2s;
+}
+
+.send button:hover {
+    background: var(--red);
+    color: #fff;
+}
+
+.form-out {
+    font-size: 13.5px;
+    color: var(--dim);
+}
+
+.direct {
+    margin-top: 24px;
+    font-size: 14.5px;
+}
+
+.mail {
+    color: var(--hi);
+    border-bottom: 1px solid var(--red);
+}
+
+.mail:hover {
+    color: var(--red);
+}
+
 /* Short laptop screens: tighten the left side so the clock and links stay on screen */
 @media (min-width: 861px) and (max-height: 780px) {
     .left {
@@ -572,6 +999,34 @@ video {
 
     .stats b {
         font-size: 22px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 20px;
+    }
+
+    .bd {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .bd video {
+        max-width: 240px;
+    }
+
+    .bd dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+
+    .bd dd + dt {
+        margin-top: 10px;
+    }
+
+    .ways,
+    .row2 {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .lab {

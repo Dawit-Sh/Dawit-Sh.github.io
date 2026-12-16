@@ -1,0 +1,12 @@
+# The brief form's Worker. Deploy from this folder with: npx wrangler deploy
+# Then add the receiving address as a secret (it never goes in this public repo):
+#   npx wrangler secret put TO
+name = "dawitsh-forms"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Lets the Worker email briefs through Email Routing, to verified addresses only.
+send_email = [{ name = "SEND_EMAIL" }]
+
+# The form posts to https://forms.dawitsh.dev/brief. The main site stays on GitHub Pages.
+routes = [{ pattern = "forms.dawitsh.dev", custom_domain = true }]

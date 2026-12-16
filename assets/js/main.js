@@ -1,4 +1,4 @@
-// dawitsh.dev: a video editor's portfolio (2026-12-15), in the split layout of 2026-11-17.
+// dawitsh.dev: a video editor and creative strategist's portfolio (redesign of 2026-12-16).
 
 // ---------- Theme: dark by default, the visitor's choice is remembered ----------
 const root = document.documentElement;
@@ -32,38 +32,17 @@ themeBtn?.addEventListener('click', () => {
 });
 if (themeBtn) paintThemeButton();
 
-// ---------- The section list on the left follows the scroll ----------
-const tocLinks = [...document.querySelectorAll('.toc a')];
-const sections = tocLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-
-// The section you're reading is the last one whose top has passed a marker line that moves down
-// the window as you scroll (10% at the top of the page, 90% at the end), so short last sections still win.
-function currentSection() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-  const line = window.innerHeight * (0.1 + 0.8 * p);
-  let current = sections[0];
-  sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) current = s; });
-  return current;
-}
-
-let tocQueued = false;
-function updateToc() {
-  tocQueued = false;
-  const current = currentSection();
-  tocLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${current.id}`));
-}
-function queueToc() {
-  if (tocQueued) return;
-  tocQueued = true;
-  requestAnimationFrame(updateToc);
-}
-
-if (sections.length) {
-  window.addEventListener('scroll', queueToc, { passive: true });
-  window.addEventListener('resize', queueToc);
-  window.addEventListener('load', queueToc);
-  updateToc();
+// ---------- The top bar marks the section you're reading ----------
+const navLinks = [...document.querySelectorAll('.nav a')];
+const navTargets = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if ('IntersectionObserver' in window && navTargets.length) {
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  navTargets.forEach((s) => seen.observe(s));
 }
 
 // ---------- One video plays at a time ----------
@@ -87,3 +66,63 @@ if (nowTime) {
 
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+// ---------- The brief form: posts to the Cloudflare Worker, which emails it to me ----------
+const form = document.getElementById('brief');
+if (form) {
+  const msg = form.querySelector('.msg');
+  const button = form.querySelector('button[type="submit"]');
+  const startedAt = form.querySelector('input[name="t"]');
+  startedAt.value = String(Date.now());
+
+  const say = (text, kind, html) => {
+    msg.className = `msg ${kind || ''}`.trim();
+    if (html) msg.innerHTML = html; else msg.textContent = text;
+  };
+
+  // If the form can't be reached, the brief still gets to me by email.
+  const fallback = () => {
+    const d = new FormData(form);
+    const labels = { name: 'Name', email: 'Email', company: 'Brand', website: 'Website or ad', need: 'What I need', volume: 'Ads a month', message: 'About the ad' };
+    const body = Object.entries(labels)
+      .map(([k, label]) => (d.get(k) ? `${label}: ${d.get(k)}` : ''))
+      .filter(Boolean)
+      .join('\n');
+    const href = `mailto:hello@dawitsh.dev?subject=${encodeURIComponent('Brief from dawitsh.dev')}&body=${encodeURIComponent(body)}`;
+    say('', 'err', `The form couldn't send just now. <a href="${href}">Email it to me instead</a>, it's all filled in.`);
+  };
+
+  // A plain form post (no JavaScript) comes back with ?brief=sent or ?brief=error.
+  const back = new URLSearchParams(location.search).get('brief');
+  if (back === 'sent') say("Thanks, your brief is in. I'll reply by email.", 'ok');
+  if (back === 'error') say("That didn't go through. Please check the fields and try again.", 'err');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    button.disabled = true;
+    say('Sending…');
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) {
+        form.reset();
+        startedAt.value = String(Date.now());
+        say(out.message || "Thanks, your brief is in. I'll reply by email.", 'ok');
+      } else if (res.status === 422 || res.status === 403) {
+        say(out.message || 'Please check the fields and try again.', 'err');
+      } else {
+        fallback();
+      }
+    } catch {
+      fallback();
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

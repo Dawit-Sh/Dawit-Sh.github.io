@@ -527,6 +527,163 @@ video {
     color: var(--dim);
 }
 
+/* Results: totals and the top winners */
+.totals {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.totals li {
+    padding: 22px 24px;
+    border-left: 1px solid var(--line);
+}
+
+.totals li:first-child {
+    border-left: 0;
+}
+
+.totals b {
+    display: block;
+    color: var(--hi);
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.totals span {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--dim);
+}
+
+.ranks-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    margin: 56px 0 8px;
+}
+
+.ranks-head h3 {
+    color: var(--hi);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.ranks-head p {
+    font-size: 14px;
+    color: var(--dim);
+}
+
+.ranks li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1.25fr) minmax(0, 1fr) 190px;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+}
+
+.rk {
+    font: 500 12px var(--mono);
+    color: var(--dim);
+}
+
+.rk-txt b {
+    display: block;
+    color: var(--hi);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.rk-txt span,
+.rk-num span {
+    font-size: 12.5px;
+    color: var(--dim);
+}
+
+.rk-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.rk-bar i {
+    display: block;
+    width: max(var(--w), 6px);
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--red) 0 max(var(--t), 2px), var(--hi) 0);
+}
+
+.rk-num {
+    text-align: right;
+}
+
+.rk-num b {
+    display: block;
+    color: var(--hi);
+    font: 600 20px var(--font);
+    letter-spacing: -0.02em;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+}
+
+.split p {
+    font-size: 15px;
+}
+
+.split b {
+    color: var(--hi);
+}
+
+.split span {
+    color: var(--dim);
+    margin: 0 4px;
+}
+
+.dots {
+    display: flex;
+    gap: 5px;
+    margin: 12px 0 10px;
+}
+
+.dots i {
+    flex: 1;
+    max-width: 22px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--line);
+}
+
+.dots i.on {
+    background: var(--red);
+}
+
+.won {
+    display: block;
+    margin-top: 8px;
+    font: 500 11.5px var(--mono);
+    color: var(--ok);
+}
+
 /* How I work: three steps */
 .steps {
     display: grid;
@@ -845,6 +1002,61 @@ video {
     .grid .card {
         flex: 0 0 68%;
         scroll-snap-align: start;
+    }
+
+    .totals {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .totals li {
+        padding: 16px 18px;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .totals li:nth-child(even) {
+        border-left: 1px solid var(--line);
+    }
+
+    .totals li:first-child,
+    .totals li:nth-child(2) {
+        border-top: 0;
+    }
+
+    .totals li:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .totals b {
+        font-size: 24px;
+    }
+
+    .ranks li {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        gap: 6px 12px;
+        padding: 14px 0;
+    }
+
+    .rk-bar {
+        grid-column: 2 / -1;
+        grid-row: 2;
+    }
+
+    .rk-num b {
+        font-size: 17px;
+    }
+
+    .rk-num span {
+        display: block;
+        max-width: 92px;
+        margin-left: auto;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .split {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
     }
 
     .steps,

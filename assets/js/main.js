@@ -126,3 +126,29 @@ if (form) {
     }
   });
 }
+
+// ---------- Results: each ad in the list opens in a player ----------
+// Without JavaScript (or without <dialog>), the link just opens the video file.
+const player = document.getElementById('player');
+if (player && typeof player.showModal === 'function') {
+  const video = player.querySelector('video');
+  const cap = player.querySelector('.player-cap');
+  document.querySelectorAll('.rk-row').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('video').forEach((v) => v !== video && v.pause());
+      video.src = link.getAttribute('href');
+      video.poster = link.dataset.poster || '';
+      cap.textContent = link.dataset.cap || '';
+      player.showModal();
+      video.play().catch(() => { /* fine: they can press play */ });
+    });
+  });
+  player.querySelector('.player-x').addEventListener('click', () => player.close());
+  player.addEventListener('click', (e) => { if (e.target === player) player.close(); });
+  player.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  });
+}

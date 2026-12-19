@@ -194,6 +194,9 @@ if (player && typeof player.showModal === 'function') {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       document.querySelectorAll('video').forEach((v) => v !== video && v.pause());
+      // the file comes from Cloudflare (media.dawitsh.dev); if that fails, the copy on GitHub plays
+      const fallback = link.dataset.fallback;
+      video.onerror = fallback ? () => { video.onerror = null; video.src = fallback; video.play().catch(() => {}); } : null;
       video.src = link.getAttribute('href');
       video.poster = link.dataset.poster || '';
       cap.textContent = link.dataset.cap || '';
@@ -204,6 +207,7 @@ if (player && typeof player.showModal === 'function') {
   player.querySelector('.player-x').addEventListener('click', () => player.close());
   player.addEventListener('click', (e) => { if (e.target === player) player.close(); });
   player.addEventListener('close', () => {
+    video.onerror = null;
     video.pause();
     video.removeAttribute('src');
     video.load();

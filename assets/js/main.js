@@ -73,11 +73,41 @@ if ('IntersectionObserver' in window && navTargets.length) {
 }
 
 // ---------- One video plays at a time ----------
-document.querySelectorAll('video').forEach((v) => {
+// (the silent loop on the intro's cover, data-ambient, neither counts nor gets paused)
+document.querySelectorAll('video:not([data-ambient])').forEach((v) => {
   v.addEventListener('play', () => {
-    document.querySelectorAll('video').forEach((o) => { if (o !== v) o.pause(); });
+    document.querySelectorAll('video:not([data-ambient])').forEach((o) => { if (o !== v) o.pause(); });
   });
 });
+
+// ---------- The intro's cover: a thumbnail with a silent loop of me; press it and the intro plays with sound ----------
+// Without JavaScript the cover stays hidden and the plain player shows.
+const introVid = document.getElementById('intro-vid');
+if (introVid) {
+  const film = introVid.querySelector(':scope > video');
+  const cover = introVid.querySelector('.intro-cover');
+  const loop = cover.querySelector('video');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cover.hidden = false;
+  if (!calm && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !cover.hidden) loop.play().catch(() => { /* the poster stays */ });
+      else loop.pause();
+    }, { threshold: 0.25 }).observe(cover);
+  }
+  cover.addEventListener('click', () => {
+    cover.classList.add('gone');
+    loop.pause();
+    film.play().catch(() => { /* fine: the controls are there */ });
+    setTimeout(() => { cover.hidden = true; film.focus({ preventScroll: true }); }, 350);
+  });
+  film.addEventListener('ended', () => {   // back to the cover when it's over
+    film.currentTime = 0;
+    cover.hidden = false;
+    requestAnimationFrame(() => cover.classList.remove('gone'));
+    if (!calm) loop.play().catch(() => {});
+  });
+}
 
 // ---------- Addis Ababa time ----------
 const nowTime = document.getElementById('now-time');
@@ -178,4 +208,56 @@ if (player && typeof player.showModal === 'function') {
     video.removeAttribute('src');
     video.load();
   });
+}
+
+// ---------- Results: when the list scrolls into view, each bar plays its test, then scales ----------
+// The red tip fills first while the figure counts up to the test spend, then the bar grows
+// to full length while it counts on to the spend after scale. Without JavaScript, or with
+// reduced motion, the chart just shows its final state.
+const ranks = document.querySelector('.ranks');
+if (ranks && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const money = (s) => {
+    const m = /\$([\d.,]+)\s*([KM]?)/.exec(s || '');
+    return m ? parseFloat(m[1].replace(/,/g, '')) * ({ K: 1e3, M: 1e6 }[m[2]] || 1) : 0;
+  };
+  const fmt = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M`
+    : v >= 1e5 ? `$${Math.round(v / 1e3)}K`
+    : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}K` : `$${Math.round(v)}`);
+  const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  const rows = [...ranks.querySelectorAll('.rk-row')].map((row) => {
+    const track = row.querySelector('.rk-bar');
+    const num = row.querySelector('.rk-num b');
+    return {
+      track, num, end: num ? num.textContent : '',
+      to: money(num && num.textContent), from: money(row.querySelector('.rk-num span')?.textContent),
+      tip: (parseFloat(track && track.style.getPropertyValue('--t')) || 0) / 100,
+    };
+  }).filter((r) => r.track && r.to);
+  const paint = (r, p, v) => { r.track.style.setProperty('--p', p.toFixed(4)); r.num.textContent = fmt(v); };
+  rows.forEach((r) => paint(r, 0, 0));
+
+  const TEST = 450, HOLD = 150, SCALE = 1500, STAGGER = 220;
+  const play = () => {
+    const t0 = performance.now();
+    const frame = (now) => {
+      let busy = false;
+      rows.forEach((r, i) => {
+        const t = now - t0 - i * STAGGER;
+        const w = r.track.firstElementChild?.offsetWidth || 1;
+        const tip = Math.min(1, Math.max(r.tip, 2 / w)); // the red tip is never under 2px, as in the CSS
+        if (t <= 0) { busy = true; return; }
+        if (t < TEST) { const k = ease(t / TEST); paint(r, tip * k, r.from * k); busy = true; return; }
+        if (t < TEST + HOLD) { paint(r, tip, r.from); busy = true; return; }
+        const k = Math.min(1, (t - TEST - HOLD) / SCALE);
+        if (k < 1) { const e = ease(k); paint(r, tip + (1 - tip) * e, r.from + (r.to - r.from) * e); busy = true; return; }
+        r.track.style.setProperty('--p', '1'); r.num.textContent = r.end;
+      });
+      if (busy) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  const watch = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { watch.disconnect(); play(); }
+  }, { threshold: 0.4 });
+  watch.observe(ranks);
 }

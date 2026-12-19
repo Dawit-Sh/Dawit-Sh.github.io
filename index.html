@@ -76,7 +76,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261219b">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261219e">
     <link rel="icon" href="assets/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -96,6 +96,7 @@
                 <a href="#work">Work</a>
                 <a href="#how">How I work</a>
                 <a href="#formats">What I make</a>
+                <a href="#about">About</a>
                 <a href="#contact">Contact</a>
             </nav>
             <div class="bar-end">
@@ -112,7 +113,6 @@
         <section class="hero" id="top">
             <span class="hero-bg" aria-hidden="true"></span><!-- the dotted grid behind the hero -->
             <div class="hero-txt">
-                <span class="alias" id="about"></span><!-- old link name, kept so links already sent still land here -->
                 <p class="status"><i aria-hidden="true"></i>Open to new briefs<span> · Addis Ababa, <b id="now-time">--:--</b></span></p>
                 <h1>UGC ads that stop the scroll, with <em>three hooks</em> to test on every one.</h1>
                 <p class="lede">I'm Dawit, a video editor and creative strategist for DTC skincare and haircare brands on Meta and TikTok. Talking heads, b-roll ads, AI UGC, AI dramas and Pixar-style animated ads, 15 to 20 a week.</p>
@@ -137,10 +137,10 @@
                 </div>
             </div>
             <figure class="hero-reel">
-                <video controls playsinline preload="metadata" poster="assets/video/reel.jpg?v=6">
-                    <source src="assets/video/reel.mp4?v=7" type="video/mp4">
+                <video controls playsinline preload="metadata" poster="assets/video/reel.jpg?v=7">
+                    <source src="assets/video/reel.mp4?v=13" type="video/mp4">
                 </video>
-                <figcaption><b>Showreel</b> 2:55 · hooks from 17 of my 30+ winning ads.</figcaption>
+                <figcaption><b>Showreel</b> 0:29 · hooks from my winning ads.</figcaption>
             </figure>
         </section>
 
@@ -282,10 +282,35 @@
             </div>
         </section>
 
+        <!-- ---------- About, with the intro video (made 2026-12-19). The cover is a thumbnail: a silent loop of the webcam; pressing it plays the intro with sound ---------- -->
+        <section class="sec" id="about">
+            <div class="head">
+                <p class="num">06 / About</p>
+                <h2>About me</h2>
+                <p>I'm Dawit, a video editor and creative strategist in Addis Ababa. I write and edit video ads for DTC brands, mostly UGC for skincare and haircare.</p>
+                <p>For over a year I've edited for a US skincare brand and watched editing go from manual to automated. Along the way I've picked up what it takes to make an ad work.</p>
+            </div>
+            <div class="intro-label"><span>Intro video</span><span>1:37 · a quick hello</span></div>
+            <div class="intro-vid" id="intro-vid">
+                <video controls playsinline preload="none" poster="assets/video/intro.jpg?v=1">
+                    <source src="assets/video/intro.mp4?v=1" type="video/mp4">
+                </video>
+                <button class="intro-cover" type="button" hidden aria-label="Play the intro video, 1 minute 37 seconds">
+                    <span class="ic-txt">
+                        <span class="ic-a">Hey, I'm</span>
+                        <span class="ic-b">Dawit.</span>
+                        <span class="ic-s">Video editor and creative strategist</span>
+                        <span class="ic-play"><i aria-hidden="true"></i>Play the intro</span>
+                    </span>
+                    <span class="ic-cam" aria-hidden="true"><video muted playsinline loop preload="none" data-ambient poster="assets/video/intro-loop.jpg?v=1" src="assets/video/intro-loop.mp4?v=1"></video><span class="ic-rec"><b></b>1:37</span></span>
+                </button>
+            </div>
+        </section>
+
         <!-- ---------- Contact: the brief form ---------- -->
         <section class="sec contact" id="contact">
             <div class="head">
-                <p class="num">06 / Contact</p>
+                <p class="num">07 / Contact</p>
                 <h2>Got an ad to test? Send me the brief.</h2>
                 <p>A reference ad, a script or just the product is enough to start. It comes straight to my inbox.</p>
                 <ul class="reach">
@@ -349,7 +374,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261219a"></script>
+    <script src="assets/js/main.js?v=20261219c"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

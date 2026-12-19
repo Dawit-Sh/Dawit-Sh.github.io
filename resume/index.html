@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -11,12 +11,12 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
     <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
     <script>
-        // the page around the sheet follows the site's theme (dark unless the visitor picked light)
+        // the page around the sheet follows the site's theme (light unless the visitor picked dark)
         try {
             const q = new URLSearchParams(location.search).get('theme');
-            const t = q === 'light' || q === 'dark' ? q : localStorage.getItem('theme');
+            const t = q === 'light' || q === 'dark' ? q : localStorage.getItem('site-theme');
             if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-        } catch (e) { /* stay dark */ }
+        } catch (e) { /* stay light */ }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,15 +37,15 @@
             --mono: 'Geist Mono', 'Noto Sans Ethiopic', 'Nyala', ui-monospace, Consolas, monospace;
             --eth: 'Noto Sans Ethiopic', 'Nyala', var(--font);
             /* the screen around the sheet, as on the site */
-            --page-bg: #0f1012;
-            --page-fg: #a7abb2;
-            --page-hi: #ededee;
-        }
-
-        :root[data-theme="light"] {
             --page-bg: #f7f7f8;
             --page-fg: #4b4e55;
             --page-hi: #111214;
+        }
+
+        :root[data-theme="dark"] {
+            --page-bg: #0f1012;
+            --page-fg: #a7abb2;
+            --page-hi: #ededee;
         }
 
         @page {

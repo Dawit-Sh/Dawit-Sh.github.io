@@ -1,6 +1,7 @@
 // dawitsh.dev: a video editor and creative strategist's portfolio (redesign of 2026-12-16).
 
-// ---------- Theme: dark by default, the visitor's choice is remembered ----------
+// ---------- Theme: light by default, the visitor's choice is remembered ----------
+// (stored as 'site-theme': choices saved under the old key, from when dark was the default, start over on light)
 const root = document.documentElement;
 const themeBtn = document.getElementById('theme-toggle');
 
@@ -13,7 +14,7 @@ function paintThemeButton() {
 
 function setTheme(next) {
   root.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch { /* fine: it just won't be remembered */ }
+  try { localStorage.setItem('site-theme', next); } catch { /* fine: it just won't be remembered */ }
   paintThemeButton();
 }
 
@@ -31,6 +32,32 @@ themeBtn?.addEventListener('click', () => {
   }
 });
 if (themeBtn) paintThemeButton();
+
+// ---------- Hero grid: the dots light up in red around the mouse ----------
+const hero = document.querySelector('.hero');
+const heroBg = hero?.querySelector('.hero-bg');
+if (heroBg && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let frame = 0;
+  let mx = 0;
+  let my = 0;
+  hero.addEventListener('pointermove', (e) => {
+    const r = heroBg.getBoundingClientRect();
+    mx = e.clientX - r.left;
+    my = e.clientY - r.top;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      heroBg.style.setProperty('--mx', `${mx}px`);
+      heroBg.style.setProperty('--my', `${my}px`);
+      hero.classList.add('lit');
+    });
+  });
+  hero.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    hero.classList.remove('lit');
+  });
+}
 
 // ---------- The top bar marks the section you're reading ----------
 const navLinks = [...document.querySelectorAll('.nav a')];

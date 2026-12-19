@@ -1,23 +1,9 @@
 /* dawitsh.dev, a video editor and creative strategist's portfolio (redesign of 2026-12-16).
    One column that sells in order: the promise and the reel, the work, how I work,
    what I make and use, then the brief form.
-   Dark by default, light on the switch. Red for the accent and the one action that matters. */
+   Light by default, dark on the switch. Red for the accent and the one action that matters. */
 
 :root,
-:root[data-theme="dark"] {
-    --bg: #0f1012;
-    --panel: #16171a;
-    --field: #0f1012;
-    --text: #a7abb2;
-    --hi: #ededee;
-    --dim: #7c8087;
-    --line: #25272b;
-    --red: #ff3b1f;
-    --ok: #3ecf8e;
-    --sticky: rgba(15, 16, 18, 0.82);
-    color-scheme: dark;
-}
-
 :root[data-theme="light"] {
     --bg: #f7f7f8;
     --panel: #ffffff;
@@ -29,7 +15,30 @@
     --red: #d9230c;
     --ok: #12a26a;
     --sticky: rgba(247, 247, 248, 0.85);
+    /* the dotted grid behind the hero */
+    --grid-line: rgba(17, 18, 20, 0.045);
+    --grid-dot: rgba(17, 18, 20, 0.17);
+    --grid-lit: rgba(217, 35, 12, 0.16);
+    --grid-lit-dot: rgba(217, 35, 12, 0.75);
     color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --bg: #0f1012;
+    --panel: #16171a;
+    --field: #0f1012;
+    --text: #a7abb2;
+    --hi: #ededee;
+    --dim: #7c8087;
+    --line: #25272b;
+    --red: #ff3b1f;
+    --ok: #3ecf8e;
+    --sticky: rgba(15, 16, 18, 0.82);
+    --grid-line: rgba(237, 237, 238, 0.04);
+    --grid-dot: rgba(237, 237, 238, 0.15);
+    --grid-lit: rgba(255, 59, 31, 0.16);
+    --grid-lit-dot: rgba(255, 59, 31, 0.8);
+    color-scheme: dark;
 }
 
 :root {
@@ -283,6 +292,8 @@ section,
 
 /* ---------- Hero ---------- */
 .hero {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
     gap: 0 72px;
@@ -292,6 +303,49 @@ section,
 
 .hero-txt {
     grid-area: 1 / 1;
+}
+
+/* A dotted grid behind the hero, edge to edge and up under the top bar: faint
+   everywhere, fading out toward the numbers, and lit up in red around the
+   mouse (main.js sets --mx and --my). Touch screens get the faint grid only. */
+.hero-bg,
+.hero-bg::after {
+    position: absolute;
+    pointer-events: none;
+    --g: 44px;
+    background-size: var(--g) var(--g);
+    background-position: calc(50% + var(--g) / 2) 0, 50% calc(var(--g) / -2), 50% calc(var(--g) / -2);
+}
+
+.hero-bg {
+    z-index: -1;
+    top: -72px;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    background-image:
+        radial-gradient(circle at calc(50% + .5px) calc(50% + .5px), var(--grid-dot) 1.25px, transparent 1.75px),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 0%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 85% 90% at 50% 0%, #000 30%, transparent 100%);
+}
+
+.hero-bg::after {
+    content: "";
+    inset: 0;
+    background-image:
+        radial-gradient(circle at calc(50% + .5px) calc(50% + .5px), var(--grid-lit-dot) 1.5px, transparent 2px),
+        linear-gradient(var(--grid-lit) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-lit) 1px, transparent 1px);
+    -webkit-mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 72%);
+    mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 72%);
+    opacity: 0;
+    transition: opacity .5s ease;
+}
+
+.hero.lit .hero-bg::after {
+    opacity: 1;
 }
 
 .hero-reel {
@@ -359,7 +413,13 @@ section,
 }
 
 .hero h1 em {
-    font-style: normal;
+    /* the accent words in a red serif italic, a touch bigger so they sit level with the sans */
+    font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.12em;
+    line-height: .9;
+    letter-spacing: -0.01em;
     color: var(--red);
 }
 

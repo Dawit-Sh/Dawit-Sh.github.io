@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dawit Sharon, video editor and creative strategist for UGC ads</title>
 
-    <!-- Dark is the default; a visitor's own choice (the switch in the top bar) is remembered -->
+    <!-- Light is the default; a visitor's own choice (the switch in the top bar) is remembered -->
     <script>
         try {
             const q = new URLSearchParams(location.search).get('theme');
-            const t = q === 'light' || q === 'dark' ? q : localStorage.getItem('theme');
+            const t = q === 'light' || q === 'dark' ? q : localStorage.getItem('site-theme');
             if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-        } catch (e) { /* storage blocked: stay dark */ }
+        } catch (e) { /* storage blocked: stay light */ }
     </script>
-    <meta name="theme-color" content="#0f1012">
+    <meta name="theme-color" content="#f7f7f8">
 
     <meta name="description" content="Dawit Sharon edits UGC and short-form ads for DTC skincare and haircare brands on Meta and TikTok. $2.1M+ in ad spend, 30+ winning ads, three hooks on every ad. Send a brief.">
     <meta name="author" content="Dawit Sharon">
@@ -63,7 +63,7 @@
     <meta property="og:url" content="https://dawitsh.dev/">
     <meta property="og:title" content="Dawit Sharon, video editor and creative strategist">
     <meta property="og:description" content="UGC ads for Meta and TikTok, three hooks on every one. $2.1M+ in ad spend and 30+ winning ads.">
-    <meta property="og:image" content="https://dawitsh.dev/assets/og-card.jpg">
+    <meta property="og:image" content="https://dawitsh.dev/assets/og-white.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Dawit Sharon, video editor for UGC ads on Meta and TikTok.">
@@ -71,12 +71,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Dawit Sharon, video editor and creative strategist">
     <meta name="twitter:description" content="UGC ads for Meta and TikTok, three hooks on every one. $2.1M+ in ad spend and 30+ winning ads.">
-    <meta name="twitter:image" content="https://dawitsh.dev/assets/og-card.jpg">
+    <meta name="twitter:image" content="https://dawitsh.dev/assets/og-white.jpg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261218x">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261219b">
     <link rel="icon" href="assets/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -99,8 +99,8 @@
                 <a href="#contact">Contact</a>
             </nav>
             <div class="bar-end">
-                <button type="button" class="theme" id="theme-toggle" aria-label="Switch to the light theme">
-                    <span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Light</span>
+                <button type="button" class="theme" id="theme-toggle" aria-label="Switch to the dark theme">
+                    <span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Dark</span>
                 </button>
                 <a class="btn btn-s" href="#contact">Send a brief</a>
             </div>
@@ -110,6 +110,7 @@
     <main id="main">
         <!-- ---------- Hero: the promise, the proof and the reel ---------- -->
         <section class="hero" id="top">
+            <span class="hero-bg" aria-hidden="true"></span><!-- the dotted grid behind the hero -->
             <div class="hero-txt">
                 <span class="alias" id="about"></span><!-- old link name, kept so links already sent still land here -->
                 <p class="status"><i aria-hidden="true"></i>Open to new briefs<span> · Addis Ababa, <b id="now-time">--:--</b></span></p>
@@ -348,7 +349,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261218r"></script>
+    <script src="assets/js/main.js?v=20261219a"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

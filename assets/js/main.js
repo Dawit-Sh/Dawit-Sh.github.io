@@ -261,3 +261,52 @@ if (ranks && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-m
   }, { threshold: 0.4 });
   watch.observe(ranks);
 }
+
+// ---------- The film strip's numbers count up from zero the first time it scrolls into view ----------
+// Each figure keeps its own format ($ and M, its decimals, the white +) and ends on its exact text.
+// While counting, each is fixed at the width of its final text (measured once the web font is in,
+// and again on resize) so the strip doesn't shift; a wider in-between value (0 is wider than 1 in
+// this font) just runs into the gap for a moment. Without JavaScript, or with reduced motion, the
+// numbers just show.
+const strip = document.querySelector('.strip');
+if (strip && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const figs = [...strip.querySelectorAll('.strip-in b')].map((b) => {
+    const node = [...b.childNodes].find((n) => n.nodeType === 3 && /\d/.test(n.textContent));
+    const m = node && /^(\D*)(\d+(?:\.\d+)?)(.*)$/.exec(node.textContent);
+    return m && {
+      b, node, end: node.textContent, v: 0,
+      pre: m[1], to: parseFloat(m[2]), dec: (m[2].split('.')[1] || '').length, post: m[3],
+    };
+  }).filter(Boolean);
+  const show = (f, v) => { f.v = v; f.node.textContent = f.pre + v.toFixed(f.dec) + f.post; };
+  let done = false;
+  // put the final text back, read every width, then return to the current values (no paint in between)
+  const hold = () => {
+    if (done) return;
+    figs.forEach((f) => { f.b.style.width = ''; f.node.textContent = f.end; });
+    const w = figs.map((f) => getComputedStyle(f.b).width);
+    figs.forEach((f, i) => { f.b.style.width = w[i]; show(f, f.v); });
+  };
+  figs.forEach((f) => show(f, 0));
+  const DUR = 1500, STAGGER = 110;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    const t0 = performance.now();
+    const step = (now) => {
+      let running = false;
+      figs.forEach((f, i) => {
+        const p = Math.min(1, Math.max(0, (now - t0 - i * STAGGER) / DUR));
+        if (p < 1) { running = true; show(f, f.to * (1 - (1 - p) ** 3)); } else { f.v = f.to; f.node.textContent = f.end; }
+      });
+      if (running) requestAnimationFrame(step);
+      else { done = true; figs.forEach((f) => { f.b.style.width = ''; }); }
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.4 });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    hold();
+    addEventListener('resize', hold);
+    io.observe(strip);
+  });
+}

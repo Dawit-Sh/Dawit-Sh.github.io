@@ -804,6 +804,43 @@ video {
     transform: translateX(6px);
 }
 
+/* The last slot holds two short cards: the sample brief over "Want one for your product?" */
+.more-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    aspect-ratio: 9 / 16;
+}
+
+.more-pair .card.more {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+    padding: 22px;
+}
+
+.more-pair .card.more b {
+    font-size: 19px;
+}
+
+.more-pair .card.more span:not(.tag) {
+    font-size: 13.5px;
+}
+
+.more-pair .card.more i {
+    margin-top: 12px;
+    font-size: 22px;
+}
+
+.brief-card {
+    justify-content: space-between;
+    border-style: solid;
+}
+
+.brief-card .tag {
+    margin: 0 0 auto;
+    color: var(--red);
+}
+
 .note {
     margin-top: 24px;
     font-size: 12.5px;
@@ -1364,9 +1401,14 @@ video {
         display: none;
     }
 
-    .grid .card {
+    .grid .card,
+    .grid .more-pair {
         flex: 0 0 68%;
         scroll-snap-align: start;
+    }
+
+    .more-pair .card.more {
+        flex: 1 1 0;
     }
 
     .strip-wrap {

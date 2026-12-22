@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample brief: how I write an ad, by Dawit Sharon</title>
+
+    <!-- Same theme as the main site: light unless the visitor picked dark there -->
+    <script>
+        try {
+            const q = new URLSearchParams(location.search).get('theme');
+            const t = q === 'light' || q === 'dark' ? q : localStorage.getItem('site-theme');
+            if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) { /* storage blocked: stay light */ }
+    </script>
+    <meta name="theme-color" content="#f7f7f8">
+
+    <meta name="description" content="A sample creative brief by Dawit Sharon: the thinking behind the ad, then the script line by line with what the actor does and what the editor puts on screen, three hooks to test.">
+    <meta name="author" content="Dawit Sharon">
+    <link rel="canonical" href="https://dawitsh.dev/brief/">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://dawitsh.dev/brief/">
+    <meta property="og:title" content="Sample brief: how I write an ad">
+    <meta property="og:description" content="The thinking, then the script line by line for the actor and the editor, with three hooks to test.">
+    <meta property="og:image" content="https://dawitsh.dev/assets/og-white.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="../assets/css/main.css?v=20261222a">
+    <link rel="icon" href="../assets/favicon.ico?v=2" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+    <style>
+        /* ---------- The brief page: the site's look, laid out like a working document ---------- */
+        .intro {
+            padding: 64px 0 44px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 28px;
+            font: 500 12px var(--mono);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--dim);
+            transition: color .2s;
+        }
+
+        .back:hover {
+            color: var(--hi);
+        }
+
+        .intro h1 {
+            margin-top: 12px;
+            max-width: 760px;
+            color: var(--hi);
+            font-size: clamp(34px, 4.4vw, 56px);
+            font-weight: 600;
+            letter-spacing: -0.035em;
+            line-height: 1.04;
+        }
+
+        .intro p.lede {
+            margin-top: 18px;
+            max-width: 680px;
+            font-size: 17.5px;
+        }
+
+        /* the document itself */
+        .sheet {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 40px 44px 44px;
+            margin-bottom: 64px;
+        }
+
+        .doc-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px 24px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .doc-top h2 {
+            color: var(--hi);
+            font-size: clamp(22px, 2.4vw, 28px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .doc-id {
+            font: 500 12px var(--mono);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--red);
+        }
+
+        .facts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .facts li {
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .facts b {
+            color: var(--hi);
+            font-weight: 600;
+        }
+
+        .part {
+            margin-top: 48px;
+        }
+
+        .part > .num {
+            margin-bottom: 8px;
+        }
+
+        .part h3 {
+            color: var(--hi);
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .part h3 + p {
+            margin-top: 6px;
+            font-size: 14.5px;
+            color: var(--dim);
+        }
+
+        /* 01: the thinking */
+        .think {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 40px;
+            margin-top: 22px;
+        }
+
+        .think div {
+            padding: 16px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .think dt {
+            font: 500 11px var(--mono);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .think dd {
+            margin-top: 6px;
+            font-size: 15px;
+            color: var(--hi);
+            line-height: 1.55;
+        }
+
+        /* 02: the script, three columns like the briefs I work from */
+        .key {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 20px;
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--dim);
+        }
+
+        .key span::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 7px;
+            border-radius: 3px;
+            vertical-align: -1px;
+            background: var(--swatch);
+        }
+
+        .script-wrap {
+            margin-top: 20px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table.script {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+
+        .script th {
+            padding: 12px 16px;
+            background: var(--field);
+            text-align: left;
+            font: 500 11px var(--mono);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .script td {
+            padding: 16px;
+            border-top: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        .script th:nth-child(1),
+        .script td:nth-child(1) {
+            width: 96px;
+            white-space: nowrap;
+        }
+
+        .script th:nth-child(2) {
+            width: 31%;
+        }
+
+        .script td:nth-child(2) {
+            color: var(--hi);
+        }
+
+        .script th:nth-child(3) {
+            width: 21%;
+        }
+
+        .ln {
+            display: inline-block;
+            min-width: 30px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            font: 500 12px var(--mono);
+            text-align: center;
+            color: var(--hi);
+            white-space: nowrap;
+        }
+
+        tr.hook td {
+            background: color-mix(in srgb, var(--red) 5%, transparent);
+        }
+
+        tr.hook .ln {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .script ul {
+            display: grid;
+            gap: 8px;
+        }
+
+        .script li {
+            position: relative;
+            padding-left: 14px;
+        }
+
+        .script li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.68em;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--dim);
+        }
+
+        .script li.rule::before {
+            background: var(--red);
+        }
+
+        .at {
+            font: 500 12.5px var(--mono);
+            color: var(--red);
+        }
+
+        .q {
+            color: var(--hi);
+        }
+
+        .rule {
+            color: var(--dim);
+        }
+
+        .rule b {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* what's cut for the sample */
+        .cut {
+            display: inline-block;
+            padding: 0 6px;
+            border-radius: 3px;
+            background: var(--hi);
+            color: transparent;
+            user-select: none;
+            line-height: 1.25;
+        }
+
+        tr.cutrow td {
+            padding: 22px 16px;
+            background: repeating-linear-gradient(-45deg, transparent 0 9px, color-mix(in srgb, var(--hi) 6%, transparent) 9px 18px);
+        }
+
+        .cutnote {
+            display: block;
+            font: 500 11px var(--mono);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--red);
+        }
+
+        .cutnote + span {
+            display: block;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        /* one brief, three kinds of product */
+        [hidden] {
+            display: none !important;
+        }
+
+        .fits {
+            display: grid;
+            gap: 16px;
+            margin-top: 26px;
+            padding: 20px 22px;
+            border-radius: 12px;
+            border-left: 3px solid var(--red);
+            background: var(--field);
+        }
+
+        .fits p {
+            font-size: 15px;
+        }
+
+        .fits b {
+            color: var(--hi);
+            font-weight: 600;
+        }
+
+        .switch {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .part .switch {
+            margin-top: 18px;
+        }
+
+        .switch-label {
+            margin-right: 4px;
+            font: 500 11px var(--mono);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .switch button {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            transition: border-color .2s, color .2s, background .2s;
+        }
+
+        .switch button:hover {
+            border-color: var(--hi);
+            color: var(--hi);
+        }
+
+        .switch button[aria-checked="true"] {
+            border-color: var(--red);
+            background: var(--red);
+            color: #fff;
+        }
+
+        .sw {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-left: 7px;
+            border-radius: 50%;
+            background: var(--red);
+            vertical-align: 2px;
+        }
+
+        .key-sw::before {
+            width: 7px !important;
+            height: 7px !important;
+            border-radius: 50% !important;
+            background: var(--red) !important;
+            vertical-align: 1px !important;
+        }
+
+        tr.flash td {
+            animation: flash 1.2s var(--ease);
+        }
+
+        @keyframes flash {
+            0% {
+                box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--red) 14%, transparent);
+            }
+
+            100% {
+                box-shadow: inset 0 0 0 999px transparent;
+            }
+        }
+
+        /* 03 and 04 */
+        .notes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 40px;
+            margin-top: 18px;
+        }
+
+        .notes li {
+            padding: 10px 0;
+            border-top: 1px solid var(--line);
+            font-size: 15px;
+            color: var(--hi);
+        }
+
+        .notes li::before {
+            content: "●";
+            margin-right: 10px;
+            font-size: 9px;
+            vertical-align: 2px;
+            color: var(--red);
+        }
+
+        .callout {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-left: 3px solid var(--red);
+            background: var(--field);
+            border-radius: 0 10px 10px 0;
+            font-size: 15px;
+            color: var(--hi);
+        }
+
+        .files {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .files div {
+            padding: 16px 18px;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            background: repeating-linear-gradient(-45deg, transparent 0 9px, color-mix(in srgb, var(--hi) 5%, transparent) 9px 18px);
+        }
+
+        .files b {
+            display: block;
+            color: var(--hi);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .end {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 40px 0 88px;
+            border-top: 1px solid var(--line);
+        }
+
+        .end b {
+            display: block;
+            color: var(--hi);
+            font-size: clamp(22px, 2.6vw, 30px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .end > div:first-child {
+            max-width: 600px;
+        }
+
+        .end p {
+            margin-top: 6px;
+        }
+
+        .end .cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Phones: the table turns into one card per line */
+        @media (max-width: 860px) {
+            .intro {
+                padding: 40px 0 32px;
+            }
+
+            .sheet {
+                padding: 24px 18px 28px;
+                border-radius: 14px;
+                margin-left: calc(-1 * var(--pad) + 10px);
+                margin-right: calc(-1 * var(--pad) + 10px);
+            }
+
+            .think,
+            .notes,
+            .files {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .script-wrap {
+                border: 0;
+                border-radius: 0;
+                overflow: visible;
+            }
+
+            table.script,
+            .script tbody,
+            .script tr,
+            .script td {
+                display: block;
+                width: auto !important;
+            }
+
+            .script thead {
+                display: none;
+            }
+
+            .script tr {
+                margin-bottom: 12px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            .script td {
+                border-top: 0;
+                padding: 4px 16px 12px;
+            }
+
+            .script td:first-child {
+                padding-top: 14px;
+            }
+
+            .script td[data-label]::before {
+                content: attr(data-label);
+                display: block;
+                margin-bottom: 4px;
+                font: 500 10.5px var(--mono);
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--dim);
+            }
+
+            .script td:empty {
+                display: none;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+        <div class="bar">
+            <a class="mark" href="../" aria-label="Dawit Sharon, back to the main page">
+                <img src="../assets/me.webp?v=5" width="30" height="30" alt="">
+                <span>Dawit Sharon</span>
+            </a>
+            <nav class="nav" aria-label="Main page">
+                <a href="../#results">Results</a>
+                <a href="../#work">Work</a>
+                <a href="../#how">How I work</a>
+                <a href="../#about">About</a>
+            </nav>
+            <div class="bar-end">
+                <button type="button" class="theme" id="theme-toggle" aria-label="Switch to the dark theme">
+                    <span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Dark</span>
+                </button>
+                <a class="btn btn-s" href="../#contact">Send a brief</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="intro">
+            <a class="back" href="../#work">← Back to the work</a>
+            <p class="num">Sample brief</p>
+            <h1>How I write a brief</h1>
+            <p class="lede">This is a brief I wrote for this page, in the same format I edit from every week: the thinking first, then the script line by line, with what the actor does and what the editor puts on screen. I wrote it so one idea fits a supplement, a hair product or a beauty product. The brand is made up, and a few parts are cut because it's only a sample.</p>
+        </section>
+
+        <article class="sheet" aria-labelledby="doc-title">
+            <div class="doc-top">
+                <h2 id="doc-title">Creative S-01 · The excuses · Final</h2>
+                <span class="doc-id">Sample · brand made up</span>
+            </div>
+            <ul class="facts" aria-label="At a glance">
+                <li><b>Format</b> Talking head, UGC</li>
+                <li><b>Length</b> about 60 seconds</li>
+                <li><b>Versions</b> 3, one per hook</li>
+                <li><b>For</b> Meta and TikTok, 9:16</li>
+                <li><b>Product</b> <span data-v="supp">a daily herbal digestion capsule</span><span data-v="hair" hidden>a hair-thickening shampoo</span><span data-v="beauty" hidden>a calming face cream</span></li>
+            </ul>
+
+            <div class="fits">
+                <p><b>One brief, three kinds of product.</b> I wrote this brief with more than one product in mind, so the same idea works for a supplement, a hair product or a beauty product. The hooks, the story and the structure stay the same, and only the lines about the problem and the product change. Pick one to see those lines swap in. It's here to show how I write, not to sell one product.</p>
+                <div class="switch" role="radiogroup" aria-label="Written for">
+                    <span class="switch-label">Written for</span>
+                    <button type="button" role="radio" aria-checked="true" data-p="supp">Supplement</button>
+                    <button type="button" role="radio" aria-checked="false" data-p="hair">Hair product</button>
+                    <button type="button" role="radio" aria-checked="false" data-p="beauty">Beauty product</button>
+                </div>
+            </div>
+
+            <!-- 01 -->
+            <section class="part" aria-labelledby="p1">
+                <p class="num">01 / The thinking</p>
+                <h3 id="p1">Why this ad, and what it tests</h3>
+                <dl class="think">
+                    <div>
+                        <dt>Who it's for</dt>
+                        <dd><span data-v="supp">Women 28 to 45 who know their bloating well</span><span data-v="hair" hidden>Women 35 to 55 whose hair has been thinning for a while</span><span data-v="beauty" hidden>Women 30 to 50 with redness-prone skin</span> and who have already tried the usual fixes. They don't need the problem explained. They need a reason to believe one more product.</dd>
+                    </div>
+                    <div>
+                        <dt>The angle</dt>
+                        <dd>The social cost of the problem. Most ads in these niches show the problem up close: the stomach, the scalp or the skin. This one shows the plans she cancelled, which is funnier, easier to see yourself in, and keeps the ad away from the close-ups Meta flags.</dd>
+                    </div>
+                    <div>
+                        <dt>The bet</dt>
+                        <dd>A confession ("I lied to my friends 23 times") stops people who scroll past every close-up, because almost everyone has sent an excuse text like hers.</dd>
+                    </div>
+                    <div>
+                        <dt>The test</dt>
+                        <dd>Three hooks on one body. Hook 1 is curiosity, a number and a confession. Hook 2 is a text message on screen. Hook 3 is the story from her friend's side.</dd>
+                    </div>
+                    <div>
+                        <dt>How I'll read it</dt>
+                        <dd>Hook rate and 3-second hold for each hook against the account's own average for UGC, then cost per purchase once each has spent enough to judge. The winning hook goes onto the next body.</dd>
+                    </div>
+                    <div>
+                        <dt>If it wins</dt>
+                        <dd>New excuses from the comments as fresh hooks, the same story from a guys' group chat, and the group chat retold as an AI drama.</dd>
+                    </div>
+                    <div>
+                        <dt>Rules it follows</dt>
+                        <dd><span data-v="supp">Claims stay with what the label supports ("supports regular digestion"), with the FDA line on the CTA. No Before or After on screen, no close-up of the stomach alone,</span><span data-v="hair" hidden>Claims stay cosmetic ("fuller-looking hair"). No Before or After on screen, her face stays in frame on every hair shot,</span><span data-v="beauty" hidden>Claims stay cosmetic ("calmer-looking skin"). No Before or After on screen, her whole face stays in frame on every skin shot,</span> and the CTA never tells the viewer what condition she has.</dd>
+                    </div>
+                    <div>
+                        <dt>Reference</dt>
+                        <dd><span class="cut" aria-label="cut for the sample">a winning confession ad</span> <span class="rule">Cut for the sample. In a real brief this is a winner from the account or a competitor, with what to take from it.</span></dd>
+                    </div>
+                </dl>
+            </section>
+
+            <!-- 02 -->
+            <section class="part" aria-labelledby="p2">
+                <p class="num">02 / The script</p>
+                <h3 id="p2">Script, actor notes and editor notes</h3>
+                <p>Each hook opens its own version and runs into the body. <span class="at">@"words"</span> means at that word.</p>
+                <div class="key" aria-hidden="true">
+                    <span style="--swatch: color-mix(in srgb, var(--red) 35%, transparent)">Hooks, one per version</span>
+                    <span style="--swatch: var(--red)">A rule the edit has to follow</span>
+                    <span style="--swatch: var(--hi)">Cut for the sample</span>
+                    <span class="key-sw">Changes with the product</span>
+                </div>
+
+                <div class="switch" role="radiogroup" aria-label="Written for, above the script">
+                    <span class="switch-label">Written for</span>
+                    <button type="button" role="radio" aria-checked="true" data-p="supp">Supplement</button>
+                    <button type="button" role="radio" aria-checked="false" data-p="hair">Hair product</button>
+                    <button type="button" role="radio" aria-checked="false" data-p="beauty">Beauty product</button>
+                </div>
+
+                <div class="script-wrap">
+                    <table class="script">
+                        <thead>
+                            <tr>
+                                <th scope="col">Line</th>
+                                <th scope="col">Script line</th>
+                                <th scope="col">Actor notes</th>
+                                <th scope="col">Video editor notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="hook">
+                                <td><span class="ln">Hook 1</span></td>
+                                <td data-label="Script line">I lied to my friends 23 times this year. Here's every excuse I used, and the real reason.</td>
+                                <td data-label="Actor notes">Look straight into the camera, with a guilty little smile.</td>
+                                <td data-label="Video editor notes">
+                                    <ul>
+                                        <li>Hook caption: <span class="q">Every excuse I used this year 🙈</span></li>
+                                        <li>Insert her sent texts popping up fast, three in a row, <span class="at">@"every excuse I used"</span> (the texts from line 1)</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hook">
+                                <td><span class="ln">Hook 2</span></td>
+                                <td data-label="Script line">"Can't make it tonight, migraine." That text was a lie, and so was the next one.</td>
+                                <td data-label="Actor notes">Hold your phone up to the camera <span class="at">@"That text was a lie"</span>, then lower it.</td>
+                                <td data-label="Video editor notes">
+                                    <ul>
+                                        <li>Hook caption: <span class="q">That text was a lie</span></li>
+                                        <li>Insert the text she sends to the group chat "Friday girls 🍝": <span class="q">Can't make it tonight 😩 migraine</span> <span class="at">@"Can't make it tonight"</span></li>
+                                        <li class="rule"><b>Note:</b> for Hook 2, start the script from point 2</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hook swaps">
+                                <td><span class="ln">Hook 3</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line">My best friend found out I'd been lying to her for a whole year. This is what I was hiding.</td>
+                                <td data-label="Actor notes"><span data-v="supp">Put your hand on your stomach</span><span data-v="hair" hidden>Run your fingers along your part</span><span data-v="beauty" hidden>Touch your cheek</span> <span class="at">@"what I was hiding"</span>.</td>
+                                <td data-label="Video editor notes"><ul><li>Hook caption: <span class="q">She found out I'd been lying for a year</span></li><li>Insert a text from her friend: <span class="q">Be honest, are you ok? You've said no to everything since March</span> <span class="at">@"found out"</span></li></ul></td>
+                            </tr>
+                            <tr class="">
+                                <td><span class="ln">1</span></td>
+                                <td data-label="Script line">Dinner on Friday was a migraine. Brunch on Sunday, my dog was sick, and I don't even have a dog.</td>
+                                <td data-label="Actor notes">Count the excuses on your fingers. Laugh <span class="at">@"I don't even have a dog"</span>.</td>
+                                <td data-label="Video editor notes"><ul><li>Insert her sent texts, each at its word: <span class="q">Migraine 😩 next time!</span> <span class="at">@"a migraine"</span>, <span class="q">My dog is sick, raincheck? 🥺</span> <span class="at">@"my dog was sick"</span></li><li>Insert caption: <span class="q">(no dog)</span> <span class="at">@"I don't even have a dog"</span></li></ul></td>
+                            </tr>
+                            <tr class="swaps">
+                                <td><span class="ln">2</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line"><span data-v="supp">The real reason was the same every time. By the afternoon my stomach was so bloated and uncomfortable that the last thing I wanted was to sit in a restaurant in jeans.</span><span data-v="hair" hidden>The real reason was the same every time. My hair had gotten so thin at the part that I didn't want to be in a single photo, and every dinner ends with photos.</span><span data-v="beauty" hidden>The real reason was the same every time. My skin would flare up so red that I didn't want anyone to see me, even with makeup on.</span></td>
+                                <td data-label="Actor notes"><span data-v="supp">Hand on your stomach <span class="at">@"my stomach"</span>.</span><span data-v="hair" hidden>Point at your part <span class="at">@"so thin at the part"</span>.</span><span data-v="beauty" hidden>Touch your cheek <span class="at">@"so red"</span>.</span></td>
+                                <td data-label="Video editor notes"><div data-v="supp"><ul><li>Insert a clip of her at the mirror, undoing the button of her jeans with a sigh</li><li class="rule"><b>Rule:</b> keep her face in frame. No close-up of the stomach alone (Meta)</li></ul></div><div data-v="hair" hidden><ul><li>Insert a photo of her part, her face in frame <span class="at">@"so thin at the part"</span></li><li>Insert a clip of her friends lining up for a group photo while she steps out of it <span class="at">@"every dinner ends with photos"</span></li><li class="rule"><b>Rule:</b> her eyes and nose stay in frame. No tight crop on the scalp (Meta)</li></ul></div><div data-v="beauty" hidden><ul><li>Insert a photo of her red cheeks, her whole face in frame <span class="at">@"so red"</span></li><li>Insert a clip of her dabbing on more concealer at the mirror <span class="at">@"even with makeup on"</span></li><li class="rule"><b>Rule:</b> keep her whole face in frame. No tight crop on the skin (Meta)</li></ul></div></td>
+                            </tr>
+                            <tr class="swaps">
+                                <td><span class="ln">3</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line"><span data-v="supp">And I tried everything: probiotics, apple cider vinegar, and a detox tea that kept me in the bathroom all day.</span><span data-v="hair" hidden>And I tried everything: rosemary oil, biotin gummies, and a hair powder I had to touch up three times a night.</span><span data-v="beauty" hidden>And I tried everything: green concealer, a ten-step routine, and a peel that left my face burning for a week.</span></td>
+                                <td data-label="Actor notes">Tick them off, a little fed up.</td>
+                                <td data-label="Video editor notes"><ul><li>Insert a list at the side that builds one item at a time, each at its word: <span data-v="supp"><span class="q">Probiotics</span>, <span class="q">Apple cider vinegar</span>, <span class="q">Detox tea</span></span><span data-v="hair" hidden><span class="q">Rosemary oil</span>, <span class="q">Biotin gummies</span>, <span class="q">Hair powder</span></span><span data-v="beauty" hidden><span class="q">Green concealer</span>, <span class="q">Ten-step routine</span>, <span class="q">At-home peel</span></span></li><li>Insert a picture of each next to its item, keeping her in frame</li></ul></td>
+                            </tr>
+                            <tr class="swaps">
+                                <td><span class="ln">4</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line"><span data-v="supp">The tea was the worst. It doesn't fix anything, it just empties you out, and two days later I was right back where I started.</span><span data-v="hair" hidden>The powder was the worst. It doesn't fix anything, it just covers it up, and the first time it rained I was right back where I started.</span><span data-v="beauty" hidden>The peel was the worst. It doesn't fix anything, it just strips your skin, and a week later I was right back where I started.</span></td>
+                                <td data-label="Actor notes">Roll your eyes <span data-v="supp"><span class="at">@"The tea was the worst"</span></span><span data-v="hair" hidden><span class="at">@"The powder was the worst"</span></span><span data-v="beauty" hidden><span class="at">@"The peel was the worst"</span></span>.</td>
+                                <td data-label="Video editor notes"><ul><li>Cross out each item on the list, <span data-v="supp">detox tea</span><span data-v="hair" hidden>hair powder</span><span data-v="beauty" hidden>the peel</span> last <span class="at">@"the worst"</span></li><li>Insert caption: <span data-v="supp"><span class="q">It empties you out. It doesn't fix it.</span></span><span data-v="hair" hidden><span class="q">It covers it up. It doesn't fix it.</span></span><span data-v="beauty" hidden><span class="q">It strips your skin. It doesn't fix it.</span></span></li></ul></td>
+                            </tr>
+                            <tr class="cutrow">
+                                <td><span class="ln">5-7</span></td>
+                                <td colspan="3"><span class="cutnote">Cut for the sample</span><span>How she found it, what's in it and why it's different. In the full brief each ingredient gets its own line, its own insert and the exact claim from the label.</span></td>
+                            </tr>
+                            <tr class="swaps">
+                                <td><span class="ln">8</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line"><span data-v="supp">Now I take two in the morning with my coffee, and that's it. No tea, no running to the bathroom, no counting every bite.</span><span data-v="hair" hidden>Now I just use it when I wash my hair, three times a week, and that's it. No powder, no touch-ups, no checking my part in every mirror.</span><span data-v="beauty" hidden>Now I put it on every night after I wash my face, and that's it. No green concealer, no ten steps, no burning.</span></td>
+                                <td data-label="Actor notes"><span data-v="supp">Shake two capsules into your hand <span class="at">@"two in the morning"</span>.</span><span data-v="hair" hidden>Hold up the bottle, label to camera <span class="at">@"when I wash my hair"</span>.</span><span data-v="beauty" hidden>Put a little on your fingertip and show the camera <span class="at">@"every night"</span>.</span></td>
+                                <td data-label="Video editor notes"><div data-v="supp"><ul><li>Insert a clip of her taking two capsules with her coffee, the bottle in frame with the label to camera</li><li>Insert caption: <span class="q">2 capsules, every morning ☕</span></li></ul></div><div data-v="hair" hidden><ul><li>Insert a clip of her washing her hair with it, the bottle in frame with the label to camera</li><li>Insert caption: <span class="q">3 times a week, in the shower 🚿</span></li></ul></div><div data-v="beauty" hidden><ul><li>Insert a clip of her smoothing it on at the mirror, the jar in frame with the label to camera</li><li>Insert caption: <span class="q">1 step, every night 🌙</span></li></ul></div></td>
+                            </tr>
+                            <tr class="swaps">
+                                <td><span class="ln">9</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line"><span data-v="supp">About two weeks in, I noticed it. I'd get to 4 PM and feel normal, and my jeans were just jeans again.</span><span data-v="hair" hidden>About two months in, I noticed it. My part looked smaller, and I stopped checking it in every window I walked past.</span><span data-v="beauty" hidden>About three weeks in, I noticed it. I left the house without concealer, and nobody asked me if I was okay.</span></td>
+                                <td data-label="Actor notes">Relaxed, a little surprised, like you only just noticed.</td>
+                                <td data-label="Video editor notes"><div data-v="supp"><ul><li>Insert caption: <span class="q">Week 2</span> <span class="at">@"two weeks in"</span></li><li>Insert a clip of her at her desk in the afternoon, comfortable, the clock showing 4:00 <span class="at">@"4 PM"</span></li></ul></div><div data-v="hair" hidden><ul><li>Insert caption: <span class="q">Month 2</span> <span class="at">@"two months in"</span></li><li>Insert a clip of her part looking fuller, her face in frame <span class="at">@"My part looked smaller"</span></li><li>Insert a clip of her walking past a shop window without a glance <span class="at">@"every window I walked past"</span></li></ul></div><div data-v="beauty" hidden><ul><li>Insert caption: <span class="q">Week 3</span> <span class="at">@"three weeks in"</span></li><li>Insert a clip of her bare-faced and calm, grabbing her keys at the door <span class="at">@"without concealer"</span></li></ul></div></td>
+                            </tr>
+                            <tr class="">
+                                <td><span class="ln">10</span></td>
+                                <td data-label="Script line">So last Friday, when the group chat asked, I said yes. And I told them why.</td>
+                                <td data-label="Actor notes">Smile and hold up your phone <span class="at">@"I said yes"</span>.</td>
+                                <td data-label="Video editor notes"><ul><li>Insert her text in "Friday girls 🍝": <span class="q">I'm in 🙌 and I owe you all an explanation</span> <span class="at">@"I said yes"</span></li><li>Insert a clip of her laughing at dinner with two friends <span class="at">@"I told them why"</span></li></ul></td>
+                            </tr>
+                            <tr class="">
+                                <td><span class="ln">11</span></td>
+                                <td data-label="Script line">Turns out two of them had the same problem. They'd just been making up better excuses than me.</td>
+                                <td data-label="Actor notes">Laugh <span class="at">@"better excuses"</span>.</td>
+                                <td data-label="Video editor notes"><ul><li>Insert the friends' replies popping up: <span class="q">wait. SAME</span> <span class="at">@"the same problem"</span>, then <span class="q">I told you my cat had surgery. I don't have a cat 💀</span> <span class="at">@"better excuses"</span></li></ul></td>
+                            </tr>
+                            <tr class="swaps">
+                                <td><span class="ln">12</span><span class="sw" title="Changes with the product" aria-label="changes with the product"></span></td>
+                                <td data-label="Script line">If this sounds like your group chat, try <span class="cut" aria-label="brand name, cut for the sample">Brandname</span> for 30 days. Click the link below, and if it doesn't work for you, you get your money back.</td>
+                                <td data-label="Actor notes">Hold the product next to your face, label to camera. Point down <span class="at">@"Click the link below"</span>.</td>
+                                <td data-label="Video editor notes"><ul><li>Insert caption: <span class="q">30-day money-back guarantee ✅</span></li><li class="rule" data-v="supp"><b>Rule:</b> the FDA line, small at the bottom, for the whole line: "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease."</li><li class="rule" data-v="hair" hidden><b>Rule:</b> no Before or After anywhere on screen, and the claim stays "fuller-looking hair"</li><li class="rule" data-v="beauty" hidden><b>Rule:</b> no Before or After anywhere on screen, and the claim stays "calmer-looking skin"</li></ul></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 03 -->
+            <section class="part" aria-labelledby="p3">
+                <p class="num">03 / General and actor notes</p>
+                <h3 id="p3">For the shoot</h3>
+                <ul class="notes">
+                    <li data-v="supp">Woman, early 30s</li><li data-v="hair" hidden>Woman, mid 40s</li><li data-v="beauty" hidden>Woman, mid 30s</li>
+                    <li>Subtitles throughout the video</li>
+                    <li>3 video variations expected</li>
+                    <li data-v="supp">Natural makeup, everyday clothes, jeans for line 2</li><li data-v="hair" hidden>Natural makeup, everyday clothes, hair down with your part showing</li><li data-v="beauty" hidden>Bare face for lines 2 and 9, everyday clothes</li>
+                    <li>Be casual, a little embarrassed, and funny about it</li>
+                    <li>Film at home, phone in your hand, daylight</li>
+                    <li>There's a cut after each point</li>
+                    <li>Talk to the camera like it's your best friend</li>
+                </ul>
+                <p class="callout">Note: for Hook 2, start the script from point 2.</p>
+            </section>
+
+            <!-- 04 -->
+            <section class="part" aria-labelledby="p4">
+                <p class="num">04 / Files</p>
+                <h3 id="p4">Reference and raw</h3>
+                <div class="files">
+                    <div><span class="cutnote">Cut for the sample</span><b>Reference video</b>The winner this ad is built from, linked here for the editor and the actor.</div>
+                    <div><span class="cutnote">Cut for the sample</span><b>Raw footage</b>The folder the actor's takes land in, one per actor.</div>
+                </div>
+            </section>
+        </article>
+
+        <section class="end">
+            <div>
+                <b>Want a brief like this for your product?</b>
+                <p>Send me the product and a reference ad, and I'll write the brief and cut it with three hooks to test.</p>
+            </div>
+            <div class="cta">
+                <a class="btn" href="../#contact">Send a brief</a>
+                <a class="btn ghost" href="../#work">See the work</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <p>© <span id="year">2026</span> Dawit Sharon · Video editor and creative strategist · Addis Ababa</p>
+        <a href="../">dawitsh.dev ↗</a>
+    </footer>
+
+    <script>
+        // Theme switch, the same as the main page (choice saved as 'site-theme')
+        const root = document.documentElement;
+        const btn = document.getElementById('theme-toggle');
+        function paint() {
+            const dark = root.dataset.theme !== 'light';
+            btn.querySelector('.theme-label').textContent = dark ? 'Light' : 'Dark';
+            btn.setAttribute('aria-label', dark ? 'Switch to the light theme' : 'Switch to the dark theme');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f1012' : '#f7f7f8');
+        }
+        function setTheme(next) {
+            root.dataset.theme = next;
+            try { localStorage.setItem('site-theme', next); } catch (e) { /* fine */ }
+            paint();
+        }
+        btn.addEventListener('click', () => {
+            const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.startViewTransition) {
+                document.startViewTransition(() => setTheme(next));
+            } else {
+                setTheme(next);
+            }
+        });
+        paint();
+
+        // One brief, three kinds of product: show the chosen version of every line that changes
+        const sheet = document.querySelector('.sheet');
+        function pick(p, flash) {
+            if (!['supp', 'hair', 'beauty'].includes(p)) p = 'supp';
+            sheet.dataset.product = p;
+            document.querySelectorAll('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== p; });
+            document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.p === p)));
+            if (flash) {
+                document.querySelectorAll('tr.swaps').forEach((tr) => {
+                    tr.classList.remove('flash');
+                    void tr.offsetWidth;
+                    tr.classList.add('flash');
+                });
+            }
+        }
+        document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => {
+            pick(b.dataset.p, true);
+            try { history.replaceState(null, '', b.dataset.p === 'supp' ? location.pathname : '?for=' + b.dataset.p); } catch (e) { /* fine */ }
+        }));
+        pick(new URLSearchParams(location.search).get('for'), false);
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
+</body>
+
+</html>

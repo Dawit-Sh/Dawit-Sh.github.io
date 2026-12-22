@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dawit Sharon · Resume</title>
-    <meta name="description" content="Dawit Sharon: video editor for UGC and short-form ads on Meta and TikTok.">
+    <meta name="description" content="Dawit Sharon: video editor and creative strategist for UGC ads on Meta and TikTok. $2.1M+ in ad spend, 30+ winning ads.">
     <link rel="canonical" href="https://dawitsh.dev/resume/">
     <link rel="icon" href="../assets/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
@@ -324,6 +324,221 @@
             font-weight: 500;
         }
 
+        /* ---------- The site's numbers, results and samples (2026-12-22: the resume carries everything on
+           dawitsh.dev except the videos; every item links back to its section on the site) ---------- */
+        a.go {
+            border-bottom: 0.6pt solid var(--red);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0 3mm;
+            padding: 3mm 0 2.4mm;
+            border-bottom: 0.6pt solid var(--line);
+        }
+
+        .stats b {
+            display: block;
+            color: var(--ink);
+            font-size: 13pt;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .stats b em {
+            font-style: normal;
+            color: var(--red);
+        }
+
+        .stats span {
+            display: block;
+            margin-top: 0.6mm;
+            font: 6.4pt/1.35 var(--mono);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .src {
+            margin-top: 1.2mm;
+            font: 6.2pt var(--mono);
+            letter-spacing: 0.04em;
+            color: var(--dim);
+        }
+
+        .res {
+            margin-top: 1.4mm;
+        }
+
+        .res a {
+            display: grid;
+            grid-template-columns: 9mm minmax(0, 1fr) auto;
+            gap: 0 3mm;
+            align-items: baseline;
+            padding: 0.9mm 0;
+            border-bottom: 0.4pt dashed var(--line);
+            font-size: 8pt;
+        }
+
+        .res a:last-child {
+            border-bottom: none;
+        }
+
+        .res .n {
+            font: 500 6.8pt var(--mono);
+            color: var(--red);
+        }
+
+        .res .t {
+            color: var(--ink);
+        }
+
+        .res .v {
+            font: 500 7.2pt var(--mono);
+            color: var(--ink);
+            text-align: right;
+        }
+
+        .res .v i {
+            font-style: normal;
+            color: var(--dim);
+            font-weight: 400;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.6mm 6mm;
+        }
+
+        .item {
+            font-size: 8pt;
+            line-height: 1.4;
+        }
+
+        .item .tag {
+            display: block;
+            font: 500 6.4pt var(--mono);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .item b {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0 5mm;
+            font-size: 8pt;
+            line-height: 1.45;
+            counter-reset: s;
+            list-style: none;
+        }
+
+        .steps li::before {
+            counter-increment: s;
+            content: "0" counter(s);
+            display: block;
+            font: 500 6.6pt var(--mono);
+            color: var(--red);
+        }
+
+        .steps b {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .lead + .lead {
+            margin-top: 1.2mm;
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.6mm 4.5mm;
+        }
+
+        .tl {
+            display: grid;
+            grid-template-columns: 18mm minmax(0, 1fr);
+            gap: 0.7mm 3mm;
+            align-items: baseline;
+        }
+
+        .tl span {
+            font: 500 6.6pt var(--mono);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .tl p {
+            color: var(--ink);
+            font-size: 8.4pt;
+            line-height: 1.4;
+        }
+
+        /* everything from the site on one sheet: a little less air between sections */
+        .sec {
+            padding: 2mm 0;
+        }
+
+        .page {
+            padding: 10mm 15mm 8mm;
+        }
+
+        .sec {
+            grid-template-columns: 30mm minmax(0, 1fr);
+            gap: 0 5mm;
+        }
+
+        .label {
+            gap: 2mm;
+            letter-spacing: 0.1em;
+        }
+
+        .label i {
+            width: 5mm;
+        }
+
+        .stats span {
+            letter-spacing: 0.02em;
+        }
+
+        .grid2 .item {
+            font-size: 7.8pt;
+            line-height: 1.38;
+        }
+
+        .lead {
+            font-size: 8.6pt;
+            line-height: 1.42;
+        }
+
+        .name {
+            font-size: 26pt;
+        }
+
+        .head {
+            padding-bottom: 4mm;
+        }
+
+        /* samples: the format tag on the same line as the title */
+        .samples .item .tag {
+            display: inline;
+            margin-right: 1.4mm;
+        }
+
+        .samples .item .tag::after {
+            content: " ·";
+        }
+
         /* ---------- Screen buttons ---------- */
         .actions {
             position: fixed;
@@ -369,32 +584,81 @@
         <header class="head">
             <div>
                 <h1 class="name">Dawit Sharon</h1>
-                <p class="role">Video editor for UGC and short-form ads</p>
-                <p class="sub">Short-form ads for Meta and TikTok, cut to keep people watching.</p>
+                <p class="role">Video editor and creative strategist for UGC ads</p>
+                <p class="sub">UGC ads that stop the scroll, with three hooks to test on every one. For DTC skincare and
+                    haircare brands on Meta and TikTok.</p>
             </div>
             <div class="contact">
-                <span>Addis Ababa (UTC+3)</span>
+                <span>Addis Ababa (UTC+3) · open to new briefs</span>
                 <a class="site" href="https://dawitsh.dev">dawitsh.dev</a>
-                <a href="https://dawitsh.dev/#samples">dawitsh.dev/#samples</a>
+                <a href="mailto:hello@dawitsh.dev">hello@dawitsh.dev</a>
                 <a href="https://www.linkedin.com/in/dawit-sharon">linkedin.com/in/dawit-sharon</a>
             </div>
         </header>
 
+        <a class="stats" href="https://dawitsh.dev/#results">
+            <div><b>$2.1M<em>+</em></b><span>ad spend on my ads</span></div>
+            <div><b>$3.8M<em>+</em></b><span>in attributed sales</span></div>
+            <div><b>30<em>+</em></b><span>winning ads</span></div>
+            <div><b>69K<em>+</em></b><span>purchases</span></div>
+            <div><b>$1.04M</b><span>spent on my biggest ad</span></div>
+            <div><b>340<em>+</em></b><span>UGC ads edited</span></div>
+        </a>
+
         <section class="sec">
-            <h2 class="label"><i></i>Profile</h2>
-            <p class="lead">I edit <b>UGC and short-form ads</b> for DTC brands on Meta and TikTok:
-                talking heads, b-roll ads, AI dramas and Pixar-style animated ads. Every ad goes out with
-                <b>three different hooks</b>.</p>
+            <h2 class="label"><i></i>About</h2>
+            <div>
+                <p class="lead">I'm Dawit, a <b>video editor and creative strategist</b> in Addis Ababa. I write and
+                    edit video ads for DTC brands, mostly UGC for skincare and haircare: talking heads, b-roll ads,
+                    AI UGC, AI dramas and Pixar-style animated ads, <b>15 to 20 a week</b>, each with <b>three
+                    different hooks</b>.</p>
+                <p class="lead">For over a year I've edited for a US skincare brand and watched editing go from
+                    manual to automated. Along the way I've picked up what it takes to make an ad work.
+                    <a class="go" href="https://dawitsh.dev/#about">Intro video, 1:37</a></p>
+            </div>
+        </section>
+
+        <section class="sec">
+            <h2 class="label"><i></i>Results</h2>
+            <div>
+                <p class="lead">The ads that earned the budget: a winner earns a place in the scale campaign.</p>
+                <div class="res">
+                    <a href="https://dawitsh.dev/#results"><span class="n">Ad 1</span><span class="t">Complex talking head · skincare</span><span class="v">$1.04M <i>after scale · $2,169 test · 1.97 ROAS</i></span></a>
+                    <a href="https://dawitsh.dev/#results"><span class="n">Ad 2</span><span class="t">Talking head · skincare</span><span class="v">$359K <i>after scale · $15,375 test · 1.61 ROAS</i></span></a>
+                    <a href="https://dawitsh.dev/#results"><span class="n">Ad 3</span><span class="t">Talking head · haircare</span><span class="v">$157K <i>after scale · $4,409 test · 1.54 ROAS</i></span></a>
+                    <a href="https://dawitsh.dev/#results"><span class="n">Ad 4</span><span class="t">Talking head · haircare</span><span class="v">$83.5K <i>after scale · $6,821 test · 1.83 ROAS</i></span></a>
+                </div>
+                <p class="src">From Meta Ads Manager through 1 December 2026. Watch each ad at
+                    <a class="go" href="https://dawitsh.dev/#results">dawitsh.dev/#results</a></p>
+            </div>
+        </section>
+
+        <section class="sec">
+            <h2 class="label"><i></i>Selected work</h2>
+            <div>
+                <div class="grid2 samples">
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">Talking head</span><b>The 30-day rosacea dare.</b> A challenge in the first line, then 90 days of proof.</a>
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">Real UGC</span><b>60 days of shower drains.</b> A hair-loss diary, with the drain shot as the proof.</a>
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">AI UGC</span><b>The hairstylist's apology.</b> A confession hook that moves the blame from age to the old shampoo.</a>
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">AI UGC</span><b>The dermatologist.</b> An expert names the cause in plain words before the product shows up.</a>
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">AI drama</span><b>In the wedding photos.</b> A mother who hides from every family photo, until her daughter's wedding.</a>
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">AI drama</span><b>Rapunzel, 30 years later.</b> The prince finally turns up, and her hair has been falling out the whole time.</a>
+                    <a class="item" href="https://dawitsh.dev/#work"><span class="tag">Pixar-style</span><b>Not a younger woman.</b> A 3D animated story with its twist in the very first line.</a>
+                    <a class="item" href="https://dawitsh.dev/"><span class="tag">Showreel · 0:29</span><b>Hooks from my winning ads.</b> On the front page of dawitsh.dev.</a>
+                </div>
+                <p class="src">Watermarked samples, shared for review only. Watch them at
+                    <a class="go" href="https://dawitsh.dev/#work">dawitsh.dev/#work</a></p>
+            </div>
         </section>
 
         <section class="sec">
             <h2 class="label"><i></i>Work</h2>
             <div>
-                <div class="row">
+                <div class="row now">
                     <span class="when">2024 – Now</span>
                     <div>
-                        <h3>Video Editor, UGC and short-form ads</h3>
-                        <p class="at">Freelance · Remote · Meta and TikTok</p>
+                        <h3>Video editor and creative strategist, UGC ads</h3>
+                        <p class="at">Freelance · Remote · a US DTC skincare and haircare brand · Meta and TikTok</p>
                         <p>340+ UGC ads edited, 30+ of them winners. 15 to 20 ads a week, each with three different
                             hooks.</p>
                     </div>
@@ -410,63 +674,36 @@
         </section>
 
         <section class="sec">
-            <h2 class="label"><i></i>Formats</h2>
-            <div>
-                <div class="row">
-                    <span class="when">UGC</span>
-                    <div><h3>Talking head</h3><p class="at">The creator's own take, cut tight with clean captions</p></div>
-                </div>
-                <div class="row">
-                    <span class="when">UGC</span>
-                    <div><h3>Complex talking head</h3><p class="at">Product shots, rankings, before and afters and comment replies</p></div>
-                </div>
-                <div class="row">
-                    <span class="when">Voiceover</span>
-                    <div><h3>B-roll ad</h3><p class="at">A new shot every couple of seconds, each on the word it shows</p></div>
-                </div>
-                <div class="row">
-                    <span class="when">AI</span>
-                    <div><h3>AI drama</h3><p class="at">Short scripted scenes with AI actors</p></div>
-                </div>
-                <div class="row">
-                    <span class="when">AI</span>
-                    <div><h3>Pixar-style animated ad</h3><p class="at">A 3D animated story, cut like a short film</p></div>
-                </div>
+            <h2 class="label"><i></i>How I work</h2>
+            <ol class="steps">
+                <li><b>I watch the ads.</b> Your reference, your winners and what's working in your space right now.</li>
+                <li><b>I break them down.</b> What hooks people, what holds them, and why it sells.</li>
+                <li><b>I cut and polish.</b> My version of the ad, with three different hooks to test.</li>
+            </ol>
+        </section>
+
+        <section class="sec">
+            <h2 class="label"><i></i>What I make</h2>
+            <div class="grid2">
+                <p class="item"><b>Talking head.</b> The creator's own take, cut tight with clean captions.</p>
+                <p class="item"><b>Complex talking head.</b> A talking head carried by product shots, rankings, before and afters and comment replies.</p>
+                <p class="item"><b>B-roll ad.</b> A voiceover with a new shot every couple of seconds, each on the word it shows.</p>
+                <p class="item"><b>AI UGC.</b> AI creators and experts on camera, with lip-sync that holds up.</p>
+                <p class="item"><b>AI drama.</b> Short scripted scenes with AI actors that turn toward the product.</p>
+                <p class="item"><b>Pixar-style animated ad.</b> A 3D animated story, cut like a short film.</p>
             </div>
         </section>
 
         <section class="sec">
-            <h2 class="label"><i></i>Process</h2>
-            <p class="lead">I watch the reference, work out why it works, then cut my version with three different
-                hooks and polish it.</p>
-        </section>
-
-        <section class="sec">
-            <h2 class="label"><i></i>Toolkit</h2>
-            <div class="cols">
-                <div class="kit">
-                    <h3>Edit and review</h3>
-                    <p>DaVinci&nbsp;Resolve&nbsp;Studio, CapCut, Premiere&nbsp;Pro, Frame.io, Figma</p>
-                </div>
-                <div class="kit">
-                    <h3>AI video</h3>
-                    <p>Kling, Seedance, Wan, Veo, Runway, Sora, Higgsfield</p>
-                </div>
-                <div class="kit">
-                    <h3>AI image</h3>
-                    <p>Nano&nbsp;Banana, Seedream, Midjourney, FLUX</p>
-                </div>
-                <div class="kit">
-                    <h3>AI audio and music</h3>
-                    <p>ElevenLabs, Suno, Udio, AI&nbsp;lip&#8209;sync, voice generation</p>
-                </div>
+            <h2 class="label"><i></i>What I use</h2>
+            <div class="tl">
+                <span>Editing</span><p>DaVinci&nbsp;Resolve&nbsp;Studio, CapCut, Premiere&nbsp;Pro</p>
+                <span>AI video</span><p>Kling, Seedance, Wan, Veo, Runway, Sora, Higgsfield</p>
+                <span>AI image</span><p>Nano&nbsp;Banana, Seedream, Midjourney, FLUX</p>
+                <span>AI audio</span><p>ElevenLabs, Suno, Udio, AI&nbsp;lip&#8209;sync, voice generation</p>
+                <span>Review</span><p>Frame.io, Figma</p>
             </div>
         </section>
-
-        <footer class="foot">
-            <span>Samples and reel: dawitsh.dev/#samples</span>
-            <span><b>dawitsh.dev</b></span>
-        </footer>
     </main>
 
     <nav class="actions" aria-label="Resume">

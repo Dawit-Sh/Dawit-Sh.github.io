@@ -76,7 +76,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261222a">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261223l">
     <link rel="icon" href="assets/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -261,7 +261,7 @@
 
         <!-- ---------- Formats and tools ---------- -->
         <section class="sec two" id="formats">
-            <div>
+            <div class="makes">
                 <div class="head">
                     <p class="num">04 / What I make</p>
                     <h2>What I make</h2>
@@ -275,18 +275,29 @@
                     <li><h3>Pixar-style animated ad</h3><p>A 3D animated story, cut like a short film.</p></li>
                 </ul>
             </div>
-            <div id="tools">
-                <div class="head">
-                    <p class="num">05 / What I use</p>
-                    <h2>What I use</h2>
+            <div class="uses" id="tools">
+                <div class="uses-in">
+                    <div class="head">
+                        <p class="num">05 / What I use</p>
+                        <h2>What I use</h2>
+                    </div>
+                    <ul class="tools">
+                        <li><span>Editing</span><p>DaVinci Resolve Studio, CapCut, Premiere Pro</p></li>
+                        <li><span>AI video</span><p>Kling, Seedance, Wan, Veo, Runway, Sora, Higgsfield</p></li>
+                        <li><span>AI image</span><p>Nano Banana, Seedream, Midjourney, FLUX</p></li>
+                        <li><span>AI audio</span><p>ElevenLabs, Suno, Udio, AI lip-sync, voice generation</p></li>
+                        <li><span>Review</span><p>Frame.io, Figma</p></li>
+                        <li class="always"><span>Always</span><p>Experimenting and messing around with new cutting-edge tools, seeing what can change, breaking things that need breaking and improving the workflow.</p></li>
+                    </ul>
                 </div>
-                <ul class="tools">
-                    <li><span>Editing</span>DaVinci Resolve Studio, CapCut, Premiere Pro</li>
-                    <li><span>AI video</span>Kling, Seedance, Wan, Veo, Runway, Sora, Higgsfield</li>
-                    <li><span>AI image</span>Nano Banana, Seedream, Midjourney, FLUX</li>
-                    <li><span>AI audio</span>ElevenLabs, Suno, Udio, AI lip-sync, voice generation</li>
-                    <li><span>Review</span>Frame.io, Figma</li>
-                </ul>
+                <!-- the commercial (2026-12-23). Pressing the cover squeezes the words of this section to the side and the player takes their place -->
+                <figure class="ad" id="ad">
+                    <figcaption class="ad-top"><p>A commercial I made using the AI tools available as of December 2026.</p><button class="ad-close" type="button">Close</button></figcaption>
+                    <div class="ad-screen"><canvas class="glow" width="48" height="27" aria-hidden="true"></canvas><div class="ad-box">
+                        <video controls playsinline preload="none" poster="assets/video/who-made-these.jpg?v=1" aria-label="A commercial I made using the AI tools available as of December 2026"><source src="https://media.dawitsh.dev/video/who-made-these.mp4?v=3" type="video/mp4"><source src="assets/video/who-made-these.mp4?v=3" type="video/mp4"></video>
+                        <button class="ad-cover" type="button" hidden aria-label="Play the commercial, 3 minutes"><img src="assets/video/who-made-these.jpg?v=1" width="1600" height="900" alt="Just hire Dave." loading="lazy" decoding="async"><span class="ic-play"><i aria-hidden="true"></i>Play, 3:00</span></button>
+                    </div></div>
+                </figure>
             </div>
         </section>
 
@@ -303,6 +314,7 @@
             </div>
             <div class="intro-label"><span>Intro video</span><span>1:37 · a quick hello</span></div>
             <div class="intro-vid" id="intro-vid">
+                <canvas class="glow" width="48" height="27" aria-hidden="true"></canvas>
                 <video controls playsinline preload="none" poster="assets/video/intro.jpg?v=1">
                     <source src="https://media.dawitsh.dev/video/intro.mp4?v=1" type="video/mp4"><source src="assets/video/intro.mp4?v=1" type="video/mp4">
                 </video>
@@ -385,7 +397,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261219g"></script>
+    <script src="assets/js/main.js?v=20261223l"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

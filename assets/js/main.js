@@ -80,6 +80,34 @@ document.querySelectorAll('video:not([data-ambient])').forEach((v) => {
   });
 });
 
+// ---------- The glow around a player: the film drawn 48 pixels wide on the canvas behind it and blurred by the CSS ----------
+// It comes on once the film is really playing and goes when the cover is back. Each picture goes lightly over the last, so the colours glide.
+function ambience(wrap, film) {
+  const canvas = wrap.querySelector('.glow');
+  const paint = canvas.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tick = 0;
+  let last = 0;
+  let near = false;  // nothing is drawn while the player is off screen
+  const put = (alpha) => {
+    if (film.readyState < 2) return;
+    paint.globalAlpha = alpha;
+    paint.drawImage(film, 0, 0, canvas.width, canvas.height);
+  };
+  const draw = (t) => {
+    if (t - last > 45) { last = t; put(0.18); }
+    tick = near && !film.paused ? requestAnimationFrame(draw) : 0;
+  };
+  const run = () => { if (!calm && near && !tick && !film.paused) tick = requestAnimationFrame(draw); };
+  film.addEventListener('playing', () => {
+    if (!wrap.classList.contains('lit')) { put(1); wrap.classList.add('lit'); }
+    run();
+  });
+  film.addEventListener('seeked', () => { if (film.paused) put(1); });
+  film.addEventListener('error', () => wrap.classList.remove('lit'));
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; run(); }, { rootMargin: '80px' }).observe(wrap);
+}
+
 // ---------- The intro's cover: a thumbnail with a silent loop of me; press it and the intro plays with sound ----------
 // Without JavaScript the cover stays hidden and the plain player shows.
 const introVid = document.getElementById('intro-vid');
@@ -89,6 +117,7 @@ if (introVid) {
   const loop = cover.querySelector('video');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   cover.hidden = false;
+  ambience(introVid, film);
   if (!calm && 'IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !cover.hidden) loop.play().catch(() => { /* the poster stays */ });
@@ -102,11 +131,97 @@ if (introVid) {
     setTimeout(() => { cover.hidden = true; film.focus({ preventScroll: true }); }, 350);
   });
   film.addEventListener('ended', () => {   // back to the cover when it's over
+    introVid.classList.remove('lit');
     film.currentTime = 0;
     cover.hidden = false;
     requestAnimationFrame(() => cover.classList.remove('gone'));
     if (!calm) loop.play().catch(() => {});
   });
+}
+
+// ---------- The commercial: press the cover and the words squeeze into the left corner while the player grows into their place ----------
+// Without JavaScript the cover stays hidden and the plain player shows. On a phone it plays where it is.
+const ad = document.getElementById('ad');
+if (ad) {
+  const sec = document.getElementById('formats');
+  const film = ad.querySelector('video');
+  const cover = ad.querySelector('.ad-cover');
+  const box = ad.querySelector('.ad-box');
+  const glow = ad.querySelector('.glow');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 861px)');
+  const words = [...sec.querySelectorAll('.makes h2, .fm h3, .uses h2, .tools li:not(.always) span')];
+  const around = [...sec.parentElement.children, ...document.querySelectorAll('body > footer')].filter((el) => el !== sec);
+  let moving = false;
+  cover.hidden = false;
+
+  const measure = () => ({
+    words: words.map((el) => ({ r: el.getBoundingClientRect(), size: parseFloat(getComputedStyle(el).fontSize) })),
+    box: box.getBoundingClientRect(),
+    glow: glow.getBoundingClientRect(),
+    around: around.map((el) => el.getBoundingClientRect().top),
+  });
+  const seen = () => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+
+  async function lay(open) {
+    if (moving || sec.classList.contains('open') === open) return;
+    moving = true;
+    const inView = seen();
+    const move = inView && !still.matches;
+    if (move) { sec.classList.add('going'); await wait(150); }
+    const a = measure();
+    root.style.overflowAnchor = 'none';
+    sec.classList.toggle('open', open);
+    if (inView) {   // the player ends up in the middle of the screen
+      const r = ad.getBoundingClientRect();
+      scrollBy({ top: r.top + r.height / 2 - (innerHeight + 68) / 2, behavior: 'instant' });
+    } else {        // out of sight: what's on screen stays put
+      const i = around.findIndex((el) => el.getBoundingClientRect().bottom > 0);
+      if (i >= 0) scrollBy({ top: around[i].getBoundingClientRect().top - a.around[i], behavior: 'instant' });
+    }
+    if (move) {
+      const b = measure();
+      const go = (el, from, delay = 0) => el.animate([{ transform: from, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }],
+        { duration: 760, delay, easing: 'cubic-bezier(.3, .1, .1, 1)', fill: 'backwards' });
+      words.forEach((el, i) => {
+        const p = a.words[i];
+        const q = b.words[i];
+        go(el, `translate(${p.r.left - q.r.left}px, ${p.r.top - q.r.top}px) scale(${p.size / q.size})`, i * 12);
+      });
+      around.forEach((el, i) => { if (a.around[i] !== b.around[i]) go(el, `translateY(${a.around[i] - b.around[i]}px)`); });
+      [[box, a.box, b.box], [glow, a.glow, b.glow]].forEach(([el, p, q]) => go(el, `translate(${p.left - q.left}px, ${p.top - q.top}px) scale(${p.width / q.width})`));
+      sec.classList.remove('going');
+      await wait(960);
+    }
+    root.style.overflowAnchor = '';
+    moving = false;
+  }
+
+  ambience(ad, film);
+
+  const shut = async () => {
+    if (moving) return;
+    film.pause();
+    ad.classList.remove('lit');
+    if (document.fullscreenElement === film) await document.exitFullscreen().catch(() => {});
+    cover.hidden = false;
+    requestAnimationFrame(() => cover.classList.remove('gone'));
+    await lay(false);
+    film.currentTime = 0;
+  };
+
+  cover.addEventListener('click', async () => {
+    if (moving) return;
+    cover.classList.add('gone');
+    film.play().catch(() => { /* fine: the controls are there */ });
+    if (wide.matches) await lay(true); else await wait(350);
+    cover.hidden = true;
+    film.focus({ preventScroll: true });
+  });
+  ad.querySelector('.ad-close').addEventListener('click', async () => { await shut(); cover.focus({ preventScroll: true }); });
+  sec.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sec.classList.contains('open')) shut(); });
+  film.addEventListener('ended', shut);
 }
 
 // ---------- Addis Ababa time ----------

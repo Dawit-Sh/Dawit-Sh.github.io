@@ -1160,6 +1160,260 @@ video {
     color: var(--dim);
 }
 
+/* The commercial under What I use */
+.makes,
+.uses {
+    display: flex;
+    flex-direction: column;
+}
+
+.fm {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.fm li {
+    flex: 1 0 auto;
+}
+
+.ad {
+    margin-top: 26px;
+}
+
+.ad-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.ad-top p {
+    color: var(--hi);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+}
+
+.ad-close {
+    display: none;
+    flex: none;
+    padding: 5px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--hi);
+    font: 500 13px var(--font);
+    cursor: pointer;
+}
+
+.ad-close:hover {
+    border-color: var(--dim);
+}
+
+/* the glow around a player while it plays: the film, tiny and blurred, behind everything in the section */
+.two,
+#about {
+    isolation: isolate;
+}
+
+.ad-screen {
+    position: relative;
+}
+
+.glow {
+    position: absolute;
+    z-index: -1;
+    inset: -16px -16px -34px;
+    width: calc(100% + 32px);
+    height: calc(100% + 50px);
+    border-radius: 40px;
+    filter: brightness(1.55) saturate(2.5) blur(42px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .9s var(--ease);
+}
+
+.lit .glow {
+    opacity: .9;
+}
+
+:root[data-theme="dark"] .glow {
+    filter: saturate(2) blur(46px);
+}
+
+:root[data-theme="dark"] .lit .glow {
+    opacity: .62;
+}
+
+.ad-box {
+    position: relative;
+    z-index: 2;
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0, 0, 0, .6);
+    transition: box-shadow .9s var(--ease);
+}
+
+.lit .ad-box,
+.lit.intro-vid>video {
+    box-shadow: 0 0 0 1px transparent, 0 12px 34px -22px rgba(0, 0, 0, .45);
+}
+
+.ad-box video,
+.ad-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ad-cover {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+    transition: opacity .35s var(--ease);
+}
+
+.ad-cover[hidden] {
+    display: none;
+}
+
+.ad-cover.gone {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ad-cover .ic-play {
+    position: absolute;
+    left: 5.6cqw;
+    top: 72%;
+    margin: 0;
+    padding: .35em 1.1em .35em .35em;
+    font-size: clamp(12px, 2.7cqw, 24px);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.ad-cover .ic-play i {
+    width: 1.75em;
+    height: 1.75em;
+}
+
+.ad-cover:hover .ic-play,
+.ad-cover:focus-visible .ic-play {
+    transform: scale(1.05);
+}
+
+.ad-box:has(.ad-cover:focus-visible) {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+    .glow,
+    :root[data-theme="dark"] .glow {
+        filter: brightness(1.3) saturate(2.2) blur(28px);
+    }
+}
+
+/* what doesn't come along to the side fades out, then back in */
+.two :is(.num, .fm p, .tools p, .always, .ad-top) {
+    transition: opacity .3s var(--ease) .35s;
+}
+
+.two :is(.fm li, .tools li) {
+    transition: opacity .3s var(--ease) .35s, border-color .3s var(--ease) .35s;
+}
+
+.two.going :is(.num, .fm p, .tools p, .always, .ad-top) {
+    opacity: 0;
+    transition: opacity .15s linear;
+}
+
+.two.going :is(.fm li, .tools li) {
+    border-color: transparent;
+    transition: opacity .15s linear, border-color .15s linear;
+}
+
+/* playing: the words sit small in the left corner, the player takes the rest */
+@media (min-width: 861px) {
+    .two.open {
+        grid-template-columns: 168px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 26px 32px;
+        align-items: start;
+    }
+
+    .open .uses {
+        display: contents;
+    }
+
+    .open .ad {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin-top: 0;
+    }
+
+    .open .ad-box {
+        border-radius: 20px;
+    }
+
+    .open .ad-close {
+        display: block;
+    }
+
+    .open :is(.num, .fm p, .tools .always) {
+        display: none;
+    }
+
+    .open .head {
+        margin-bottom: 10px;
+    }
+
+    .open .head h2 {
+        margin-top: 0;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+    }
+
+    .open :is(.fm li, .tools li) {
+        display: block;
+        padding: 3px 0;
+        border-color: transparent;
+    }
+
+    .open .fm h3 {
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .open .tools li {
+        padding: 0 0 8px;
+    }
+
+    .open .tools span {
+        display: block;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .open .tools p {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+}
+
 /* Contact */
 .contact {
     display: grid;

@@ -139,17 +139,18 @@ if (introVid) {
   });
 }
 
-// ---------- The commercial: press the cover and the words squeeze into the left corner while the player grows into their place ----------
-// Without JavaScript the cover stays hidden and the plain player shows. On a phone it plays where it is.
-const ad = document.getElementById('ad');
-if (ad) {
+// ---------- The film: press the cover and the words squeeze into the left corner while the player grows into their place ----------
+// On a phone it goes full screen and turns sideways instead. Without JavaScript the cover stays hidden and the plain player shows.
+const wrap = document.getElementById('film');
+if (wrap) {
   const sec = document.getElementById('formats');
-  const film = ad.querySelector('video');
-  const cover = ad.querySelector('.ad-cover');
-  const box = ad.querySelector('.ad-box');
-  const glow = ad.querySelector('.glow');
+  const film = wrap.querySelector('video');
+  const cover = wrap.querySelector('.film-cover');
+  const box = wrap.querySelector('.film-box');
+  const glow = wrap.querySelector('.glow');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 861px)');
+  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
   const words = [...sec.querySelectorAll('.makes h2, .fm h3, .uses h2, .tools li:not(.always) span')];
   const around = [...sec.parentElement.children, ...document.querySelectorAll('body > footer')].filter((el) => el !== sec);
   let moving = false;
@@ -174,7 +175,7 @@ if (ad) {
     root.style.overflowAnchor = 'none';
     sec.classList.toggle('open', open);
     if (inView) {   // the player ends up in the middle of the screen
-      const r = ad.getBoundingClientRect();
+      const r = wrap.getBoundingClientRect();
       scrollBy({ top: r.top + r.height / 2 - (innerHeight + 68) / 2, behavior: 'instant' });
     } else {        // out of sight: what's on screen stays put
       const i = around.findIndex((el) => el.getBoundingClientRect().bottom > 0);
@@ -198,13 +199,34 @@ if (ad) {
     moving = false;
   }
 
-  ambience(ad, film);
+  ambience(wrap, film);
+
+  // A phone: full screen, sideways. An iPhone has no full screen for a page, but opens its own player when the film may not play inline.
+  const fill = () => {
+    if (!film.requestFullscreen) { film.removeAttribute('playsinline'); return; }
+    film.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => { /* fine: it plays where it is */ });
+  };
+  const back = () => {   // out of full screen: the cover again, and the next press goes on from the same place
+    film.pause();
+    wrap.classList.remove('lit');
+    cover.hidden = false;
+    requestAnimationFrame(() => cover.classList.remove('gone'));
+    const find = () => wrap.scrollIntoView({ block: 'center', behavior: 'instant' });   // turning the phone back moves the page
+    find();
+    addEventListener('resize', find);
+    setTimeout(() => removeEventListener('resize', find), 1200);
+  };
+  if (phone) {
+    film.addEventListener('fullscreenchange', () => { if (document.fullscreenElement !== film) back(); });
+    film.addEventListener('webkitendfullscreen', back);
+  }
 
   const shut = async () => {
     if (moving) return;
     film.pause();
-    ad.classList.remove('lit');
+    wrap.classList.remove('lit');
     if (document.fullscreenElement === film) await document.exitFullscreen().catch(() => {});
+    if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen();
     cover.hidden = false;
     requestAnimationFrame(() => cover.classList.remove('gone'));
     await lay(false);
@@ -214,13 +236,16 @@ if (ad) {
   cover.addEventListener('click', async () => {
     if (moving) return;
     cover.classList.add('gone');
+    if (phone) fill();
     film.play().catch(() => { /* fine: the controls are there */ });
-    if (wide.matches) await lay(true); else await wait(350);
+    if (wide.matches && !phone) await lay(true); else await wait(350);
+    if (!cover.classList.contains('gone')) return;   // already back out of full screen
     cover.hidden = true;
     film.focus({ preventScroll: true });
   });
-  ad.querySelector('.ad-close').addEventListener('click', async () => { await shut(); cover.focus({ preventScroll: true }); });
+  wrap.querySelector('.film-close').addEventListener('click', async () => { await shut(); cover.focus({ preventScroll: true }); });
   sec.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sec.classList.contains('open')) shut(); });
+  film.addEventListener('play', () => { if (wide.matches && !phone) lay(true); });   // also when the film was started without the cover
   film.addEventListener('ended', shut);
 }
 

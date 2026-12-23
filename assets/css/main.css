@@ -1160,7 +1160,7 @@ video {
     color: var(--dim);
 }
 
-/* The commercial under What I use */
+/* The film under What I use (never name anything here "ad-...": ad blockers hide it) */
 .makes,
 .uses {
     display: flex;
@@ -1177,11 +1177,11 @@ video {
     flex: 1 0 auto;
 }
 
-.ad {
+.film {
     margin-top: 26px;
 }
 
-.ad-top {
+.film-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1189,7 +1189,7 @@ video {
     margin-bottom: 14px;
 }
 
-.ad-top p {
+.film-top p {
     color: var(--hi);
     font-size: 16px;
     font-weight: 600;
@@ -1197,7 +1197,7 @@ video {
     text-wrap: balance;
 }
 
-.ad-close {
+.film-close {
     display: none;
     flex: none;
     padding: 5px 14px;
@@ -1209,7 +1209,7 @@ video {
     cursor: pointer;
 }
 
-.ad-close:hover {
+.film-close:hover {
     border-color: var(--dim);
 }
 
@@ -1219,7 +1219,7 @@ video {
     isolation: isolate;
 }
 
-.ad-screen {
+.film-screen {
     position: relative;
 }
 
@@ -1248,7 +1248,7 @@ video {
     opacity: .62;
 }
 
-.ad-box {
+.film-box {
     position: relative;
     z-index: 2;
     aspect-ratio: 16 / 9;
@@ -1260,20 +1260,20 @@ video {
     transition: box-shadow .9s var(--ease);
 }
 
-.lit .ad-box,
+.lit .film-box,
 .lit.intro-vid>video {
     box-shadow: 0 0 0 1px transparent, 0 12px 34px -22px rgba(0, 0, 0, .45);
 }
 
-.ad-box video,
-.ad-cover img {
+.film-box video,
+.film-cover img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.ad-cover {
+.film-cover {
     position: absolute;
     inset: 0;
     padding: 0;
@@ -1285,16 +1285,16 @@ video {
     transition: opacity .35s var(--ease);
 }
 
-.ad-cover[hidden] {
+.film-cover[hidden] {
     display: none;
 }
 
-.ad-cover.gone {
+.film-cover.gone {
     opacity: 0;
     pointer-events: none;
 }
 
-.ad-cover .ic-play {
+.film-cover .ic-play {
     position: absolute;
     left: 5.6cqw;
     top: 72%;
@@ -1305,17 +1305,17 @@ video {
     white-space: nowrap;
 }
 
-.ad-cover .ic-play i {
+.film-cover .ic-play i {
     width: 1.75em;
     height: 1.75em;
 }
 
-.ad-cover:hover .ic-play,
-.ad-cover:focus-visible .ic-play {
+.film-cover:hover .ic-play,
+.film-cover:focus-visible .ic-play {
     transform: scale(1.05);
 }
 
-.ad-box:has(.ad-cover:focus-visible) {
+.film-box:has(.film-cover:focus-visible) {
     outline: 3px solid var(--red);
     outline-offset: 3px;
 }
@@ -1327,8 +1327,20 @@ video {
     }
 }
 
+/* no film behind the cover: after full screen, Chrome on Android draws the paused film over it */
+.film-box:has(.film-cover:not([hidden], .gone)) video {
+    visibility: hidden;
+    transition: visibility 0s .35s;
+}
+
+/* full screen always shows the whole picture, whatever shape the screen is */
+video:fullscreen {
+    background: #000 !important;
+    object-fit: contain !important;
+}
+
 /* what doesn't come along to the side fades out, then back in */
-.two :is(.num, .fm p, .tools p, .always, .ad-top) {
+.two :is(.num, .fm p, .tools p, .always, .film-top) {
     transition: opacity .3s var(--ease) .35s;
 }
 
@@ -1336,7 +1348,7 @@ video {
     transition: opacity .3s var(--ease) .35s, border-color .3s var(--ease) .35s;
 }
 
-.two.going :is(.num, .fm p, .tools p, .always, .ad-top) {
+.two.going :is(.num, .fm p, .tools p, .always, .film-top) {
     opacity: 0;
     transition: opacity .15s linear;
 }
@@ -1359,17 +1371,17 @@ video {
         display: contents;
     }
 
-    .open .ad {
+    .open .film {
         grid-column: 2;
         grid-row: 1 / span 2;
         margin-top: 0;
     }
 
-    .open .ad-box {
+    .open .film-box {
         border-radius: 20px;
     }
 
-    .open .ad-close {
+    .open .film-close {
         display: block;
     }
 

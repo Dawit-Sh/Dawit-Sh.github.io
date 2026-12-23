@@ -140,7 +140,7 @@ if (introVid) {
 }
 
 // ---------- The film: press the cover and the words squeeze into the left corner while the player grows into their place ----------
-// On a phone it goes full screen and turns sideways instead. Without JavaScript the cover stays hidden and the plain player shows.
+// On a phone it plays where it is; full screen is the visitor's own choice. Without JavaScript the cover stays hidden and the plain player shows.
 const wrap = document.getElementById('film');
 if (wrap) {
   const sec = document.getElementById('formats');
@@ -201,25 +201,14 @@ if (wrap) {
 
   ambience(wrap, film);
 
-  // A phone: full screen, sideways. An iPhone has no full screen for a page, but opens its own player when the film may not play inline.
-  const fill = () => {
-    if (!film.requestFullscreen) { film.removeAttribute('playsinline'); return; }
-    film.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => { /* fine: it plays where it is */ });
-  };
-  const back = () => {   // out of full screen: the cover again, and the next press goes on from the same place
-    film.pause();
-    wrap.classList.remove('lit');
-    cover.hidden = false;
-    requestAnimationFrame(() => cover.classList.remove('gone'));
-    const find = () => wrap.scrollIntoView({ block: 'center', behavior: 'instant' });   // turning the phone back moves the page
+  // A phone: leaving full screen turns it upright and moves the page, so go back to the film. It plays on.
+  if (phone) film.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === film) return;
+    const find = () => wrap.scrollIntoView({ block: 'center', behavior: 'instant' });
     find();
     addEventListener('resize', find);
     setTimeout(() => removeEventListener('resize', find), 1200);
-  };
-  if (phone) {
-    film.addEventListener('fullscreenchange', () => { if (document.fullscreenElement !== film) back(); });
-    film.addEventListener('webkitendfullscreen', back);
-  }
+  });
 
   const shut = async () => {
     if (moving) return;
@@ -236,10 +225,8 @@ if (wrap) {
   cover.addEventListener('click', async () => {
     if (moving) return;
     cover.classList.add('gone');
-    if (phone) fill();
     film.play().catch(() => { /* fine: the controls are there */ });
     if (wide.matches && !phone) await lay(true); else await wait(350);
-    if (!cover.classList.contains('gone')) return;   // already back out of full screen
     cover.hidden = true;
     film.focus({ preventScroll: true });
   });

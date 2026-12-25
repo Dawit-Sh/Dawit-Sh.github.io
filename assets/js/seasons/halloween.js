@@ -1,292 +1,785 @@
-// Halloween: the film strip bleeds, webs spin themselves in the corners, and the further down you go the darker it gets
+// Halloween: a moon in the mist, a film strip that bleeds one drop at a time, dust on the videos that wipes off, and four small stories
 export default function halloween(k) {
-  const { add, fit, gap, margin, sky, garland, bulb, wear, reveal, corner, run, grow, hangLine, underHat, hangers, seeded, rnd, seg, soft, clamp, isDark, small, hero, strip, reel, root, scenes } = k;
-  const mood = add(document.body, 'sn-mood');
-  mood.style.animation = 'none';
-  const dim = () => { mood.style.opacity = (0.45 + 0.55 * clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight))).toFixed(3); };
-  dim();
-  scenes.push(dim);
+  const { add, $, $$, still, fine, rnd, pick, clamp, lerp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, rest, follow, wear, isDark, isPhone } = k;
 
-  // ---------- The wire: pumpkins and bulbs ----------
-  const face = '<path d="m-6.200 11.600 2.300-3.200 2 3.200ZM6.200 11.600 3.900 8.400l-2 3.200ZM-6.600 14.200c2 1 3.200 1 4.400.6l.9 1.500 1.300-1.200 1.300 1.200.9-1.500c1.200.4 2.400.4 4.400-.6-1 4-3.800 5.400-6.600 5.400s-5.600-1.400-6.600-5.400Z"';
-  const pumpkin = (i, s = 1.12) => `<g transform="scale(${s})"><circle class="sn-glow" cy="13" r="19" fill="#ff8a1f" style="animation-delay:${(-(i * 1.31) % 3.2).toFixed(2)}s"/><path d="M0 0v5" stroke="#3f7d3a" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="-5" cy="13" rx="6" ry="7.800" fill="#e8650d"/><ellipse cx="5" cy="13" rx="6" ry="7.800" fill="#e8650d"/><ellipse cy="13" rx="5.600" ry="8.400" fill="#f77f1b"/>${face} fill="#ffe27a"/></g>`;
-  garland((i) => (i % 3 === 1 ? pumpkin(i) : bulb(i % 3 ? '#8b46d8' : '#ff8a1f', i, 0.82)), { per: 3, span: 170, sag: 17 });
+  const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+  const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  // one frame of a sheet, standing still
+  const frame = (e, i, n) => { const m = e.firstChild; m.style.animation = 'none'; m.style.transform = `translateX(${(-i / n) * 100}%)`; };
 
-  // ---------- Witch hats ----------
-  wear(
-    '<svg viewBox="0 0 64 54"><path d="M17 42C21 30 25 13 41 3c-2 9 3 25 8 39Z" fill="#6b3fa0"/><ellipse cx="33" cy="43.500" rx="29" ry="6" fill="#55308a"/><path d="M17 42c10 4 22 4 32 0l-2.300-7c-9.200 3.500-18.200 3.500-27.200 0Z" fill="#ff8a1f"/><rect x="29.500" y="36.500" width="7.500" height="6.500" rx="1" fill="none" stroke="#ffe27a" stroke-width="1.800"/></svg>',
-    `<svg viewBox="0 0 240 190"><defs><linearGradient id="sn-felt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d4fc0"/><stop offset=".6" stop-color="#55308a"/><stop offset="1" stop-color="#371c5e"/></linearGradient></defs>
-      <ellipse cx="120" cy="158" rx="118" ry="25" fill="#3b2063"/><ellipse cx="120" cy="153" rx="118" ry="24" fill="#55308a"/>
-      <path d="M56 152C74 112 78 62 104 34c12-13 34-24 58-26-16 10-18 22-10 36 14 26 22 72 34 108-36 16-96 16-130 0Z" fill="url(#sn-felt)"/>
-      <path d="M152 44c-12 4-26 4-38-2M138 80c-14 6-34 6-46 0" stroke="#371c5e" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>
-      <path d="M56 152c34 16 94 16 130 0l-7-27c-34 13-80 13-112 0Z" fill="#ff8a1f"/><path d="M56 152c34 16 94 16 130 0l-2-7c-36 15-92 15-125 0Z" fill="#d5640a"/>
-      <rect x="104" y="131" width="34" height="28" rx="4" fill="none" stroke="#ffe27a" stroke-width="7"/></svg>`,
-    { w: 78, x: 11, y: -39 },
-  );
-
-  // ---------- Blood: the strip's own red runs down from its lower edge, and the main button bleeds a little too ----------
-  const drip = (seed, apart, wide0, long0, tall, drops) => (w) => {
-    const r = seeded(seed);
-    let d = `M0 -2H${w}V3`;
-    let more = '';
-    let x = w;
-    let n = 0;
-    while (x > 0) {
-      const off = apart * (0.36 + r());
-      const wide = wide0 * (0.5 + r() * 0.55);
-      const long = long0 * (0.18 + r() ** 2 * 0.95);
-      const a = Math.max(0, x - off);
-      const b = Math.max(0, a - wide);
-      d += `C${x - off * 0.4} 3 ${a + off * 0.3} 3 ${a} ${Math.min(9, long)}V${long.toFixed(1)}A${((a - b) / 2).toFixed(1)} ${((a - b) / 2).toFixed(1)} 0 0 1 ${b} ${long.toFixed(1)}V${Math.min(9, long)}`;
-      if (drops && n % 4 === 1 && a - b > 5) more += `<path class="sn-drop" d="M${((a + b) / 2).toFixed(1)} ${(long + 2).toFixed(1)}c3 5 4 6.500 4 9a4 4 0 0 1-8 0c0-2.500 1-4 4-9Z" style="animation-delay:${(8 + (n * 1.7) % 6).toFixed(1)}s"/>`;
-      x = b;
-      n += 1;
+  // ---------- Behind the headline ----------
+  const bg = $('.hero-bg');
+  const hero = $('.hero');
+  const reel = $('.hero-reel video');
+  const place = () => {
+    const b = bg.getBoundingClientRect();
+    const r = reel.getBoundingClientRect();
+    let x = r.left + r.width / 2 - b.left;
+    if (!isPhone()) {                 // behind the reel, and never behind the headline: on a narrow window it moves out to the right
+      const range = document.createRange();
+      const ends = $$('h1, .lede', hero).flatMap((e) => { range.selectNodeContents(e); return [...range.getClientRects()].map((q) => q.right); });
+      x = Math.max(x, Math.max(...ends) - b.left + 16 + 320);
     }
-    return `<svg width="${w}" height="${tall}" viewBox="0 -2 ${w} ${tall}"><path d="${d}V-2Z"/>${more}</svg>`;
+    bg.style.setProperty('--rx', `${Math.round(x)}px`);
+    bg.style.setProperty('--ry', `${Math.round(r.top + r.height / 2 - b.top)}px`);
   };
-  fit(add(strip, 'sn-drip'), drip(7, 44, 15, 46, 68, true));
-  document.querySelectorAll('.cta .btn:not(.ghost), form.brief .btn').forEach((b, i) => {
-    b.classList.add('sn-rel');
-    const el = add(b, 'sn-drip on-btn');
-    el.style.cssText = 'left:20px;right:20px;height:20px';
-    fit(el, drip(13 + i * 8, 16, 7, 15, 22, false));
-  });
-
-  // ---------- Webs ----------
-  const web = (size, seed = 3, rings = [0.24, 0.42, 0.6, 0.78, 0.94]) => {
-    const r = seeded(seed);
-    const rays = [0, 17, 35, 54, 73, 90].map((a, i) => ((a + (i && i < 5 ? (r() - 0.5) * 8 : 0)) * Math.PI) / 180);
-    const len = rays.map(() => size * (0.78 + r() * 0.22));
-    const at = (i, q) => `${(Math.cos(rays[i]) * len[i] * q).toFixed(1)} ${(Math.sin(rays[i]) * len[i] * q).toFixed(1)}`;
-    const path = (d) => `<path pathLength="1" d="${d}"/>`;
-    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${rays.map((_, i) => path(`M0 0L${at(i, 1)}`)).join('')}${rings.map((q) => path(rays.slice(1).map((_, i) => {
-      const m = (rays[i] + rays[i + 1]) / 2;
-      const c = ((len[i] + len[i + 1]) / 2) * q * 0.8;
-      return `${i ? '' : `M${at(i, q)}`}Q${(Math.cos(m) * c).toFixed(1)} ${(Math.sin(m) * c).toFixed(1)} ${at(i + 1, q)}`;
-    }).join(''))).join('')}</svg>`;
-  };
-  // on the videos, the photo and the form
-  const spun = [add(reel, 'sn-web on-video', web(104, 5))];
-  document.querySelectorAll('.card').forEach((c, i) => {
-    const box = c.querySelector('video')?.parentElement || c;
-    box.classList.add('sn-rel');
-    spun.push(add(box, `sn-web ${c.querySelector('video') ? 'on-video' : ''} ${i % 2 ? 'r' : ''}`, web(66 + (i % 3) * 12, 11 + i * 7)));
-  });
-  spun.push(...corner('.film-box', 'sn-web on-video r', web(96, 41)), ...corner('.intro-vid', 'sn-web on-video', web(150, 53)), ...corner('form.brief', 'sn-web r', web(120, 61)));
-  reveal(spun);
-  // big faint ones in the corners of the first screen, behind everything
-  const big = (side, size, seed, style) => {
-    const el = add(hero, 'sn-bigweb', web(size, seed, [0.18, 0.32, 0.46, 0.6, 0.74, 0.87, 0.98]));
-    el.style.cssText = `top:0;${side}:calc(50% - 50vw);${side === 'right' ? 'transform:scaleX(-1);' : ''}${style || ''}`;
-  };
-  big('left', small.matches ? 130 : 250, 71);
-  if (!small.matches) big('right', 210, 83);
-
-  // ---------- Spiders ----------
-  const spider = (s = 1) => `<g transform="scale(${s})"><path d="M-4 5C-9-1-13 0-15 5M-5 8c-5-3-9-1-11 4M-5 10c-4 0-7 3-8 8M-3 12c-3 2-4 5-4 8M4 5C9-1 13 0 15 5M5 8c5-3 9-1 11 4M5 10c4 0 7 3 8 8M3 12c3 2 4 5 4 8" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/><ellipse cy="9" rx="6.200" ry="7" fill="currentColor"/><circle cy="1" r="4" fill="currentColor"/><circle cx="-1.500" cy=".500" r="1" fill="#ff3b1f"/><circle cx="1.500" cy=".500" r="1" fill="#ff3b1f"/></g>`;
-  const batSit = '<path d="M0 2c-3-4-9-4-13 1 4 0 5 3 6 7 2-2 4-1 7 6 3-7 5-8 7-6 1-4 2-7 6-7-4-5-10-5-13-1l-1.500-3L0 1l-1-2Z" fill="var(--dusk)"/>';
-  hangers([[`<g class="sn-spider" id="sn-shy">${spider(1.05)}</g>`, 0.3], [batSit, 0.02], [pumpkin(3, 1.3), 0.62], [`<g class="sn-spider">${spider(0.7)}</g>`, 0.18]]);
-  // the first one climbs away when the mouse comes close
-  hero.addEventListener('pointermove', (e) => {
-    const s = document.getElementById('sn-shy');
-    if (!s) return;
-    const r = s.getBoundingClientRect();
-    s.classList.toggle('shy', Math.abs(e.clientX - r.left - r.width / 2) < 120 && e.clientY < r.bottom + 110);
-  });
-  // another comes down the margin with you, all the way
-  margin((el, w, h) => {
-    el.innerHTML = `<svg width="${w}" height="${h}" class="sn-spider"><path stroke="currentColor" stroke-opacity=".45" d=""/><g></g></svg>`;
-    const line = el.querySelector('path');
-    const body = el.querySelector('g');
-    body.innerHTML = `<g class="sn-sway" style="transform-origin:0 0">${spider(1.5)}</g>`;
-    const x = w * 0.52;
-    return (p) => {
-      const y = 30 + p * (h - 120);
-      line.setAttribute('d', `M${x} 0V${y.toFixed(1)}`);
-      body.setAttribute('transform', `translate(${x} ${(y + 4).toFixed(1)})`);
-    };
-  });
-
-  // ---------- A black cat walks along the film strip ----------
-  const leg = (x, i, far) => `<g transform="translate(${x} 46)"><g class="sn-walk sn-run" style="animation-delay:${(-i * 0.25).toFixed(2)}s"><path d="M0-6c-1 9 1 14 0 25h5" stroke="var(--dusk${far ? '-2' : ''})" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>`;
-  const cat = `<svg viewBox="0 0 122 70">${leg(39, 1, true)}${leg(84, 2, true)}<g transform="translate(30 36)"><g class="sn-sway"><path d="M2 0C-14-2-22-12-19-24c1-6 6-8 9-5" stroke="var(--dusk)" stroke-width="6" stroke-linecap="round" fill="none"/></g></g><path d="M26 40c0-12 14-13 28-11 12 2 22 0 32-3l10 14c-3 12-14 13-26 12-12 0-20 3-32 2-8-1-12-6-12-14Z" fill="var(--dusk)"/><path d="M84 27c-1-6 0-14 1-18l8 5c4-1 8-1 11 0l8-5c1 5 2 11 1 17-1 8-7 12-14 12-8 0-14-4-15-11Z" fill="var(--dusk)"/><g class="sn-blink" style="transform-origin:0 23px"><ellipse cx="94" cy="23" rx="3" ry="3.600" fill="#ffd84a"/><ellipse cx="106" cy="23" rx="3" ry="3.600" fill="#ffd84a"/><ellipse cx="94.600" cy="23" rx="1" ry="3" fill="#1a1322"/><ellipse cx="106.600" cy="23" rx="1" ry="3" fill="#1a1322"/></g>${leg(34, 0)}${leg(80, 3)}</svg>`;
-  run(cat, { ratio: 70 / 122, w: 116, phone: 78, feet: 0.95, sink: 1, fly: 0, ms: 17000, rest: 6000 });
-
-  // ---------- The scenes ----------
-  const moon = (r = 38) => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#ffb347" opacity=".22"/><circle cx="50" cy="50" r="${r}" fill="#ffc76b"/><g fill="#eda243"><circle cx="38" cy="42" r="7"/><circle cx="60" cy="60" r="9"/><circle cx="62" cy="34" r="4"/></g></svg>`;
-  const witch = `<svg viewBox="0 0 200 118"><path d="M18 86 188 66" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M44 82C28 76 12 76 0 72c4 6 2 8-2 11 5 1 5 4 0 8 6 0 6 3 4 8 12-6 28-8 44-10Z" fill="#c98a45"/><path d="M42 79l3 12" stroke="#6b3fa0" stroke-width="5"/>
-    <path d="M92 84C70 88 50 70 28 72c12-8 20-6 26-12-8 0-14-2-22-6 18 0 38-10 58-16Z" fill="var(--dusk-2)"/><path d="M84 36c14-6 28 0 32 14 3 12 4 20 14 26l-6 6c-14 2-28 6-44 4-4-16-4-34 4-50Z" fill="var(--dusk)"/><path d="M124 78c6 2 12 8 14 18h10" stroke="var(--dusk)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M106 48c10 8 18 16 30 20" stroke="var(--dusk-2)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="138" cy="69" r="4.500" fill="#9fcf7a"/>
-    <path d="M90 26c-8 6-14 16-24 18 8 2 18 2 26-6Z" fill="#e8650d"/><circle cx="102" cy="28" r="12" fill="#9fcf7a"/><path d="M112 26l9 5-9 3Z" fill="#9fcf7a"/><circle cx="107" cy="25" r="1.500" fill="#1a1322"/><path d="M104 34c3 1 5 0 7-1" stroke="#1a1322" stroke-width="1.500" stroke-linecap="round" fill="none"/>
-    <path d="M82 22c8-3 28-6 40-4l-1 4c-12-1-28 1-38 4Z" fill="var(--dusk)"/><path d="M88 21C86 10 78 2 66 0c18-4 36 4 46 18Z" fill="var(--dusk)"/><path d="M88 21l24-3-3-4-22 2Z" fill="#ff8a1f"/></svg>`;
-  const stone = (text, kind) => `<svg viewBox="0 0 60 70"><path d="${kind ? 'M22 0h16v14h14v14H38v42H22V28H8V14h14Z' : 'M6 70V28C6 8 18 2 30 2s24 6 24 26v42Z'}" fill="var(--dusk-2)"/><path d="${kind ? 'M22 0h5v70h-5ZM8 14h14v4H8Z' : 'M6 70V28C6 8 18 2 30 2c-12 2-18 10-18 26v42Z'}" fill="var(--dusk)" opacity=".6"/>${text ? `<g fill="#f4effc" font-family="Georgia, serif" text-anchor="middle"><text x="30" y="28" font-size="12" font-weight="700">RIP</text>${text.map((t, i) => `<text x="30" y="${42 + i * 10}" font-size="8.500">${t}</text>`).join('')}</g>` : ''}<path d="M0 70c6-6 10-2 14-4 5-3 8 2 14 0 6-3 10 1 16 0 6-2 10 0 16 4Z" fill="#5d8a4a"/></svg>`;
-  const tree = '<svg viewBox="0 0 90 110"><path d="M38 110c4-22 4-34 0-46C32 52 18 50 8 36c10 8 18 9 24 14-2-14-10-20-10-36 6 14 12 18 17 30 2-14-1-24 5-42 1 14-1 26 3 40 6-10 16-12 20-28 3 14-6 22-15 34 10-4 18-4 28-14-6 16-22 18-30 28-5 10-4 26 2 48Z" fill="var(--dusk)"/></svg>';
-  const ghost = `<svg viewBox="0 0 60 74"><path d="M30 2C14 2 7 14 7 30v36c4 6 7 0 11 2 4 3 8 5 12 0 4 5 8 3 12 0 4-2 7 4 11-2V30C53 14 46 2 30 2Z" fill="var(--ghost)" stroke="var(--ghost-2)" stroke-width="1.500"/><path d="M7 34C0 34-3 40-2 46c4-2 6-2 9-2M53 34c7 0 10 6 9 12-4-2-6-2-9-2" fill="var(--ghost)" stroke="var(--ghost-2)" stroke-width="1.500"/><g fill="#2a2036"><ellipse cx="22" cy="26" rx="4" ry="5.500"/><ellipse cx="38" cy="26" rx="4" ry="5.500"/><ellipse cx="30" cy="40" rx="5" ry="6.500"/></g><g fill="#f58a1f" opacity=".45"><circle cx="15" cy="35" r="3.500"/><circle cx="45" cy="35" r="3.500"/></g></svg>`;
-  const jack = (lit = true) => `<svg viewBox="-20 0 40 36"><g class="${lit ? 'sn-jack' : ''}"><path d="M0 6C0 2 2 0 6 0" stroke="#3f7d3a" stroke-width="3.500" stroke-linecap="round" fill="none"/><ellipse cx="-9" cy="21" rx="10" ry="13" fill="#d5590a"/><ellipse cx="9" cy="21" rx="10" ry="13" fill="#d5590a"/><ellipse cx="-4" cy="21" rx="9" ry="14.500" fill="#ec6f12"/><ellipse cx="4" cy="21" rx="9" ry="14.500" fill="#ec6f12"/><ellipse cy="21" rx="6" ry="15" fill="#fa8a26"/><g transform="translate(0 1) scale(1.500)">${face} fill="#5a2207"/><g class="sn-lit">${face} class="sn-flicker" fill="#ffe27a"/></g></g></g></svg>`;
-  const house = '<svg viewBox="0 0 170 130"><g fill="var(--dusk)"><path d="M20 130V62h36v68ZM52 130V46h58v84ZM106 130V72h42v58Z"/><path d="M12 66 38 30l26 36ZM44 50 81 12l37 38ZM100 76l28-28 28 28Z"/><path d="M60 46V6h10v26M36 34V20h4v14ZM126 52V40h4v12Z"/><path d="M38 20l12 4-12 4Z" fill="#ff8a1f"/></g><g class="sn-flicker" fill="#ffb52e"><path d="M31 80a7 7 0 0 1 14 0v14H31ZM62 62a7 7 0 0 1 14 0v14H62ZM86 62a7 7 0 0 1 14 0v14H86Z"/></g><g class="sn-flicker" style="animation-delay:-1.300s" fill="#ffb52e"><path d="M120 88a7 7 0 0 1 14 0v14h-14Z"/><circle cx="81" cy="36" r="5"/></g><path d="M38 73v21M31 84h14M69 55v21M62 66h14M93 55v21M86 66h14M127 81v21M120 92h14" stroke="var(--dusk)" stroke-width="1.800"/><path d="M71 130v-24a10 10 0 0 1 20 0v24Z" fill="#1a1322"/><circle cx="87" cy="118" r="1.500" fill="#ffb52e"/></svg>';
-  const fence = '<svg viewBox="0 0 120 34"><path d="M6 34V8l4-6 4 6v26ZM30 34V8l4-6 4 6v26ZM54 34V8l4-6 4 6v26ZM78 34V8l4-6 4 6v26ZM102 34V8l4-6 4 6v26ZM0 14h120v4H0ZM0 25h120v4H0Z" fill="var(--dusk-2)"/></svg>';
-  // a web in the corner where a dividing line meets the side of the screen
-  const sideWeb = (g, left, size, seed) => {
-    const it = g.put(web(size, seed, [0.2, 0.36, 0.52, 0.68, 0.84, 0.97]), { x: left ? 0 : g.W - size * g.s, y: 0, w: size, cls: 'sn-bigweb' });
-    it.innerHTML = it.innerHTML.replace(/ width="\d+" height="\d+"/, '');
-    it.style.transform = `translateY(100%)${left ? '' : ' scaleX(-1)'}`;
-    const lines = [...it.querySelectorAll('path')];
-    lines.forEach((l) => { l.style.strokeDasharray = 1; });
-    g.on((p) => lines.forEach((l, i) => { l.style.strokeDashoffset = (1 - soft(seg(p, 0.02 + i * 0.02, 0.24 + i * 0.03))).toFixed(3); }));
-  };
-
-  // Results to Work: a witch across the moon
-  gap(0, (g) => {
-    sideWeb(g, false, 230, 91);
-    const m = g.put(moon(), { x: g.L + (g.R - g.L) * 0.68, y: -34, w: 124 });
-    g.on((p) => { m.style.opacity = soft(seg(p, 0, 0.25)); m.style.transform = `translateY(${(30 - 36 * p).toFixed(1)}px)`; });
-    g.ride(witch, { w: 168, y: (t) => 2 + Math.sin(t * 8) * 9, tilt: (t) => -Math.cos(t * 8) * 5 });
-  });
-
-  // Work to How I work: a graveyard for the wrong kind of ad, and somebody rising
-  gap(1, (g) => {
-    sideWeb(g, true, 230, 103);
-    const wide = g.R - g.L;
-    const spook = g.put(ghost, { x: g.L + wide * (g.s < 1 ? 0.66 : 0.79), y: 0, w: 44 });
-    g.on((p) => {
-      const t = soft(seg(p, 0.3, 0.6));
-      spook.style.opacity = (seg(p, 0.28, 0.4) * 0.95).toFixed(3);
-      spook.style.transform = `translate(${(Math.sin(p * 14) * 7).toFixed(1)}px, ${(-t * 58 * g.s + 20 * g.s).toFixed(1)}px)`;
+  place();
+  onWidth(place);
+  addEventListener('load', place, { once: true });
+  document.fonts?.ready.then(place);
+  pic(bg, 'moon', { w: isPhone() ? 440 : 640, cls: 'hw-moon' });
+  add(bg, 'hw-fog back');
+  pic(bg, 'tree-a', { w: isPhone() ? 460 : 680, cls: 'hw-tree l' });
+  pic(bg, 'tree-b', { w: isPhone() ? 460 : 680, cls: 'hw-tree r' });
+  add(bg, 'hw-fog');
+  const moves = [];
+  if (!still) {
+    // three bats that circle the moon, out of sight behind the reel for half of the way
+    const ring = add(bg, 'hw-orbit');
+    [[104, 258, 226, 34, 0, 1], [74, 246, 268, 43, .4, -1], [58, 266, 176, 51, .72, 1]].forEach(([w, rx, ry, sec, at, dir], n) => {
+      const q = isPhone() ? .66 : 1;
+      const e = pic(ring, 'bat', { w: w * q, fps: 13, phase: at });
+      const N = 32;
+      const path = Array.from({ length: N + 1 }, (_, i) => {
+        const a = dir * (i / N + at) * Math.PI * 2;
+        const lift = Math.sin(a * 3 + n) * 16;
+        return { transform: `translate(${(Math.cos(a) * rx * q - (w * q) / 2).toFixed(1)}px, ${(Math.sin(a) * ry * q + lift).toFixed(1)}px) rotate(${(-dir * Math.sin(a) * 9).toFixed(1)}deg) scale(${(.86 + .14 * Math.sin(a + 1)).toFixed(3)})` };
+      });
+      moves.push(e.animate(path, { duration: sec * 1000, iterations: Infinity }));
     });
-    const row = g.s < 1
-      ? [[tree, 0, 62], [stone(['slow', 'intros']), 0.26, 46], [stone(null, 1), 0.47, 34], [stone(['weak', 'hooks']), 0.65, 46], [jack(), 0.86, 30]]
-      : [[tree, 0, 82], [stone(['slow', 'intros']), 0.1, 52], [stone(null, 1), 0.17, 38], [jack(), 0.22, 30], [stone(null), 0.7, 42], [stone(['weak', 'hooks']), 0.785, 54], [stone(null, 1), 0.86, 36], [tree, 0.93, 78]];
-    row.forEach(([art, x, w], i) => grow(g, art, { x: g.L + x * wide, w }, 0.05 + i * 0.02, 0.26 + i * 0.02));
+    new IntersectionObserver(([e]) => { bg.classList.toggle('sn-off', !e.isIntersecting); moves.forEach((a) => (e.isIntersecting ? a.play() : a.pause())); }).observe(bg);
+  }
+
+  // ---------- The rope: webs, lanterns that flicker, a spider that lets itself down ----------
+  const lamps = {};
+  ['jack', 'jack2'].forEach((id) => load(id).then((i) => { lamps[id] = i; }));
+  const lantern = (id) => (c, w, h, drop, t, me) => {   // the dark pumpkin first; the kit then draws the lit one over it, as bright as the candle is
+    const f = still ? .85 : clamp(.66 + .2 * Math.sin(t * 2.3 + me.i) + .13 * Math.sin(t * 7.1 + me.i * 3) + .1 * Math.sin(t * 13.7 + me.i));
+    c.globalAlpha = f * (isDark() ? .75 : .4);
+    c.drawImage(halo('#ff8c1f'), -w * 1.15, drop + h / 2 - w * 1.15, w * 2.3, w * 2.3);
+    c.globalAlpha = 1;
+    if (lamps[id]) c.drawImage(lamps[id], -w / 2, drop, w, h);
+    c.globalAlpha = f;
+  };
+  const spider = (c, w, h, drop, t, me) => {
+    if (still) return;
+    const p = ((t + me.i * 1.7) % 26) / 26;              // down slowly, a long look around, up again
+    const go = p < .3 ? p / .3 : p < .62 ? 1 : p < .86 ? 1 - (p - .62) / .24 : 0;
+    me.drop = 5 + 27 * go * go * (3 - 2 * go) + (go === 1 ? Math.sin(t * 1.1) * 1.4 : 0);
+  };
+  const thread = 'rgba(150, 128, 168, .75)';
+  rope({
+    strip: 'cord', thick: 96, swag: 400, sag: 30, y: 6, every: 152, thread, hang: [
+      { id: 'jack-lit', w: 46, drop: 4, under: lantern('jack') },
+      { id: 'corn', w: 25, drop: 10 },
+      { id: 'spider', w: 34, drop: still ? 18 : 5, under: spider },
+      { id: 'jack2-lit', w: 42, drop: 5, under: lantern('jack2') },
+      { id: 'skull', w: 31, drop: 9 },
+    ],
   });
 
-  // How I work to What I make: pumpkins roll in and light up one after the other
-  gap(2, (g) => {
-    const n = g.s < 1 ? 5 : 9;
-    for (let i = 0; i < n; i += 1) {
-      const w = [34, 46, 30, 52, 38][i % 5];
-      const x = g.L + ((i + 0.5) / n) * (g.R - g.L) - (w * g.s) / 2;
-      const it = g.put(jack(), { x, w });
-      it.style.transformOrigin = '50% 58%';
-      const lit = it.querySelector('.sn-lit');
-      const glow = it.querySelector('.sn-jack');
-      const t0 = 0.04 + i * 0.028;
-      g.on((p) => {
-        const t = 1 - soft(seg(p, t0, t0 + 0.24));
-        it.style.transform = `translateX(${(-t * (x + 80)).toFixed(1)}px) rotate(${(-t * 560).toFixed(0)}deg)`;
-        const on = seg(p, t0 + 0.26, t0 + 0.29);
-        lit.style.opacity = on;
-        glow.classList.toggle('sn-jack', on > 0.5);
+  wear('hat', { w: 35, css: 'left:-4px;top:-13px;transform:rotate(-9deg)' }, { w: 196, css: 'left:18%;top:-31%;transform:rotate(-5deg)' });
+
+  // ---------- The blood ----------
+  // One drawing: a wet lip along the strip's lower edge with drips that hang from it, and up to ten moving pieces (a drop, its thread,
+  // a splash). The card works out a height for every pixel, so all of it melts together and catches the light like something thick.
+  const SHADER = `precision highp float;
+uniform vec2 S; uniform float D, T, K, DK, OUT; uniform vec2 E; uniform vec4 P[16]; uniform float C; uniform float SC;
+float sf = 0.;
+float ha(float n){ return fract(sin(n * 127.1 + 11.7) * 43758.5453); }
+vec2 sm(vec2 a, vec2 b, float k){ float h = clamp(.5 + .5 * (b.x - a.x) / k, 0., 1.); vec2 m = mix(b, a, h); m.x -= k * h * (1. - h); return m; }
+vec2 cone(vec2 p, float r1, float r2, float h){
+  p.x = abs(p.x); float b = clamp((r1 - r2) / h, -.99, .99); float a = sqrt(1. - b * b); float q = dot(p, vec2(-b, a));
+  float t = clamp(p.y / h, 0., 1.); float r = mix(r1, r2, t);
+  if (q < 0.) return vec2(length(p) - r1, r);
+  if (q > a * h) return vec2(length(p - vec2(0., h)) - r2, r);
+  return vec2(dot(p, vec2(a, b)) - r1, r); }
+vec2 blood(vec2 p){
+  float v = p.y - (E.y + (p.x - E.x) * K);
+  float x = p.x / SC;
+  float th = (8.5 + 2.2 * sin(x * .041) + 1.4 * sin(x * .107 + 1.3)) * SC;
+  float mid = (-3. + 1.6 * sin(x * .063 + 2.)) * SC;
+  vec2 d = vec2(abs(v - mid) - th, th);
+  float id = floor(p.x / C);
+  if (v < 110. * SC) for (int i = -1; i < 2; i++) {
+    float n = id + float(i); float a = ha(n), b = ha(n + 57.), c = ha(n + 113.);
+    if (a > .2) {
+      float px = (n + .5 + (b - .5) * .7) * C;
+      float ln = (8. + 80. * pow(c, 2.4) + (2. + 6. * c) * sin(T * .22 + b * 40.)) * SC;
+      float r = (3.4 + 3.6 * fract(a * 7.3)) * SC;
+      float top = E.y + (px - E.x) * K;
+      vec2 g = vec2(p.x - px, top + ln - p.y);
+      d = sm(d, sm(cone(g, r * .6, r * .72, ln), cone(g, r, r * .55, max(r * .6, min(ln, r * 3.2))), 2.), 11. * SC);
+    }
+  }
+  for (int i = 0; i < 16; i++) {
+    vec4 q = P[i];
+    if (q.z > 0.) {
+      vec2 g = vec2(p.x - q.x, q.y - p.y);
+      if (q.w > 0.) d = sm(d, cone(g, q.z, max(.5, fract(q.w) * 10.), floor(q.w)), 7. * SC);
+      else { g += sf * vec2(2., -5.); float ry = -q.w; float l = length(g / vec2(q.z, ry)); d = sm(d, vec2((l - 1.) * ry * mix(1., 1.6, step(1., l)), ry), 3.); }
+    }
+  }
+  return d; }
+float hi(vec2 d){ float r = max(1.2, d.y); float t = 1. - clamp(-d.x / r, 0., 1.); return r * sqrt(1. - t * t); }
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, S.y * D - gl_FragCoord.y) / D;
+  if (OUT > .5 && p.y - (E.y + (p.x - E.x) * K) < 130. * SC) discard;
+  vec2 d = blood(p);
+  float a = smoothstep(.55, -.55, d.x);
+  sf = 1.;
+  float sh = smoothstep(8., -5., blood(p - vec2(3., 7.)).x) * mix(.3, .55, DK);
+  sf = 0.;
+  if (a + sh < .004) discard;
+  vec3 col = vec3(0.);
+  if (a > 0.) {
+    float h = hi(d), e = .7;
+    vec3 n = normalize(vec3(h - hi(blood(p + vec2(e, 0.))), h - hi(blood(p + vec2(0., e))), e));
+    vec3 L = normalize(vec3(-.5, -.72, .62));
+    float df = max(dot(n, L), 0.);
+    float rim = smoothstep(0., 3.4, -d.x);
+    col = mix(vec3(.30, .0, .02), vec3(.60, .015, .045), rim) * (.42 + .95 * df);
+    vec3 H = normalize(L + vec3(0., 0., 1.));
+    float s = max(dot(n, H), 0.);
+    col += vec3(1., .93, .9) * pow(s, 90.) * .95 + vec3(1., .42, .4) * pow(s, 14.) * .17;
+    float s2 = max(dot(n, normalize(vec3(-.34, -.06, .94))), 0.);
+    col += vec3(1., .84, .82) * pow(s2, 70.) * .5;
+    vec3 r = reflect(vec3(0., 0., -1.), n);
+    col += vec3(.9, .55, .6) * smoothstep(.5, .72, -r.y) * smoothstep(.98, .8, -r.y) * .16;
+    col += vec3(.85, .06, .05) * pow(max(dot(n, normalize(vec3(.45, .8, .3))), 0.), 5.) * .34;
+    col = mix(col, col * .86, DK);
+  }
+  gl_FragColor = vec4(mix(vec3(.13, .0, .09) * sh, col, a), a + sh * (1. - a)); }`;
+
+  function bleed() {
+    const strip = $('.strip');
+    const ranks = $('.ranks li');
+    if (!strip || !ranks) return;
+    const box = add(hero, 'hw-blood');
+    const cv = add(box, '', '', 'canvas');
+    const gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
+    if (!gl) { box.remove(); return; }
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, make(gl.VERTEX_SHADER, 'attribute vec2 a; uniform vec2 S; void main(){ vec2 q = a / S * 2. - 1.; gl_Position = vec4(q.x, -q.y, 0., 1.); }'));
+    gl.attachShader(pr, make(gl.FRAGMENT_SHADER, SHADER));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { box.remove(); return; }
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.enableVertexAttribArray(0);
+    gl.bindAttribLocation(pr, 0, 'a');
+    gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(gl.getAttribLocation(pr, 'a'));
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const U = Object.fromEntries(['S', 'D', 'T', 'K', 'DK', 'OUT', 'E', 'P', 'C', 'SC'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+
+    let W, H, D, K, ex, ey, sc, spots, walls;
+    const edge = (x) => ey + (x - ex) * K;
+    function measure() {
+      const hb = hero.getBoundingClientRect();
+      const st = strip.getBoundingClientRect();
+      const m = new DOMMatrix(getComputedStyle(strip).transform);
+      const a = Math.atan2(m.b, m.a);
+      K = Math.tan(a);
+      W = document.documentElement.clientWidth;
+      sc = isPhone() ? .74 : 1;
+      const half = strip.offsetHeight / 2;
+      const cx = st.left + st.width / 2 - Math.sin(a) * half;
+      const cy = st.top + st.height / 2 + Math.cos(a) * half - hb.top;
+      const top = cy - (Math.abs(K) * W) / 2 - 30;
+      // where a drop can go: down to the line above the first ad, or to the top of the reel, but never across a word
+      const words = [];
+      const tw = document.createTreeWalker($('#results'), NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const line = ranks.getBoundingClientRect().top - hb.top;
+      const say = (node) => { range.selectNodeContents(node); for (const r of range.getClientRects()) if (r.top - hb.top < line) words.push([r.left - 15, r.right + 15, r.top - hb.top - top, r.bottom - hb.top - top]); };
+      while (tw.nextNode()) if (tw.currentNode.data.trim()) say(tw.currentNode);
+      $$('.hero-reel figcaption').forEach((f) => { const r = f.getBoundingClientRect(); words.push([r.left - 12, r.right + 12, r.top - hb.top - top, r.bottom - hb.top - top]); });
+      const rr = reel.getBoundingClientRect();
+      const lr = ranks.getBoundingClientRect();
+      ex = cx;
+      ey = cy - top;
+      H = Math.ceil(line - top + 26);
+      box.style.top = `${top}px`;
+      box.style.height = `${H}px`;
+      D = Math.min(devicePixelRatio || 1, 1.5);
+      cv.width = Math.round(W * D);
+      cv.height = Math.round(H * D);
+      gl.viewport(0, 0, cv.width, cv.height);
+      spots = [];
+      walls = [];
+      const thin = [];               // here it slips behind one short line of text: only used where there is no other way down
+      for (let x = 10; x < W - 10; x += 6) {
+        const e = edge(x) + 20;
+        const onReel = x > rr.left - 12 && x < rr.right + 12 && rr.top - hb.top - top > e;
+        const land = onReel ? rr.top - hb.top - top : line - top;
+        const crossed = words.reduce((n, [l, r, t, b]) => n + (x > l && x < r && b > e && t < land ? b - t : 0), 0);
+        if (crossed) { if (crossed < 30 && !onReel && x > lr.left + 14 && x < lr.right - 14) thin.push([x, land]); continue; }
+        if (onReel) { if (x > rr.left + 22 && x < rr.right - 22) spots.push([x, land]); } else if (x > lr.left + 14 && x < lr.right - 14) spots.push([x, land]);
+        else if (x < lr.left - 6 || x > lr.right + 6) walls.push([x, land]);
+      }
+      if (spots.length < 24) spots.push(...thin);
+    }
+    measure();
+
+    // the moving pieces: [x, y, radius, tail] (tail: whole part is its length, fraction its thinner end; below zero: a flat splash)
+    let P = [];
+    const tail = (len, r) => Math.max(1, Math.floor(len)) + clamp(r / 10, 0, .98);
+    const smooth = (t) => { const q = clamp(t); return q * q * (3 - 2 * q); };
+    const acts = [];
+    function drop(x, land) {
+      const a = { t: 0, r: rnd(7, 9.6) * sc, top: edge(x), v: 0, bits: [-1, .3, 1.1].map((d) => [d * rnd(16, 30), rnd(40, 66), rnd(1, 1.7)]) };
+      const L1 = 24 * sc;
+      const L2 = 62 * sc;
+      a.go = (dt) => {
+        a.t += dt;
+        const t = a.t;
+        if (t < 5) {                                    // it gathers, gets heavy, and hangs by less and less
+          const s = smooth(t / 3.5);
+          const q = clamp((t - 3.3) / 1.7);
+          const len = lerp(3, L1, s) + (L2 - L1) * q * q;
+          const r = lerp(2.6 * sc, a.r, s);
+          const neck = lerp(lerp(2.4, 4 * sc, s), .5, q ** 1.5);
+          const y = a.top + len;
+          const cap = Math.min(len, r * 2.1);
+          P.push([x, y, r, tail(cap, neck)]);
+          if (len > cap + 2) P.push([x, y - cap + 1, Math.max(.5, neck), tail(len - cap, Math.min(6, neck * 1.7 + 1))]);
+          a.y = y;
+          return true;
+        }
+        const u = t - 5;
+        const back = clamp(u / 1.5);
+        if (back < 1) {                                 // the thread pulls back up
+          const len = lerp(L2 * .62, 4, 1 - (1 - back) ** 3);
+          P.push([x, a.top + len, lerp(.9, 3.4 * sc, back) * (1 - smooth((back - .6) / .4) * .4), tail(len, 1.6)]);
+        }
+        if (!a.hit) {                                   // slower than real: you should see it coming
+          a.v += 460 * dt;
+          a.y += a.v * dt;
+          if (a.y < land - 3) {
+            P.push([x, a.y, a.r * .94, tail(1, a.r * .85)], [x, a.y - a.r * .6, a.r * .52, tail(a.r * 1.1 + Math.min(22, a.v * .045), .6)]);
+            return true;
+          }
+          a.hit = t;
+        }
+        const s = t - a.hit;                            // a small splash that flattens and sinks away
+        const wide = a.r * lerp(1, 2.7, 1 - Math.exp(-s * 9));
+        const flat = lerp(a.r * .8, 3.4 * sc, 1 - Math.exp(-s * 11)) * (1 - smooth((s - 2) / 5));
+        if (flat > .3) P.push([x, land - flat * .55, wide * (1 - .25 * smooth((s - 2) / 5)), -flat]);
+        for (const [vx, vy, r] of a.bits) {
+          const y = -vy * s + 170 * s * s;
+          if (y < 0) P.push([x + vx * s, land + y - 2, r * sc, tail(1, 1)]);
+        }
+        return s < 7;
+      };
+      acts.push(a);
+    }
+    function run(x, land) {                             // in the empty margins one runs slowly down the wall instead
+      const a = { t: 0, r: rnd(5, 6.8) * sc, top: edge(x), y: 0 };
+      const end = land - rnd(10, 90);
+      a.y = a.top + 3;
+      a.go = (dt) => {
+        a.t += dt;
+        const s = smooth(a.t / 3);
+        if (a.t > 2.4 && a.y < end) a.y += dt * (14 + 46 * Math.max(0, Math.sin(a.t * .9)) ** 2 + 14 * Math.sin(a.t * 2.7 + x));
+        else if (a.y >= end) a.done = (a.done || 0) + dt;
+        const dry = smooth(((a.done || 0) - 2) / 7);
+        const r = lerp(2.4, a.r, s) * (1 - dry);
+        if (r < .5) return false;
+        const y0 = lerp(a.top, a.y - 8, dry);
+        const len = a.y - y0;
+        const cap = Math.min(Math.max(1, len), r * 2.6);
+        P.push([x, a.y, r, tail(cap, 1.7 * (1 - dry * .6))]);
+        if (len > cap + 2) P.push([x, a.y - cap + 1, 1.7 * (1 - dry * .7), tail(len - cap, 2.1 * (1 - dry * .8))]);
+        return true;
+      };
+      acts.push(a);
+    }
+
+    const buf = new Float32Array(64);
+    function draw(t) {
+      P = P.slice(0, 16);
+      buf.fill(0);
+      P.forEach((q, i) => buf.set(q, i * 4));
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.S, W, H);
+      gl.uniform1f(U.D, D);
+      gl.uniform1f(U.T, t);
+      gl.uniform1f(U.K, K);
+      gl.uniform1f(U.DK, isDark() ? 1 : 0);
+      gl.uniform2f(U.E, ex, ey);
+      gl.uniform1f(U.C, 31 * sc);
+      gl.uniform1f(U.SC, sc);
+      gl.uniform4fv(U.P, buf);
+      const quad = (x0, x1, y0, y1, slope) => {
+        const [a, b] = slope ? [edge(x0), edge(x1)] : [0, 0];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, a + y0, x1, b + y0, x0, a + y1, x1, b + y0, x1, b + y1, x0, a + y1]), gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
+      gl.uniform1f(U.OUT, 0);
+      quad(0, W, -18 * sc, 130 * sc, true);
+      gl.uniform1f(U.OUT, 1);
+      for (const [x, y, r, w] of P) {
+        const len = w > 0 ? Math.floor(w) : 0;
+        if (y + r + 12 > edge(x) + 126 * sc) quad(x - r - 12, x + r + 14, Math.max(edge(x) + 122 * sc, y - len - r - 8), y + (w > 0 ? r : -w) + 12, false);
+      }
+    }
+
+    if (still) {
+      const some = (n) => spots[Math.floor(spots.length * n)] || walls[0];
+      const paint = () => {
+        P = [];
+        [.12, .5, .83].forEach((n, i) => { const s = some(n); if (s) P.push([s[0], edge(s[0]) + (40 + 22 * i) * sc, (7 + i) * sc, tail(18, 3)]); });
+        draw(3);
+      };
+      paint();
+      onWidth(() => { measure(); paint(); });
+      return;
+    }
+    let next = .6;
+    let n = 0;
+    let lastX = 0;
+    each(box, (dt, t) => {
+      P = [];
+      next -= dt;
+      if (next <= 0) {
+        n++;
+        next = rnd(2.4, 3.8);
+        const wall = walls.length > 6 && (n % 4 === 2 || !spots.length);
+        const from = wall ? walls : spots;
+        let s;
+        for (let i = 0; i < 8 && from.length; i++) { s = pick(from); if (Math.abs(s[0] - lastX) > W * .16) break; }
+        if (s && acts.length < 5) { lastX = s[0]; (wall ? run : drop)(...s); }
+      }
+      for (let i = acts.length - 1; i >= 0; i--) if (!acts[i].go(dt)) acts.splice(i, 1);
+      draw(t % 6000);
+    });
+    onWidth(() => { acts.length = 0; measure(); });
+    // the page above or below may still settle (fonts, pictures)
+    document.fonts?.ready.then(() => { acts.length = 0; measure(); });
+    addEventListener('load', () => { acts.length = 0; measure(); }, { once: true });
+  }
+  bleed();
+
+  // ---------- Dust and webs on the videos: they were lying in the attic. A pointer wipes them, and after a moment the rest lets go ----------
+  let grime;
+  function dusty() {                  // the dust itself, made once and laid over every video
+    if (grime) return grime;
+    const N = 420;
+    const e = document.createElement('canvas');
+    e.width = e.height = N;
+    const c = e.getContext('2d');
+    c.fillStyle = 'rgba(196, 184, 176, .34)';
+    c.fillRect(0, 0, N, N);
+    const tile = (x, y, r, fn) => { for (const a of [-N, 0, N]) for (const b of [-N, 0, N]) if (x + a > -r && x + a < N + r && y + b > -r && y + b < N + r) fn(x + a, y + b); };
+    for (let i = 0; i < 70; i++) {    // thicker here, thinner there
+      const r = rnd(30, 110);
+      const thin = i % 3 === 0;
+      tile(rnd(0, N), rnd(0, N), r, (x, y) => {
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, thin ? 'rgba(0, 0, 0, .26)' : 'rgba(222, 211, 200, .13)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.globalCompositeOperation = thin ? 'destination-out' : 'source-over';
+        c.fillStyle = g;
+        c.fillRect(x - r, y - r, r * 2, r * 2);
       });
     }
-  });
-
-  // What I make to About: ghosts and bats on a line
-  const boo = (s) => `<g transform="translate(${-15 * s} -1) scale(${0.5 * s})">${ghost.replace(/<\/?svg[^>]*>/g, '')}</g>`;
-  gap(3, (g) => {
-    sideWeb(g, true, 200, 127);
-    hangLine(g, (i) => (i % 2 ? `<g transform="scale(${1.25 * g.s})">${batSit}</g>` : boo(g.s)), { span: g.s < 1 ? 342 : 290, sag: 13, h: 70, skip: underHat(g) });
-  });
-
-  // About to Contact: ghosts float by
-  gap(4, (g) => {
-    sideWeb(g, false, 230, 139);
-    [[52, 0, 0], [38, 0.09, 12], [46, 0.17, -4]].forEach(([w, late, high], i) => g.ride(ghost, {
-      w, dir: -1, from: 0.08 + late, to: 0.84 + late, y: (t) => 8 + high + Math.sin(t * 13 + i * 2) * 11, tilt: (t) => Math.sin(t * 9 + i) * 7,
-    }));
-  });
-
-  // Above the footer: the house
-  gap(5, (g) => {
-    const wide = g.R - g.L;
-    const at = g.s < 1 ? 0.5 : 0.2;
-    const m = g.put(moon(), { x: g.L + wide * at + 40 * g.s, y: 34, w: 104 });
-    g.on((p) => { m.style.opacity = soft(seg(p, 0.05, 0.5)); });
-    const row = g.s < 1
-      ? [[tree, 0, 64], [fence, 0.18, 110], [house, 0.42, 150], [jack(), 0.86, 34]]
-      : [[tree, 0, 84], [stone(null), 0.075, 38], [fence, 0.115, 104], [house, 0.2, 158], [fence, 0.34, 104], [jack(), 0.315, 32], [tree, 0.425, 58], [stone(null, 1), 0.62, 34], [jack(), 0.66, 40], [jack(), 0.705, 28], [tree, 0.75, 74], [fence, 0.83, 104], [stone(null), 0.93, 40], [jack(), 0.97, 34]];
-    row.forEach(([art, x, w], i) => grow(g, art, { x: g.L + x * wide, w }, 0.02 + i * 0.012, 0.18 + i * 0.012));
-  });
-
-  // ---------- The sky: fog along the bottom, bats that scatter from the mouse and when you scroll, and eyes in the dark ----------
-  sky((s) => {
-    const fog = document.createElement('canvas');
-    fog.width = 256; fog.height = 128;
-    const f = fog.getContext('2d');
-    const tint = (color) => {
-      f.clearRect(0, 0, 256, 128);
-      const gr = f.createRadialGradient(128, 64, 4, 128, 64, 64);
-      gr.addColorStop(0, color); gr.addColorStop(1, 'transparent');
-      f.setTransform(2, 0, 0, 1, -128, 0); f.fillStyle = gr; f.fillRect(0, 0, 256, 128); f.setTransform(1, 0, 0, 1, 0, 0);
-    };
-    let was = null;
-    const banks = Array.from({ length: small.matches ? 4 : 7 }, (_, i) => ({ x: rnd(-200, s.w), y: rnd(0.8, 1.02), w: rnd(480, 860), v: rnd(7, 18) * (i % 2 ? 1 : -1) }));
-    const bat = (first) => {
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      const z = Math.random();
-      return { dir, x: first ? rnd(0, s.w) : (dir > 0 ? -60 : s.w + 60), y: rnd(0.1, 0.8) * s.h, size: 13 + z * 19, v: 45 + z * 60, ph: rnd(0, 6.3), wait: first ? 0 : rnd(0, 4), see: undefined, dy: 0 };
-    };
-    const bats = Array.from({ length: small.matches ? 5 : 10 }, () => bat(true));
-    const eyes = Array.from({ length: small.matches ? 0 : 5 }, (_, i) => ({ t: -i * 2.3, x: 0, y: 0 }));
-    let rush = 0;
-    let top = scrollY;
-    return (dt) => {
-      const { c } = s;
-      const dark = isDark();
-      if (was !== dark) { was = dark; tint(dark ? 'rgba(170,140,215,.5)' : 'rgba(150,130,180,.55)'); }
-      rush += (Math.min(5, Math.abs(s.top - top) / 14) - rush) * Math.min(1, dt * 3);
-      top = s.top;
-      c.globalAlpha = dark ? 0.2 : 0.26;
-      for (const b of banks) {
-        b.x += b.v * dt;
-        if (b.x > s.w + 60) b.x = -b.w; else if (b.x < -b.w - 60) b.x = s.w;
-        c.drawImage(fog, b.x, b.y * s.h - 120, b.w, 240);
-      }
-      if (dark) {
-        for (const e of eyes) {
-          e.t += dt;
-          if (e.t < 0) continue;
-          if (!e.x || e.t > 6) {
-            const side = Math.max(30, (s.w - 1152) / 2 - 26);
-            Object.assign(e, { t: e.x ? -rnd(1, 7) : 0, x: Math.random() < 0.5 ? rnd(20, side) : s.w - rnd(20, side) - 20, y: rnd(0.2, 0.85) * s.h });
-            if (e.t < 0) continue;
-          }
-          const open = Math.min(1, e.t * 3, (6 - e.t) * 3) * (e.t % 2.4 < 0.12 ? 0.1 : 1);
-          c.globalAlpha = 0.85;
-          c.fillStyle = '#ffcf4a';
-          c.beginPath(); c.ellipse(e.x, e.y, 4.500, 3.200 * open, 0.25, 0, 6.3); c.ellipse(e.x + 15, e.y, 4.500, 3.200 * open, -0.25, 0, 6.3); c.fill();
-          c.fillStyle = '#0f1012';
-          c.beginPath(); c.ellipse(e.x, e.y, 1.200, 2.900 * open, 0, 0, 6.3); c.ellipse(e.x + 15, e.y, 1.200, 2.900 * open, 0, 0, 6.3); c.fill();
-        }
-      }
-      c.fillStyle = dark ? '#7d68a0' : '#5b4a72';
-      for (const b of bats) {
-        if (b.wait > 0) { b.wait -= dt; continue; }
-        b.x += b.dir * b.v * dt * (1 + rush);
-        const near = Math.hypot(b.x - s.mx, b.y - s.my);
-        b.dy += ((near < 150 ? Math.sign(b.y - s.my || 1) * 130 : 0) - b.dy) * Math.min(1, dt * 4);
-        b.y += b.dy * dt;
-        if (b.x < -80 || b.x > s.w + 80) { Object.assign(b, bat(false)); continue; }
-        const flap = Math.sin(s.t * (11 + rush * 2) + b.ph) * 0.8 + 0.25;
+    c.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 2600; i++) {  // specks
+      c.fillStyle = `rgba(${pick(['255, 250, 240', '236, 226, 214', '120, 104, 112'])}, ${rnd(.1, .55)})`;
+      const r = rnd(.25, 1.1);
+      c.beginPath();
+      c.arc(rnd(0, N), rnd(0, N), r, 0, 7);
+      c.fill();
+    }
+    c.lineWidth = .7;
+    for (let i = 0; i < 34; i++) {    // threads and hairs
+      const x = rnd(20, N - 20);
+      const y = rnd(20, N - 20);
+      c.strokeStyle = `rgba(246, 240, 232, ${rnd(.25, .6)})`;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.bezierCurveTo(x + rnd(-14, 14), y + rnd(-14, 14), x + rnd(-20, 20), y + rnd(-20, 20), x + rnd(-24, 24), y + rnd(-24, 24));
+      c.stroke();
+    }
+    return (grime = e);
+  }
+  const brush = dot(96, [[0, 'rgba(0, 0, 0, .8)'], [.45, 'rgba(0, 0, 0, .5)'], [1, 'rgba(0, 0, 0, 0)']]);
+  function dust(host, video, { light = false, no = 0 } = {}) {
+    let cv, c, w, h, web;
+    let gone = false;
+    let timer = 0;
+    let at = null;
+    let specks = 0;
+    const paint = () => {
+      w = video.offsetWidth;
+      h = video.offsetHeight;
+      if (!w || !h) return;
+      const b = host.getBoundingClientRect();
+      const r = video.getBoundingClientRect();
+      cv.style.cssText = `left:${r.left - b.left - host.clientLeft}px;top:${r.top - b.top - host.clientTop}px;width:${w}px;height:${h}px;border-radius:${getComputedStyle(video).borderRadius}`;
+      c = canvas(cv, w, h, 1.5);
+      if (!light) {
+        c.fillStyle = c.createPattern(dusty(), 'repeat');
         c.save();
-        c.globalAlpha = s.see(b, b.x, b.y, dt) * (0.4 + b.size / 60);
-        c.translate(b.x, b.y + Math.sin(s.t * 1.3 + b.ph) * 26 - flap * 3);
-        c.rotate(b.dir * 0.08);
-        c.scale(b.size, b.size);
-        c.beginPath();
-        for (const q of [-1, 1]) {
-          c.moveTo(0, -0.1);
-          c.quadraticCurveTo(q * 0.45, -0.1 - 0.5 * flap, q * 1.15, -0.45 * flap);
-          c.quadraticCurveTo(q * 0.86, -0.12 * flap, q * 0.8, 0.26 - 0.2 * flap);
-          c.quadraticCurveTo(q * 0.6, 0.04 - 0.1 * flap, q * 0.44, 0.28 - 0.08 * flap);
-          c.quadraticCurveTo(q * 0.26, 0.08, 0, 0.34);
-          c.moveTo(q * 0.02, -0.2);
-          c.lineTo(q * 0.13, -0.42);
-          c.lineTo(q * 0.16, -0.12);
-        }
-        c.ellipse(0, 0.02, 0.15, 0.3, 0, 0, 6.3);
-        c.fill();
+        c.translate(-hash(no) * 400, -hash(no + 9) * 400);
+        c.fillRect(0, 0, w + 420, h + 420);
         c.restore();
+        const g = c.createLinearGradient(0, h, 0, h * .55);      // it settles at the bottom
+        g.addColorStop(0, 'rgba(214, 203, 194, .3)');
+        g.addColorStop(1, 'rgba(214, 203, 194, 0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, w, h);
+      }
+      if (!web) return;
+      const corner = (x, y, size, turn, flip) => {
+        c.save();
+        c.translate(x, y);
+        c.rotate((turn * Math.PI) / 2);
+        if (flip) c.transform(0, 1, 1, 0, 0, 0);
+        c.shadowColor = 'rgba(30, 12, 42, .75)';
+        c.shadowBlur = 3;
+        c.shadowOffsetY = 1.5;
+        c.globalAlpha = .95;
+        c.drawImage(web, -3, -3, size, size);
+        c.restore();
+      };
+      const s = Math.min(w, h) * (light ? .36 : 1);        // on a cover with words and a face: only small ones, in the empty corners
+      const f = no % 2;
+      if (f) corner(w, 0, s * .78, 1, 0); else corner(0, 0, s * .78, 0, 0);
+      if (f) corner(0, h, s * .52, 3, 1); else corner(w, h, s * .52, 2, 0);
+      if (!light) { if (f) corner(0, 0, s * .34, 0, 1); else corner(w, 0, s * .36, 1, 1); }
+    };
+    const clear = () => {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
+      cv?.classList.add('gone');
+      setTimeout(() => { cv?.remove(); cv = null; }, 2000);
+    };
+    const wipe = (x, y) => {
+      if (!c || !cv) return;
+      const R = light ? 46 : Math.max(34, Math.min(w, h) * .15);
+      const from = at || [x, y];
+      const n = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (R * .22)));
+      c.globalCompositeOperation = 'destination-out';
+      for (let i = 1; i <= n; i++) c.drawImage(brush, lerp(from[0], x, i / n) - R, lerp(from[1], y, i / n) - R, R * 2, R * 2);
+      c.globalCompositeOperation = 'source-over';
+      at = [x, y];
+      if (!still && !light && specks < 14 && Math.random() < .5) {          // a few motes come off and sink
+        specks++;
+        const m = add(host, 'hw-mote', `left:${cv.offsetLeft + x}px;top:${cv.offsetTop + y}px`);
+        m.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.6)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: `translate(${rnd(-34, 34)}px, ${rnd(50, 110)}px) scale(1)` }], { duration: rnd(1800, 3000), easing: 'cubic-bezier(.2, .3, .6, 1)' }).finished.then(() => { m.remove(); specks--; }, () => {});
       }
     };
+    const soon = (ms) => { if (!timer && !gone) timer = setTimeout(clear, ms); };
+    async function sweep() {          // on a touch screen a hand you can't see does it
+      if (gone || timer) return;
+      timer = 1;
+      if (still || !w) { clear(); return; }
+      const T = 1500;
+      const t0 = performance.now();
+      await new Promise((ok) => {
+        const go = (now) => {
+          const p = clamp((now - t0) / T);
+          wipe(w * (.5 + .42 * Math.sin(p * 11)), h * (.08 + .84 * p));
+          if (p < 1 && !gone) requestAnimationFrame(go); else ok();
+        };
+        requestAnimationFrame(go);
+      });
+      clear();
+    }
+    host.addEventListener('pointermove', (e) => {
+      if (gone || !cv || e.pointerType !== 'mouse') return;
+      const b = cv.getBoundingClientRect();
+      if (!still) wipe(e.clientX - b.left, e.clientY - b.top);
+      soon(still ? 0 : light ? 500 : 1300);
+    }, { passive: true });
+    host.addEventListener('pointerleave', () => { at = null; });
+    host.addEventListener('pointerdown', () => soon(120), { passive: true });
+    host.addEventListener('focusin', () => soon(150));
+    $$('video', host).forEach((v) => v.addEventListener('play', () => { if (!v.muted || v === video) clear(); }));
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || gone) return;
+      near.disconnect();
+      if (!video.paused) { gone = true; return; }
+      cv = add(host, 'hw-dust', '', 'canvas');
+      paint();
+      load('web').then((i) => { web = i; if (cv && !at) paint(); });
+      onWidth(() => { if (cv) paint(); });
+      if (!fine) {
+        const io = new IntersectionObserver(([v]) => { if (v.isIntersecting) { io.disconnect(); sleep(1300).then(sweep); } }, { threshold: .55 });
+        io.observe(host);
+      }
+    }, { rootMargin: '260px 0px' });
+    near.observe(host);
+  }
+  dust($('.hero-reel'), reel, { no: 0 });
+  $$('.grid .card').forEach((card, i) => { const v = $('video', card); if (v) dust(card, v, { no: i + 1 }); });
+  [['.intro-vid', 3], ['.film-box', 7]].forEach(([sel, no]) => { const e = $(sel); const v = e && $(':scope > video', e); if (v) dust(e, v, { light: true, no }); });
+  $$('.card.more, .brief').forEach((e) => add(e, 'hw-web'));
+
+  // ---------- The ads: a cold breath behind the row ----------
+  const rows = $$('.rk-row');
+  rows.forEach((row) => { const w = add(row, 'hw-wisp'); [0, 1].forEach(() => add(add(w, '', '', 'i'), '', '', 'b')); });
+  follow(rows);
+
+  // ---------- What stands in every scene ----------
+  const land = (s, id, up, cls = '', flip = '') => s.duo(id, { w: Math.max(s.w, 1500 * s.u) / s.u, cls: `hw-land ${cls}`, css: `transform:translateX(-50%)${flip};bottom:${up}px` });
+  const fog = (s, css, cls = '') => s.add(`hw-fog ${cls}`, css);
+
+  // Crossing the sky on a broom: 24 seconds from one side to the other
+  function witch(s, w, y) {
+    const e = s.add('', `left:0;top:${y}px;opacity:0`);
+    const bob = add(e, 'hw-bob', 'position:static');
+    pic(bob, 'witch', { w: w / s.u, fps: 11 });
+    return async () => {
+      e.style.opacity = 1;
+      await s.run(e, [{ transform: `translate(${-w - 30}px, 22px)` }, { transform: `translate(${s.w * .5 - w * .5}px, -6px)`, offset: .5 }, { transform: `translate(${s.w + 20}px, 18px)` }], { ms: 9000 + s.w * 11 });
+    };
+  }
+
+  // ---------- 1. The graveyard of bad ads ----------
+  scene('#work', (s) => {
+    const U = s.u;
+    const m = Math.max((s.h * (s.phone ? .93 : .98)) / 4.48, s.w / 21);
+    const X = (x) => s.w / 2 + x * m;                  // m: one step of the 3D world in pixels, so things keep their place at any width
+    const moon = 1.95 * m;
+    pic(s.add('hw-sky', `left:${X(-.2) - moon / 2}px;top:${Math.max(s.phone ? 16 : 34, moon * .21)}px`), 'moon', { w: moon / U });
+    land(s, 'wood', .66 * m, 'hw-far');
+    const fly = witch(s, (s.phone ? 1.9 : 2.5) * m, s.phone ? 8 : 12);
+    fog(s, `bottom:${.5 * m}px;--tall:${1.9 * m}px;--pace:150s`, 'back');
+    const g = s.add('hw-ghost', `left:0;bottom:${1.35 * m}px;opacity:0`);
+    const gp = pic(add(g, 'hw-bob', 'position:static'), 'ghost', { w: (1.15 * m) / U, fps: 9 });
+    s.duo('yard', { w: (21 * m) / U, cls: 'hw-land', css: 'transform:translateX(-50%)' });
+    // the hand, in the free place between two stones
+    const hw = .92 * m;
+    const hx = X(.02);
+    const ground = .8 * m;
+    const grave = s.add('hw-grave', `left:${hx - hw / 2}px;bottom:${ground}px;width:${hw}px;height:${(hw * 460) / 320}px`);
+    const hand = pic(grave, 'hand', { w: hw / U, fps: 10, css: 'transform:translateY(101%)' });
+    s.duo('mound', { w: (1.12 * m) / U, css: `left:${hx - .56 * m}px;bottom:${ground - .24 * m}px` });
+    if (!still) {                   // the biggest lanterns breathe
+      [[-3.75, .32, 1.3], [3.4, .33, 1.4]].forEach(([x, z, d], i) => {
+        const e = s.add('hw-ember', `left:${X(x) - (d * m) / 2}px;bottom:${(z + .9) * m - (d * m) / 2}px;width:${d * m}px;height:${d * m}px`);
+        s.go(e, [{ opacity: .3 }, { opacity: .8 }, { opacity: .45 }, { opacity: .9 }, { opacity: .3 }], { ms: 4200 + i * 900, loop: Infinity });
+      });
+    }
+    fog(s, `bottom:0;--tall:${1.05 * m}px;--pace:100s`);
+    if (still) {
+      hand.style.transform = 'translateY(4%)';
+      g.style.cssText += `;opacity:.8;transform:translateX(${X(s.phone ? -2.9 : 3.9)}px)`;
+      return null;
+    }
+    const wave = async () => {
+      for (;;) {
+        await s.wait(2600);
+        await s.run(hand, [{ transform: 'translateY(101%)' }, { transform: 'translateY(66%)', offset: .3, easing: 'ease-in-out' }, { transform: 'translateY(70%)', offset: .5, easing: 'ease-in-out' }, { transform: 'translateY(4%)' }], { ms: 6400 });
+        await s.wait(9000);
+        await s.run(hand, [{ transform: 'translateY(4%)' }, { transform: 'translateY(101%)' }], { ms: 3600, ease: 'ease-in' });
+        await s.wait(9000);
+      }
+    };
+    const haunt = async () => {
+      const w = 1.15 * m;
+      const places = s.phone ? [[-1.6, .1], [.5, 1.9]] : [[2.6, 5.4], [-1.2, .9], [-7.2, -4.4]];
+      for (let i = 0; ; i++) {
+        const [a, b] = places[i % places.length];
+        const [from, to] = i % 2 ? [b, a] : [a, b];
+        gp.style.transform = i % 2 ? 'scaleX(-1)' : '';
+        await s.run(g, [{ opacity: 0, transform: `translate(${X(from) - w / 2}px, ${.35 * m}px)` }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: `translate(${X(to) - w / 2}px, 0)` }], { ms: 17000 });
+        await s.wait(4000);
+      }
+    };
+    const skies = async () => { for (;;) { await fly(); await s.wait(11000); } };
+    return () => { wave(); haunt(); skies(); };
+  });
+
+  // ---------- 2. The kitchen: what a good ad is made of goes in, and an ad comes out ----------
+  scene('#formats', (s) => {
+    const U = s.u;
+    const m = (s.h * .92) / 2.72;                      // the cook's picture is 2.67 steps high
+    const mid = s.w / 2 + (s.phone ? 10 * U : 0);
+    const cw = 2.5 * m;
+    const left = mid - cw / 2;
+    const top = s.h - 1.0667 * cw - 20 * U;
+    land(s, 'wood', 34 * U, 'hw-far hw-faint');
+    land(s, 'earth', 0);
+    fog(s, `bottom:${34 * U}px;--tall:${170 * U}px;--pace:120s`, 'back');
+    const at = (x, y, w) => `left:${left + x * cw - w / 2}px;top:${top + y * cw - w / 2}px;width:${w}px;height:${w}px`;
+    const PX = .54;                                     // the middle of the pot, and its mouth, in the picture
+    const PY = .53;
+    const glow = s.add('hw-glow', at(PX, PY - .05, cw * .95));
+    s.add('hw-shadow', `left:${left + .1 * cw}px;bottom:${20 * U}px;width:${cw * .86}px;height:${34 * U}px`);
+    pic(s.el, 'cook', { w: cw / U, fps: 9, css: `left:${left}px;top:${top}px` });
+    pic(s.el, 'pot', { w: cw / U, css: `left:${left}px;top:${top}px` });
+    const inside = s.add('hw-brew', `left:0;right:0;top:0;height:${top + PY * cw}px`);    // ends at the brew: what is lower is under it
+    pic(s.el, 'fire', { w: (cw * .56) / U, fps: 9, css: `left:${left + (PX - .28) * cw}px;top:${top + .728 * cw}px` });
+    const front = s.add('', 'inset:0');
+    pic(s.el, 'cat', { w: 118, fps: 7, css: `left:${mid - cw * .5 - (s.phone ? 104 : 140) * U}px;bottom:${36 * U}px` });
+    fog(s, `bottom:0;--tall:${84 * U}px;--pace:90s`);
+    const pw = .235 * cw;
+    const phone = pic(inside, 'phone', { w: pw / U, css: `position:absolute;left:${left + PX * cw - pw / 2}px;top:${top + PY * cw - pw}px;opacity:0` });
+    if (still) {
+      phone.style.opacity = 1;
+      phone.style.transform = `translateY(${-.17 * cw}px)`;
+      return null;
+    }
+    // bubbles and steam off the brew
+    const puff = (big) => {
+      const w = (big ? rnd(46, 74) : rnd(26, 44)) * U;
+      const e = add(front, 'hw-steam', `${at(PX + rnd(-.14, .14), PY - .03, w)};position:absolute`);
+      s.run(e, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: .9, offset: .25 }, { opacity: 0, transform: `translate(${rnd(-26, 26) * U}px, ${rnd(-130, -80) * U}px) scale(${big ? 2.4 : 1.8})` }], { ms: rnd(3600, 5200), ease: 'ease-out' }).then(() => e.remove());
+    };
+    const pop = () => {
+      const w = rnd(9, 19);
+      const e = pic(front, 'bubble', { w, css: `position:absolute;left:${left + (PX + rnd(-.15, .15)) * cw}px;top:${top + (PY - .03) * cw}px` });
+      s.run(e, [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'translateY(-3px) scale(1)', offset: .25 }, { opacity: 1, offset: .85 }, { opacity: 0, transform: `translate(${rnd(-16, 16) * U}px, ${rnd(-96, -50) * U}px) scale(1.25)` }], { ms: rnd(3200, 5000), ease: 'ease-out' }).then(() => e.remove());
+    };
+    const simmer = async () => { for (let i = 0; ; i++) { pop(); if (i % 3 === 0) puff(false); await s.wait(rnd(900, 1700)); } };
+    // the ghost brings one thing at a time
+    const gw = 104 * U;
+    const bw = 58 * U;
+    const carrier = s.add('hw-ghost', 'left:0;top:0;opacity:0');
+    const gb = add(carrier, 'hw-bob', 'position:static');
+    pic(gb, 'ghost', { w: gw / U, fps: 9, css: 'transform:scaleX(-1)' });          // it looks where it goes
+    const things = [1, 0, 2, 3];                       // script, hook, clapperboard, microphone
+    const bring = async (i) => {
+      const from = s.w * .5 + Math.min(s.w * .5, 620 * U);
+      const x = left + PX * cw + bw * .75;
+      const y = top + rnd(-.01, .06) * cw;
+      const item = pic(gb, 'bits', { w: bw / U, css: `position:absolute;left:${-bw * .5}px;top:${gw * .52}px` });
+      frame(item, things[i], 4);
+      await s.run(carrier, [{ opacity: 0, transform: `translate(${from}px, ${y + 70 * U}px)` }, { opacity: 1, offset: .25 }, { opacity: 1, transform: `translate(${x}px, ${y}px)` }], { ms: 8200, ease: 'cubic-bezier(.3, .1, .3, 1)' });
+      await s.wait(500);
+      const a = item.getBoundingClientRect();
+      const b = s.el.getBoundingClientRect();
+      inside.append(item);
+      item.style.left = `${a.left - b.left}px`;
+      item.style.top = `${a.top - b.top}px`;
+      const dx = left + PX * cw - (a.left - b.left) - bw / 2;
+      const dy = top + (PY + .02) * cw - (a.top - b.top);
+      s.run(carrier, [{ opacity: 1, transform: `translate(${x}px, ${y}px)` }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `translate(${from}px, ${y - 40 * U}px)` }], { ms: 6400, ease: 'cubic-bezier(.5, 0, .7, .6)' });
+      await s.run(item, [{ transform: 'translate(0, 0)' }, { transform: `translate(${dx * .7}px, ${-22 * U}px) rotate(-40deg)`, offset: .42, easing: 'ease-in' }, { transform: `translate(${dx}px, ${dy}px) rotate(-120deg)` }], { ms: 2000, ease: 'ease-out' });
+      item.remove();
+      puff(true);
+      puff(false);
+      pop();
+      pop();
+      s.go(glow, [{ opacity: .75 }, { opacity: 1, transform: 'scale(1.14)', offset: .3 }, { opacity: .75 }], { ms: 2600 });
+      await s.wait(3600);
+    };
+    const serve = async () => {
+      for (let i = 0; i < 4; i++) { puff(true); await s.wait(380); }
+      const up = -.235 * cw;
+      s.go(phone, [{ opacity: 0, transform: `translateY(${.1 * cw}px) rotate(-8deg) scale(.7)` }, { opacity: 1, transform: `translateY(${.03 * cw}px) rotate(-5deg) scale(.8)`, offset: .25 }, { opacity: 1, transform: `translateY(${up}px) rotate(3deg)` }], { ms: 3800, ease: 'cubic-bezier(.3, .1, .3, 1)' });
+      await s.wait(1700);
+      for (let i = 0; i < 10; i++) {
+        const e = add(front, 'hw-spark', `position:absolute;left:${left + PX * cw}px;top:${top + (PY - .27) * cw}px`);
+        const a = -Math.PI * (i + .5) / 10;
+        const r = rnd(80, 128) * U;
+        s.run(e, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: `translate(${Math.cos(a) * r * .7}px, ${Math.sin(a) * r * .6}px)`, offset: .4 }, { opacity: 0, transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r * .5 + 34 * U}px) scale(.5)` }], { ms: rnd(2400, 3600), ease: 'ease-out' }).then(() => e.remove());
+      }
+      await s.wait(2200);
+      await s.run(phone, [{ transform: `translateY(${up}px) rotate(3deg)` }, { transform: `translateY(${up - 7 * U}px) rotate(-3deg)` }, { transform: `translateY(${up}px) rotate(3deg)` }], { ms: 5600, ease: 'ease-in-out' });
+      await s.run(phone, [{ opacity: 1, transform: `translateY(${up}px) rotate(3deg)` }, { opacity: 0, transform: `translateY(${up - 46 * U}px) rotate(6deg) scale(.9)` }], { ms: 2600, ease: 'ease-in' });
+    };
+    return async () => {
+      simmer();
+      await s.wait(900);
+      for (;;) {
+        for (let i = 0; i < 4; i++) await bring(i);
+        await serve();
+        await s.wait(5000);
+      }
+    };
+  });
+
+  // ---------- 3. Somebody is home: the lights go on one by one, and the bats leave ----------
+  const ROOMS = [[35.3, 72.8], [66.8, 65.3], [46.7, 59.4], [57.3, 59], [67.1, 45.2], [51.1, 44.2]];
+  scene('#contact', (s) => {
+    const U = s.u;
+    const hh = s.h * (s.phone ? .96 : .985);
+    const hw = (hh * 1040) / 740;
+    const left = s.w / 2 - hw / 2;
+    const moon = .4 * hw;
+    pic(s.add('hw-sky', `left:${left + hw * .03}px;top:${Math.max(30 * U, moon * .21)}px`), 'moon', { w: moon / U });
+    land(s, 'wood', 26 * U, 'hw-far', ' scaleX(-1)');
+    land(s, 'earth', 0);
+    fog(s, `bottom:${40 * U}px;--tall:${170 * U}px;--pace:140s`, 'back');
+    const home = s.add('hw-home', `left:${left}px;bottom:0;width:${hw}px;height:${hh}px`);
+    duo(home, 'manor', { w: hw / U });
+    const R = .17;                                     // a round piece of the lit picture for each window
+    const rooms = ROOMS.map(([x, y]) => {
+      const d = hw * R;
+      const r = add(home, 'hw-room', `left:${(x / 100) * hw - d / 2}px;top:${(y / 100) * hh - d / 2}px;width:${d}px;height:${d}px`);
+      ['day', 'night'].forEach((n) => pic(r, `manor-${n}-lit`, { w: hw / U, cls: `sn-${n}`, css: `position:absolute;left:${d / 2 - (x / 100) * hw}px;top:${d / 2 - (y / 100) * hh}px` }));
+      return r;
+    });
+    const sky = s.add('', 'inset:0');
+    fog(s, `bottom:0;--tall:${92 * U}px;--pace:95s`);
+    if (still) { rooms.forEach((r) => r.classList.add('lit')); return null; }
+    const leave = (i) => {
+      const w = rnd(44, 78) * U;
+      const x = left + hw * .69;
+      const y = s.h - hh * .72;
+      const e = pic(sky, 'bat', { w: w / U, fps: 13, phase: Math.random(), css: `position:absolute;left:${x - w / 2}px;top:${y}px;opacity:0` });
+      const side = i % 3 === 1 ? -1 : 1;
+      const far = side * (s.w / 2 + 90 * U);
+      s.run(e, [{ opacity: 0, transform: 'scale(.15)' }, { opacity: 1, transform: `translate(${side * 40 * U}px, ${-24 * U}px) scale(.45)`, offset: .14 }, { transform: `translate(${far * .4}px, ${rnd(-70, -20) * U}px) scale(.85)`, offset: .5 }, { opacity: 1, transform: `translate(${far}px, ${rnd(-90, 10) * U}px) scale(1.1)` }], { ms: rnd(9000, 13000), ease: 'cubic-bezier(.4, .1, .7, .8)' }).then(() => e.remove());
+    };
+    return async () => {
+      for (;;) {
+        for (const r of rooms) { await s.wait(rnd(900, 1500)); r.classList.add('lit'); }
+        await s.wait(1200);
+        for (let i = 0; i < 6; i++) { leave(i); await s.wait(rnd(700, 1500)); }
+        await s.wait(24000);
+        for (const r of [...rooms].reverse()) { r.classList.remove('lit'); await s.wait(rnd(500, 1100)); }
+        await s.wait(5000);
+      }
+    };
+  });
+
+  // ---------- The air: a little dust, and dry leaves down the sides ----------
+  const mote = dot(16, [[0, 'rgba(255, 244, 224, .95)'], [.4, 'rgba(236, 214, 196, .5)'], [1, 'rgba(236, 214, 196, 0)']]);
+  const moteDay = dot(16, [[0, 'rgba(116, 84, 128, .8)'], [.4, 'rgba(136, 104, 146, .4)'], [1, 'rgba(136, 104, 146, 0)']]);
+  air({
+    count: (w, h) => Math.min(26, (w * h) / 52000),
+    make: (w, h) => ({ x: rnd(0, w), y: rnd(0, h), z: rnd(.1, .5), r: rnd(1.4, 3), a: rnd(0, 6.3) }),
+    move: (p, dt, t, w, h) => { p.x += (Math.sin(t * .16 + p.a) * 5 + 2) * dt; p.y += (Math.cos(t * .13 + p.a * 2) * 4 - 2) * dt; wrap(p, w, h); },
+    draw: (c, p, t) => { c.globalAlpha = (isDark() ? .34 : .3) * (.6 + .4 * Math.sin(t * .5 + p.a)); c.drawImage(isDark() ? mote : moteDay, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); },
+  });
+  const LEAF = [['#e2701a', '#a8430c'], ['#c9511a', '#8a2f0c'], ['#e59a2a', '#b06a12'], ['#8a5a9a', '#5c3570']];
+  air({
+    aside: true,
+    count: () => 9,
+    make: (w, h, first) => ({ x: rnd(0, w), y: first ? rnd(0, h) : -20, z: rnd(.3, .7), s: rnd(6, 10), a: rnd(0, 6.3), v: rnd(13, 24), col: pick(LEAF) }),
+    move: (p, dt, t, w, h) => { p.a += dt * .5; p.x += Math.sin(t * .45 + p.v) * 13 * dt; p.y += p.v * dt * (1 + .4 * Math.sin(p.a * 2)); return p.y < h + 30 && p.y > -400; },
+    draw: (c, p) => {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(Math.sin(p.a) * 1.1);
+      c.scale(.35 + .65 * Math.abs(Math.cos(p.a * 1.3)), 1);
+      c.globalAlpha = .85;
+      const g = c.createLinearGradient(-p.s, 0, p.s, 0);
+      g.addColorStop(0, p.col[0]);
+      g.addColorStop(1, p.col[1]);
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(0, -p.s * 1.3);
+      c.bezierCurveTo(p.s, -p.s * .7, p.s * .8, p.s * .5, 0, p.s * 1.2);
+      c.bezierCurveTo(-p.s * .8, p.s * .5, -p.s, -p.s * .7, 0, -p.s * 1.3);
+      c.fill();
+      c.strokeStyle = 'rgba(60, 20, 10, .45)';
+      c.lineWidth = .8;
+      c.beginPath();
+      c.moveTo(0, -p.s * 1.1);
+      c.lineTo(0, p.s * 1.7);
+      c.stroke();
+      c.restore();
+    },
   });
 }

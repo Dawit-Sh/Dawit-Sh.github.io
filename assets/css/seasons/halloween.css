@@ -1,0 +1,745 @@
+/* Halloween: bone and lavender fog by day, a near-black purple night after dark; pumpkin orange, moss, and one strip of blood */
+:root[data-season][data-theme="light"] {
+    --bg: #efe9f1;
+    --panel: #faf5ec;
+    --field: #fffbf3;
+    --text: #53405f;
+    --hi: #2a1036;
+    --dim: #6b5877;
+    --line: #d3c5d8;
+    --red: #a93c05;
+    --ok: #47680f;
+    --sticky: rgba(233, 224, 237, .82);
+    --sky: linear-gradient(#d3c4df, #e4d9e8 480px, #f1e6e0 900px, var(--bg) 1500px);
+    --web: #7f6b8f;
+    --edge: rgba(255, 255, 255, .9);
+    --shade: rgba(74, 38, 92, .32);
+    --fog: .85;
+    --ooze: #69a312;
+    --bar: #5b2c80;
+}
+
+:root[data-season][data-theme="dark"] {
+    --bg: #0e0714;
+    --panel: #190e23;
+    --field: #130a1b;
+    --text: #bfadc9;
+    --hi: #f9f0ff;
+    --dim: #967fa5;
+    --line: #35213f;
+    --red: #ff8a2a;
+    --ok: #a6ea4b;
+    --sticky: rgba(14, 7, 20, .8);
+    --sky: linear-gradient(#25102f, #1a0b23 520px, var(--bg) 1500px);
+    --web: #cdb9dc;
+    --edge: rgba(222, 184, 255, .26);
+    --shade: rgba(4, 0, 8, .65);
+    --fog: .2;
+    --ooze: #a4f03a;
+    --bar: #a86fe0;
+}
+
+:root {
+    --fog-img: url('../../seasons/halloween/fog.webp');
+    --web-img: url('../../seasons/halloween/web.webp');
+}
+
+/* rooms for the scenes */
+#work {
+    --room: 430px;
+}
+
+#formats {
+    --room: 370px;
+}
+
+#contact {
+    --room: 430px;
+}
+
+#work,
+#formats,
+#contact {
+    border-top: 0;
+    --gap: 56px;
+}
+
+/* ---------- Behind the headline: the moon in the mist, bare trees that lean in, bats round the reel ---------- */
+.hero {
+    padding-top: 104px;
+}
+
+.hero-bg {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    overflow: clip;
+}
+
+.hero-bg::after {
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 246, 232, .6), transparent 260px);
+    -webkit-mask: none;
+    mask: none;
+}
+
+[data-theme="dark"] .hero-bg::after {
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 146, 52, .13), transparent 300px);
+}
+
+.hero-bg > * {
+    position: absolute;
+}
+
+.hw-moon {
+    left: var(--rx, 80%);
+    top: var(--ry, 400px);
+    margin: calc(var(--w) * -.5px) 0 0 calc(var(--w) * -.5px);
+    border-radius: 50%;
+}
+
+.hw-moon::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -32%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 247, 228, .95) 58%, rgba(255, 236, 206, .35) 74%, transparent);
+}
+
+[data-theme="dark"] .hw-moon::before {
+    background: radial-gradient(closest-side, rgba(255, 190, 110, .42) 58%, rgba(214, 120, 200, .16) 76%, transparent);
+}
+
+[data-theme="light"] .hero-bg .hw-moon > img {
+    opacity: .82;
+}
+
+.hw-tree {
+    bottom: 210px;
+    opacity: .5;
+}
+
+[data-theme="dark"] .hw-tree {
+    opacity: .62;
+}
+
+.hw-tree.l {
+    left: -330px;           /* it leans in from outside; its branches fade before the headline */
+    -webkit-mask: linear-gradient(90deg, #000 calc(330px + (50vw - 600px) * .6), transparent calc(350px + max(50vw - 600px, 0px)));
+    mask: linear-gradient(90deg, #000 calc(330px + (50vw - 600px) * .6), transparent calc(350px + max(50vw - 600px, 0px)));
+}
+
+.hw-tree.r {
+    right: -190px;
+    opacity: .8;
+}
+
+/* fog: one picture that repeats, on a sheet a tile wider than the page; only the sheet moves */
+.hw-fog {
+    position: absolute;
+    left: 0;
+    right: calc(var(--tile) * -1);
+    height: var(--tall);
+    --tall: 230px;
+    --tile: calc(var(--tall) * 4.6154);
+    background: var(--fog-img) 0 0 / var(--tile) 100% repeat-x;
+    opacity: var(--fog);
+    animation: hw-fog var(--pace, 90s) linear infinite;
+    pointer-events: none;
+}
+
+.hw-fog.back {
+    animation-direction: reverse;
+}
+
+@keyframes hw-fog {
+    to {
+        transform: translateX(calc(var(--tile) * -1));
+    }
+}
+
+.hero-bg .hw-fog {
+    bottom: 170px;
+    --tall: 300px;
+    --pace: 140s;
+}
+
+.hero-bg .hw-fog.back {
+    bottom: 330px;
+    --tall: 420px;
+    --pace: 210s;
+    opacity: calc(var(--fog) * .6);
+}
+
+.hw-orbit {
+    left: var(--rx, 80%);
+    top: var(--ry, 400px);
+}
+
+.hw-orbit > * {
+    position: absolute;
+}
+
+.hero-reel figcaption {
+    width: fit-content;
+    padding: 3px 11px;
+    margin-left: -11px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+.hero h1 em {
+    color: #b8430a;
+}
+
+[data-theme="dark"] .hero h1 em {
+    color: #ff8f33;
+}
+
+/* ---------- The film strip: blood. The drops are drawn by the script on .hw-blood ---------- */
+.strip-wrap {
+    padding: 58px 0 104px;
+}
+
+.strip {
+    background: linear-gradient(#8d0713, #a90c1b 16%, #8a0714 62%, #6f040f);
+    color: #fff2e6;
+    box-shadow: inset 0 2px 0 rgba(255, 150, 140, .5), inset 0 9px 14px -7px rgba(255, 90, 80, .5), 0 18px 30px -16px rgba(40, 0, 10, .6);
+}
+
+.strip-in em {
+    color: #ffb347;
+}
+
+.strip::before,
+.strip::after {
+    background: #efe6ef;
+    opacity: .9;
+}
+
+[data-theme="dark"] .strip::before,
+[data-theme="dark"] .strip::after {
+    background: #0e0714;
+}
+
+.strip::after {
+    bottom: 19px;
+}
+
+.hw-blood {
+    position: absolute;
+    z-index: 1;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    pointer-events: none;
+}
+
+.hw-blood canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ranks-head {
+    margin-bottom: 20px;
+}
+
+/* ---------- Buttons: a waxed pumpkin that oozes, and a small ghost under a sheet ---------- */
+.btn {
+    position: relative;
+    isolation: isolate;
+    color: #2a0d30;
+    background:
+        radial-gradient(60% 46% at 38% 10%, rgba(255, 255, 255, .62), transparent),
+        repeating-linear-gradient(90deg, rgba(158, 58, 0, .42) 0, rgba(255, 196, 104, .3) 9px, rgba(255, 170, 70, .12) 20px, rgba(158, 58, 0, .42) 27px) 50% 0,
+        linear-gradient(#ffa53d, #f9861c 52%, #e56f10);
+    box-shadow: inset 0 1.5px 1px rgba(255, 236, 196, .8), inset 0 -4px 7px rgba(140, 44, 0, .45), 0 10px 18px -9px rgba(120, 44, 0, .75);
+    transition: transform .6s var(--ease), box-shadow .6s;
+}
+
+.btn:hover {
+    filter: none;
+    transform: translateY(-2px);
+}
+
+/* slime comes out from under it, slowly */
+.btn::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    top: calc(100% - 4px);
+    left: 20px;
+    right: 20px;
+    height: 34px;
+    background: url('../../seasons/halloween/slime.webp') 12% 0 / auto 100% repeat-x;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 7px calc(100% - 7px), transparent);
+    mask: linear-gradient(90deg, transparent, #000 7px calc(100% - 7px), transparent);
+    transform: scaleY(.12);
+    transform-origin: 0 0;
+    opacity: 0;
+    transition: transform 1.2s ease-in, opacity .5s .7s;
+}
+
+.btn:hover::after,
+.btn:focus-visible::after {
+    transform: none;
+    opacity: 1;
+    transition: transform 3.4s cubic-bezier(.3, .5, .3, 1), opacity .3s;
+}
+
+/* its stem and a leaf */
+.btn:not(.ghost)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: -13px;
+    width: 34px;
+    height: 17px;
+    margin-left: -20px;
+    background: url('../../seasons/halloween/stem.webp') 50% 100% / contain no-repeat;
+}
+
+.btn-s:not(.ghost)::before {
+    top: -10px;
+    width: 26px;
+    height: 13px;
+    margin-left: -15px;
+}
+
+.btn.ghost {
+    color: var(--hi);
+    background: none;
+    box-shadow: none;
+}
+
+.btn.ghost:hover {
+    box-shadow: none;
+}
+
+.btn.ghost::before {        /* the sheet, with its wavy hem */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -7px;
+    border-radius: 25px 25px 0 0;
+    background: linear-gradient(170deg, #fff, #f3edfb 55%, #dccfec);
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat, radial-gradient(circle at 50% -1px, #000 9.4px, transparent 10px) 0 100% / 20px 9.5px round no-repeat;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat, radial-gradient(circle at 50% -1px, #000 9.4px, transparent 10px) 0 100% / 20px 9.5px round no-repeat;
+}
+
+[data-theme="dark"] .btn.ghost::before {
+    background: linear-gradient(170deg, #6d5a80, #46355a 55%, #584569);
+}
+
+.btn.ghost::after {         /* who is under it: looks over the top when you come near */
+    left: auto;
+    right: 20px;
+    top: auto;
+    bottom: calc(100% - 13px);
+    width: 38px;
+    height: auto;
+    aspect-ratio: var(--ghost, .86);
+    background: url('../../seasons/halloween/ghost.webp') 0 0 / 1400% 100%;
+    -webkit-mask: none;
+    mask: none;
+    transform: translateY(70%);
+    transition: transform 1s ease-in, opacity .5s .4s;
+}
+
+.btn.ghost:hover::after,
+.btn.ghost:focus-visible::after {
+    transform: none;
+    transition: transform 1.9s cubic-bezier(.3, 1.25, .5, 1), opacity .5s;
+}
+
+/* ---------- The ads: a cold green and purple breath behind the row, where the pointer is ---------- */
+.rk-row {
+    position: relative;
+    isolation: isolate;
+    margin: 0 -14px;
+    padding: 16px 14px;
+}
+
+.rk-row:hover {
+    background: none;
+}
+
+.hw-wisp {
+    position: absolute;
+    z-index: -1;
+    inset: -16px -10px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+    -webkit-mask: linear-gradient(transparent, #000 34% 66%, transparent);
+    mask: linear-gradient(transparent, #000 34% 66%, transparent);
+}
+
+.rk-row:hover .hw-wisp,
+.rk-row:focus-visible .hw-wisp {
+    opacity: 1;
+    transition: opacity .7s ease;
+}
+
+.hw-wisp > i {
+    position: absolute;
+    left: -230px;
+    top: 50%;
+    width: 620px;
+    height: 150px;
+    margin-top: -75px;
+    transform: translateX(var(--x, 340px));
+    transition: transform 1.6s cubic-bezier(.2, .6, .2, 1);
+}
+
+.hw-wisp > i + i {           /* green on one side of the pointer, purple trailing on the other: mixed they only make grey */
+    left: -500px;
+    transition-duration: 2.9s;
+}
+
+.rk-row:hover .rk-txt span,
+.rk-row:hover .rk-num span {
+    color: var(--text);
+}
+
+[data-theme="dark"] .hw-wisp > i {
+    opacity: .6;
+}
+
+.hw-wisp b {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ooze) 85%, transparent), color-mix(in srgb, var(--ooze) 34%, transparent) 62%, transparent);
+    -webkit-mask: var(--fog-img) 20% 50% / auto 130%;
+    mask: var(--fog-img) 20% 50% / auto 130%;
+}
+
+.hw-wisp i + i b {
+    background: radial-gradient(closest-side, rgba(146, 58, 224, .75), rgba(146, 58, 224, .3) 62%, transparent);
+    -webkit-mask-position: 74% 40%;
+    mask-position: 74% 40%;
+}
+
+.rk-row:hover .hw-wisp b {
+    animation: hw-breath 7s ease-in-out infinite alternate;
+}
+
+.rk-row:hover .hw-wisp i + i b {
+    animation-duration: 9s;
+    animation-direction: alternate-reverse;
+}
+
+@keyframes hw-breath {
+    from {
+        transform: translate(-46px, 7px) scale(.94, 1.1);
+    }
+
+    to {
+        transform: translate(46px, -7px) scale(1.1, .96);
+    }
+}
+
+.rk {
+    border: 0;
+    border-radius: 0;
+    width: 38px;
+    height: 38px;
+    margin: -3px -2px;
+    background: url('../../seasons/halloween/gourd.webp') 50% 100% / contain no-repeat;
+    transition: rotate .9s var(--ease);
+}
+
+.rk::before {
+    margin: 7px 0 0 2px;
+    border-left-color: #3a1204;
+    transition: border-color .8s;
+}
+
+.rk-row:hover .rk {
+    background: url('../../seasons/halloween/gourd.webp') 50% 100% / contain no-repeat;
+    rotate: -7deg;
+}
+
+.rk-row:hover .rk::before,
+.rk-row:focus-visible .rk::before {
+    border-left-color: #ffe04f;
+}
+
+.rk-bar {
+    box-shadow: inset 0 1px 2px var(--shade);
+}
+
+.rk-bar i {
+    background: linear-gradient(90deg, #d3101f 0 max(var(--t), 2px), var(--bar) 0);
+}
+
+/* ---------- Dust and webs on the videos (drawn by the script), old paper, purple glass ---------- */
+.card,
+.hero-reel,
+.intro-vid,
+.film-box,
+.brief {
+    position: relative;
+}
+
+.hw-dust {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity 1.8s ease, transform 1.8s ease-in;
+}
+
+.hw-dust.gone {
+    opacity: 0;
+    transform: translateY(16px);
+}
+
+.card.more,
+.brief {
+    border: 0;
+    isolation: isolate;
+    background: radial-gradient(120% 90% at 20% 0, #fffdf6, transparent 60%), radial-gradient(90% 70% at 100% 100%, rgba(206, 176, 140, .3), transparent 70%), var(--panel);
+    box-shadow: inset 0 0 0 1px rgba(122, 88, 120, .3), inset 0 0 34px rgba(156, 118, 100, .16), 0 22px 40px -30px var(--shade);
+}
+
+[data-theme="dark"] .card.more,
+[data-theme="dark"] .brief {
+    background: linear-gradient(150deg, rgba(196, 130, 240, .2), transparent 34% 74%, rgba(255, 138, 42, .1) 130%), var(--panel);
+    box-shadow: inset 0 0 0 1px var(--edge), inset 0 -14px 26px -18px #000, 0 22px 40px -30px #000;
+}
+
+.card.more:hover {
+    box-shadow: inset 0 0 0 1px var(--red), inset 0 0 34px rgba(156, 118, 100, .16), 0 22px 40px -30px var(--shade);
+}
+
+.hw-web {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: 150px;
+    aspect-ratio: 1;
+    background: var(--web);
+    opacity: .6;
+    border-radius: 0 20px 0 0;
+    -webkit-mask: var(--web-img) 0 0 / 100% 100%;
+    mask: var(--web-img) 0 0 / 100% 100%;
+    scale: -1 1;
+    pointer-events: none;
+}
+
+.card .hw-web {
+    width: 104px;
+}
+
+/* ---------- Scenes ---------- */
+.hw-land {
+    left: 50%;
+    bottom: 0;
+}
+
+.hw-sky {
+    border-radius: 50%;
+}
+
+.hw-sky::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -20%;                /* the moon sits at least 21% of its width below the top of the scene, so this is never cut */
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 249, 232, .95) 66%, rgba(255, 238, 210, .3) 83%, transparent);
+}
+
+[data-theme="dark"] .hw-sky::before {
+    background: radial-gradient(closest-side, rgba(255, 178, 92, .5) 66%, rgba(200, 104, 190, .16) 84%, transparent);
+}
+
+.hw-bob {
+    position: absolute;
+    animation: hw-bob 4.6s ease-in-out infinite alternate;
+}
+
+@keyframes hw-bob {
+    from {
+        transform: translateY(6px) rotate(-2deg);
+    }
+
+    to {
+        transform: translateY(-7px) rotate(1.8deg);
+    }
+}
+
+.hw-ghost {
+    opacity: .82;
+}
+
+[data-theme="light"] .hw-ghost > img,
+[data-theme="light"] .hw-ghost {
+    filter: drop-shadow(0 2px 5px rgba(90, 54, 116, .3));
+}
+
+[data-theme="dark"] .hw-ghost {
+    opacity: .74;
+}
+
+.hw-grave {                 /* the hand comes up inside this; its lower edge is the ground */
+    overflow: hidden;
+}
+
+.hw-grave > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.hw-far {                   /* the wood behind; its tops melt into the sky */
+    -webkit-mask: linear-gradient(transparent 2%, #000 38%);
+    mask: linear-gradient(transparent 2%, #000 38%);
+    opacity: .62;
+}
+
+[data-theme="dark"] .hw-far {
+    opacity: .72;
+}
+
+.hw-faint,
+[data-theme="dark"] .hw-faint {
+    opacity: .4;
+}
+
+.hw-home {                  /* the hill runs out at both sides into the ground behind it */
+    -webkit-mask: linear-gradient(90deg, transparent, #000 13% 87%, transparent), linear-gradient(#000 87%, transparent 99%);
+    mask: linear-gradient(90deg, transparent, #000 13% 87%, transparent), linear-gradient(#000 87%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.hw-home > .sn-pic {
+    position: absolute;
+    inset: 0;
+}
+
+.hw-ember {
+    display: none;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 150, 44, .5), rgba(255, 120, 30, .16) 50%, transparent);
+}
+
+[data-theme="dark"] .hw-ember {
+    display: block;
+}
+
+.hw-mote {
+    position: absolute;
+    z-index: 4;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #f4e9dc, rgba(214, 200, 188, .6) 60%, transparent);
+    pointer-events: none;
+}
+
+.hw-brew {
+    overflow: hidden;
+}
+
+.hw-shadow {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(38, 12, 48, .45), transparent);
+}
+
+.hw-glow {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ooze) 45%, transparent), transparent);
+}
+
+.hw-steam {
+    width: calc(var(--u) * 34);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ooze) 34%, transparent), transparent);
+}
+
+.hw-spark {
+    width: calc(var(--u) * 7);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #fff7d0, #ffb52e 46%, #f0700c);
+}
+
+.hw-room {                  /* one window of the house with the light on: a round, soft-edged piece of the lit picture */
+    position: absolute;
+    overflow: hidden;
+    -webkit-mask: radial-gradient(closest-side, #000 52%, transparent);
+    mask: radial-gradient(closest-side, #000 52%, transparent);
+    opacity: 0;
+    transition: opacity 1.8s ease;
+}
+
+.hw-room.lit {
+    opacity: 1;
+}
+
+#results {                  /* above the blood, so a word is never under a drop */
+    position: relative;
+}
+
+@media (max-width: 860px) {
+    #work {
+        --room: 270px;
+    }
+
+    #formats {
+        --room: 240px;
+    }
+
+    #contact {
+        --room: 270px;
+    }
+
+    .hero {
+        padding-top: 84px;
+    }
+
+    .sn-rope {
+        --rope: 130px;
+    }
+
+    .hw-tree {
+        opacity: .28;
+        bottom: 330px;
+    }
+
+    .hw-tree.r {
+        opacity: .5;
+    }
+
+    [data-theme="dark"] .hw-tree {
+        opacity: .34;
+    }
+
+    .strip-wrap {
+        padding: 46px 0 78px;
+    }
+
+    .rk {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hw-fog,
+    .hw-bob,
+    .hw-wisp b {
+        animation: none !important;
+    }
+
+    .hw-dust.gone {
+        transform: none;
+    }
+}

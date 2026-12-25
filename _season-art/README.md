@@ -48,3 +48,12 @@ Everything is modelled in code and rendered as soft, toy-like 3D with real light
   fade five sheets of tiles, not seventy tiles.
 - Light on the page: animate only `transform` and `opacity` (or a small canvas), pictures load when near, everything pauses off
   screen, and there is a still version for `prefers-reduced-motion`.
+
+## Learned while building all six
+
+- The rope keeps its hangers off the reel and the status line by itself, at any width; it measures the hero, never the box that slides in.
+- A rope must not stretch: the solver holds each point to its distance from the nails, so it hangs the same at 30 and 165 frames a second.
+- `main.css` already uses short class names such as `.top`; prefix yours with the holiday.
+- A lazy picture without a height never loads: give the box an `aspect-ratio`.
+- A scene is cut at its top edge, so a glow needs headroom.
+- Characters read as worried when the inner brows go up. Look at every face at 700 px before rendering a sheet.

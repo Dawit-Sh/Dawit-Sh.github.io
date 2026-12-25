@@ -178,6 +178,14 @@
     transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1), translate .5s cubic-bezier(.3, 1.6, .5, 1);
 }
 
+.mark .sn-hat img {            /* the photo is round, its hat is not */
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
 .mark:hover .sn-hat {
     translate: 0 -3px;
     rotate: 10deg;

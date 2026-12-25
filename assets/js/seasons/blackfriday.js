@@ -1,166 +1,338 @@
-// Black Friday week, to Cyber Monday: parcels on belts, carts in a hurry, and a receipt that prints as you scroll
+// Black Friday: a warehouse. Parcels go through an x-ray machine and get their stamp, columns of cartons grow, the truck leaves
 export default function blackfriday(k) {
-  const { add, fit, gap, margin, sky, garland, run, grow, hangLine, hangers, seeded, rnd, seg, soft, back, clamp, isDark, small, strip } = k;
-  add(document.body, 'sn-mood');
+  const { add, $, $$, still, fine, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, rest, wear } = k;
 
-  // ---------- Price tags (nobody's face wears one: tags are for things) ----------
-  const bars = (w, h, seed = 3) => { const r = seeded(seed); let d = ''; for (let x = 0; x < w;) { const b = 0.8 + Math.floor(r() * 3) * 0.8; d += `M${x.toFixed(1)} 0h${b}v${h}h-${b}Z`; x += b + 0.9 + r() * 1.6; } return d; };
-  const tag = (fill, ink, mark, s = 1) => `<g transform="scale(${s})"><path d="M0-1v7" stroke="var(--cord)" stroke-width="1.200"/><path d="M-5 4h10l7 8v22c0 2-1 3-3 3H-9c-2 0-3-1-3-3V12Z" fill="${fill}" stroke="#000" stroke-opacity=".12"/><circle cy="9.500" r="2.300" fill="var(--bg)" stroke="${ink}" stroke-opacity=".4"/>${mark === 'code' ? `<path d="${bars(16, 13)}" transform="translate(-8 17)" fill="${ink}"/>` : `<text y="30" text-anchor="middle" font-size="${mark.length > 1 ? 9.5 : 17}" font-weight="700" fill="${ink}">${mark}</text>`}</g>`;
-  const looks = [['var(--ink)', 'var(--bg)', '%'], ['#ff3b1f', '#fff', '%'], ['#ffc93c', '#17181b', 'code'], ['var(--sheet)', '#17181b', 'code']];
-  garland((i) => tag(...looks[i % 4], 0.92), { per: 4, span: 200, sag: 16, h: 72 });
-  hangers([[tag('#ff3b1f', '#fff', '%', 1.6), 0.34], [tag('#ffc93c', '#17181b', 'code', 1.15), 0.02], [tag('var(--ink)', 'var(--bg)', '%', 1.3), 0.6], [tag('var(--sheet)', '#17181b', 'code', 1), 0.16]]);
-  fit(add(strip, 'sn-streamers'), (w) => {
-    const r = seeded(43);
-    let out = '';
-    for (let x = 34; x < w - 16; x += 62 + r() * 60) out += `<g transform="translate(${x.toFixed(1)} 0)"><g class="sn-swing" style="animation-delay:${(-r() * 4).toFixed(2)}s">${tag(...looks[Math.floor(r() * 4)], 0.7 + r() * 0.35)}</g></g>`;
-    return `<svg width="${w}" height="66">${out}</svg>`;
+  // ---------- The hero: down the aisle, with a torch in your hand ----------
+  const back = $('.hero-bg');
+  duo(back, 'aisle', { cls: 'bf-aisle' });
+  if (fine) duo(back, 'aisle', { cls: 'bf-aisle bf-torch' });
+  const lampLight = (c, w, h, drop, t, me) => {                     // the lamps switch on one after another, in the dark theme
+    if (!k.isDark()) return;
+    const y = drop + h * .92;
+    const on = still ? 1 : clamp((t - (me.at ??= t + .6 + me.i * .012)) * .9);
+    const g = c.createRadialGradient(0, y, 0, 0, y, w * .62);
+    g.addColorStop(0, `rgba(255,236,180,${.8 * on})`);
+    g.addColorStop(.35, `rgba(255,214,110,${.34 * on})`);
+    g.addColorStop(1, 'rgba(255,210,90,0)');
+    c.fillStyle = g;
+    c.fillRect(-w, y - 4, w * 2, w);
+  };
+  const lamp = { id: 'hang-lamp', w: 58, drop: 6, under: lampLight };
+  rope({
+    strip: 'tape', sag: still ? 24 : 9, y: 10, swag: 300, thread: 'rgba(140,142,148,.9)',
+    get thick() {                                                   // so that every length of tape holds the whole words, once
+      const small = k.isPhone() ? .62 : 1;
+      return ((innerWidth + 40) / Math.max(1, Math.round(innerWidth / 300 / (small < 1 ? .55 : 1))) + 1) / (10 * small);
+    },
+    every: 176,
+    hang: [lamp, { id: 'hang-parcel', w: 47, drop: 2 }, { id: 'hang-roll', w: 40, drop: 2 }, { ...lamp }, { id: 'hang-gun', w: 29 }],
   });
 
-  // ---------- Parcels, a cart, a van ----------
-  const box = (w, h, tone = 0, extra = '') => { const [a, b, t] = [['#d8a467', '#c18c4d', '#f0d3a4'], ['#c98f52', '#b0773a', '#ffc93c'], ['#e2b57c', '#cc9b5e', '#ff3b1f']][tone % 3]; return `<path d="M0 0h${w}v${h}H0Z" fill="${a}"/><path d="M0 0h${w}v${Math.min(6, h * 0.2)}H0Z" fill="${b}" opacity=".55"/><path d="M${w * 0.42} 0h${w * 0.16}v${h}h-${w * 0.16}Z" fill="${t}" opacity=".85"/><path d="M${w * 0.07} ${h * 0.58}h${w * 0.27}v${h * 0.3}h-${w * 0.27}Z" fill="#fff"/><path d="M${w * 0.1} ${h * 0.67}h${w * 0.2}M${w * 0.1} ${h * 0.78}h${w * 0.13}" stroke="#17181b" stroke-width="1.200"/>${extra}`; };
-  const parcel = (w, h, tone, extra) => `<svg viewBox="0 0 ${w} ${h}">${box(w, h, tone, extra)}</svg>`;
-  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#23262d"/><g class="sn-wheel sn-run"><circle r="${r * 0.5}" fill="#c9cfd9"/><path d="M${-r * 0.5} 0h${r}M0 ${-r * 0.5}v${r}" stroke="#8d95a3" stroke-width="1.200"/></g></g>`;
-  const cart = (n = 0) => `<svg viewBox="0 0 120 92"><g class="sn-bob sn-run" style="animation-duration:.3s"><g transform="translate(36 ${n % 2 ? 6 : 0})">${box(30, 34, n)}</g><g transform="translate(67 12)">${box(24, 24, n + 1)}</g><g transform="translate(50 ${n % 2 ? -8 : -14}) rotate(-6)">${box(24, 16, n + 2)}</g></g>
-    <path d="M4 14h14l5 14M23 28h80l-9 34H34Z" fill="none" stroke="var(--ink-2)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 28h80l-9 34H34Z" fill="var(--ink-2)" opacity=".16"/><path d="M40 28l4 34M56 28l2 34M72 28v34M88 28l-3 34M27 40h73M31 51h66" stroke="var(--ink-2)" stroke-width="1.600"/><path d="M34 62l-4 12h62" fill="none" stroke="var(--ink-2)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${wheel(38, 84, 7)}${wheel(86, 84, 7)}</svg>`;
-  const van = `<svg viewBox="0 0 170 86"><g class="sn-bob sn-run" style="animation-duration:.3s"><path d="M4 10h104v60H4Z" fill="#ff3b1f"/><path d="M4 10h104v7H4Z" fill="#d9230c"/><path d="M108 26h28c6 0 10 3 13 9l8 14c5 2 9 5 9 11v10h-58Z" fill="#fff" stroke="#c4cad4"/><path d="M116 32h18c4 0 7 2 9 6l6 11h-33Z" fill="#33507a"/><path d="M160 54h6v7h-6Z" fill="#ffe08a"/><g transform="translate(36 24)">${box(40, 32, 0)}</g><path d="M0 68h166v5H0Z" fill="#23262d"/></g>${wheel(34, 74, 11)}${wheel(134, 74, 11)}</svg>`;
-  run(cart(), { ratio: 92 / 120, w: 104, phone: 54, feet: 0.97, sink: 1, fly: 0, ms: 9000, rest: 7000 });
+  // ---------- The numbers ride on a rubber belt ----------
+  const strip = $('.strip');
+  const belt = add(null, 'bf-belt');
+  strip.prepend(belt);
+  add(belt, '', '', 'i');
+  rest(belt);
 
-  // ---------- The receipt, printing down the margin ----------
-  margin((el, w, h) => {
-    const items = ['hook 1', 'hook 2', 'hook 3', 'b-roll', 'captions', 'sound', 'color', 'export'];
-    const row = Math.min(58, Math.max(31, (h - 200) / items.length));
-    el.innerHTML = `<div class="sn-slip"><b>1 AD</b>${items.map((t) => `<i style="height:${row.toFixed(0)}px;box-sizing:border-box;align-items:center"><span>${t}</span><span>✓</span></i>`).join('')}<b style="border:0;border-top:1px dashed #9a9da5;padding:12px 0 14px"><svg width="84" height="30" viewBox="0 0 84 30"><path d="${bars(84, 30, 9)}" fill="#17181b"/></svg></b></div><div class="sn-edge"></div>`;
-    const [slip, edge] = el.children;
-    const full = slip.offsetHeight;
-    return (p) => {
-      const y = full * clamp((p - 0.03) * 1.07);   // nothing until you scroll: the wire hangs there first
-      edge.style.opacity = y > 3 ? 1 : 0;
-      slip.style.clipPath = `inset(-20px -20px ${(full - y).toFixed(1)}px)`;
-      edge.style.top = `${(y - 0.5).toFixed(1)}px`;
-    };
+  // ---------- The photos: a hard hat by the name, two strips of tape in About ----------
+  wear('hat', { w: 31, css: 'left:0;top:-10px;transform:rotate(-7deg)' });
+  const photo = $('.about-photo');
+  if (photo) {
+    const s = add(null, 'sn-photo', '', 'span');
+    s.removeAttribute('aria-hidden');
+    photo.replaceWith(s);
+    s.append(photo);
+    pic(s, 'tape-a', { w: 122, cls: 'bf-tape a' });
+    pic(s, 'tape-b', { w: 122, cls: 'bf-tape b' });
+  }
+
+  // ---------- The ads: a scanner looks at the row under the pointer ----------
+  const rows = $$('.rk-row');
+  rows.forEach((r) => { add(r, 'bf-scan').innerHTML = '<i></i>'; });
+  follow(rows);
+
+  // ---------- Dust in the light ----------
+  const mote = dot(16, [[0, 'rgba(255,255,255,1)'], [.3, 'rgba(255,255,255,.7)'], [1, 'rgba(255,255,255,0)']]);
+  const moteDay = dot(16, [[0, 'rgba(120,92,52,1)'], [.3, 'rgba(120,92,52,.6)'], [1, 'rgba(120,92,52,0)']]);
+  air({
+    count: (w, h) => Math.min(46, (w * h) / 30000),
+    make: (w, h) => { const z = Math.random(); return { x: rnd(0, w), y: rnd(0, h), z: .06 + z * .22, r: 1 + z * 2.2, v: rnd(-3, 5), s: rnd(0, 6.3) }; },
+    move: (p, dt, t, w, h) => { p.y += (p.v + Math.sin(t * .3 + p.s) * 5) * dt; p.x += (4 + Math.sin(t * .21 + p.s) * 8) * dt; wrap(p, w, h); },
+    draw: (c, p, t) => { const dark = k.isDark(); c.globalAlpha = (dark ? .34 : .3) * (.55 + .45 * Math.sin(t * .6 + p.s)); c.drawImage(dark ? mote : moteDay, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); },
   });
 
-  // ---------- The scenes ----------
-  // Results to Work: the belt. Every parcel is scanned on the way through
-  gap(0, (g) => {
-    const wide = g.R - g.L;
-    const W = wide / g.s;
-    let rollers = '';
-    for (let x = 12; x < W - 6; x += 24) rollers += `<circle cx="${x}" cy="13" r="5.500" fill="var(--steel)"/><circle cx="${x}" cy="13" r="2" fill="var(--ink-2)"/>`;
-    const belt = g.put(`<svg viewBox="0 0 ${W.toFixed(0)} 22"><path d="M2 3h${(W - 4).toFixed(0)}" stroke="var(--ink-2)" stroke-width="6" stroke-linecap="round"/>${rollers}</svg>`, { x: g.L, y: 0, w: W });
-    g.on((p) => { belt.style.opacity = soft(seg(p, 0, 0.12)); });
-    const mid = g.L + wide * (g.s < 1 ? 0.5 : 0.62);
-    const all = [[50, 38, 0], [36, 50, 1], [62, 30, 2], [44, 44, 0], [34, 34, 1], [56, 42, 2], [40, 30, 0], [48, 48, 1], [60, 34, 2]];
-    let from = 0;
-    all.forEach(([w, h, tone]) => {
-      const it = g.put(parcel(w, h, tone, `<g class="sn-ok"><circle cx="${w - 9}" cy="9" r="8" fill="#12a26a"/><path d="M${w - 13} 9l3 3.500 5-6.500" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`), { x: 0, y: 20, w });
-      const ok = it.querySelector('.sn-ok');
-      const lag = from;
-      from += (w + 74) * g.s;
-      g.on((p) => {
-        const x = g.L - 80 * g.s - lag + seg(p, 0.02, 1) * (wide + 640 * g.s);
-        const inside = Math.min(seg(x, g.L, g.L + 34), 1 - seg(x + w * g.s, g.R - 34, g.R));
-        it.style.opacity = clamp(inside).toFixed(2);
-        it.style.transform = `translateX(${x.toFixed(1)}px)`;
-        const t = seg(x + (w * g.s) / 2, mid, mid + 16);
-        ok.style.opacity = t;
-      });
-    });
-    const gate = grow(g, '<svg viewBox="0 0 74 104"><path d="M4 104V14C4 7 8 4 14 4h46c6 0 10 3 10 10v90h-11V22H15v82Z" fill="var(--ink-2)"/><circle cx="37" cy="13" r="3.500" fill="#12a26a" class="sn-flicker"/><path d="M15 36h44" stroke="#ff3b1f" stroke-width="2.500" class="sn-spark"/><path d="M15 36h44l-8 66H23Z" fill="#ff3b1f" opacity=".14"/></svg>', { x: mid - 37 * g.s, y: 0, w: 74 }, 0, 0.14);
-    gate.style.zIndex = 1;
-  });
-
-  // Work to How I work: the rush
-  gap(1, (g) => {
-    [[0.02, 0.7, 0, 84], [0.12, 0.8, 1, 72], [0.2, 0.98, 2, 92]].forEach(([from, to, n, w]) => g.ride(cart(n), { w, from, to, y: () => 1 }));
-  });
-
-  // How I work to What I make: a stack that builds itself
-  gap(2, (g) => {
-    const c = (g.L + g.R) / 2;
-    const rows = [[46, 40, 52, 44, 48], [44, 50, 42], [48]];
-    let y = 0;
-    let n = 0;
-    rows.forEach((row, q) => {
-      const h = [30, 28, 26][q];
-      let x = c - (row.reduce((a, b) => a + b + 2, 0) * g.s) / 2;
-      row.forEach((w, i) => {
-        const it = g.put(parcel(w, h, i + q), { x, y, w });
-        const t0 = 0.06 + n * 0.05;
-        g.on((p) => { const t = seg(p, t0, t0 + 0.12); it.style.opacity = seg(t, 0, 0.3); it.style.transform = `translateY(${(-(1 - back(t)) * 90 * g.s).toFixed(1)}px) rotate(${((1 - soft(t)) * (i % 2 ? 14 : -14)).toFixed(1)}deg)`; });
-        x += (w + 2) * g.s;
-        n += 1;
-      });
-      y += h;
-    });
-  });
-
-  // What I make to About
-  gap(3, (g) => hangLine(g, (i) => tag(...looks[i % 4], 0.92 * g.s), { span: g.s < 1 ? 342 : 290, sag: 12, per: 5, h: 66 }));
-
-  // About to Contact: the van, and what it leaves at the door
-  gap(4, (g) => {
-    const wide = g.R - g.L;
-    const n = g.s < 1 ? 3 : 6;
-    for (let i = 0; i < n; i += 1) {
-      const [w, h] = [[34, 26], [28, 34], [42, 24]][i % 3];
-      const x = g.L + wide * ((i + 0.6) / n);
-      const t0 = 0.08 + 0.84 * ((g.W + 20 - x + 160 * g.s) / (g.W + 190 * g.s + 40));
-      const it = g.put(parcel(w, h, i), { x, w });
-      g.on((p) => { const t = seg(p, t0, t0 + 0.1); it.style.opacity = seg(t, 0, 0.15); it.style.transform = `translate(${(-(1 - t) * 26 * g.s).toFixed(1)}px, ${(-Math.abs(Math.cos(t * Math.PI * 1.5)) * (1 - t) * 34 * g.s).toFixed(1)}px) rotate(${((1 - t) * -50).toFixed(0)}deg)`; });
+  // scraps of packing paper that flutter down
+  const paper = (s, x, y, n = 14, wide = 90) => {
+    const u = s.u;
+    for (let i = 0; i < n; i++) {
+      const e = s.add('bf-scrap', `left:${x}px;top:${y}px;background:${pick(['#ffd200', '#c39360', '#f8f5ee', '#1b1b1e', '#e0b784'])}`);
+      const a = rnd(-1, 1) * wide * u;
+      const up = rnd(18, 60) * u;
+      const f = Array.from({ length: 9 }, (_, j) => { const t = j / 8; return { transform: `translate(${a * Math.sqrt(t) + Math.sin(t * 9 + i) * 9 * u}px, ${-up * 4 * t * (1 - t) + t * t * 190 * u}px) rotate3d(${i % 3}, 1, .4, ${t * (300 + i * 40)}deg)`, opacity: t > .8 ? (1 - t) * 5 : 1 }; });
+      s.run(e, f, { ms: rnd(3600, 5600), ease: 'ease-out' }).then(() => e.remove());
     }
-    g.ride(van, { w: 168, dir: -1, from: 0.08, to: 0.92, y: () => 0 });
-  });
+  };
+  // one of a film's frames, or a run through some of them, once
+  const film = (s, e, n, from, to, ms) => s.run(e.firstChild, [{ transform: `translateX(${(-100 * from) / n}%)` }, { transform: `translateX(${(-100 * to) / n}%)` }], { ms, ease: `steps(${Math.max(1, to - from)})`, fill: 'none' });
 
-  // Above the footer: the shops open
-  gap(5, (g) => {
-    const wide = g.R - g.L;
-    const shop = (name, wall, stripe, i) => `<svg viewBox="0 0 124 100"><path d="M4 14h116v86H4Z" fill="${wall}"/><path d="M0 8h124v10H0Z" fill="${wall}"/><path d="M0 8h124v3H0Z" fill="#fff" opacity=".35"/><text x="62" y="31" font-size="12.500" font-weight="700" letter-spacing="1.500" text-anchor="middle" fill="#fff">${name}</text>
-      <path d="M12 52h62v40H12Z" fill="#fff3d0"/><path d="M82 52h30v48H82Z" fill="#fff3d0"/><circle cx="106" cy="77" r="1.800" fill="#17181b"/><g transform="translate(18 ${i % 2 ? 70 : 66})">${box(22, i % 2 ? 22 : 26, i)}</g><g transform="translate(46 74)">${box(20, 18, i + 1)}</g><g class="sn-shut"><path d="M12 52h62v40H12ZM82 52h30v48H82Z" fill="var(--steel)"/><path d="M12 60h62M12 68h62M12 76h62M12 84h62M82 60h30M82 68h30M82 76h30M82 84h30M82 92h30" stroke="var(--ink-2)" stroke-opacity=".4" stroke-width="1.500"/></g>
-      ${Array.from({ length: 8 }, (_, n) => `<path d="M${2 + n * 15} 38h15v11a7.500 7 0 0 1-15 0Z" fill="${n % 2 ? '#fff' : stripe}"/>`).join('')}<path d="M4 98h116v2H4Z" fill="var(--ink-2)"/></svg>`;
-    const list = [['SKIN', '#33507a', '#ff3b1f'], ['HAIR', '#8f3b2e', '#ffc93c'], ['UGC', '#2f6b52', '#ff3b1f'], ['HOOKS', '#4a3a68', '#ffc93c'], ['B-ROLL', '#9a6a2c', '#33507a']];
-    const spots = g.s < 1 ? [[0, 0], [1, 0.36], [2, 0.7]] : [[0, 0], [1, 0.12], [2, 0.24], [3, 0.36], [4, 0.66], [0, 0.78], [1, 0.9]];
-    spots.forEach(([n, q], i) => {
-      const w = g.s < 1 ? 146 : 112;
-      const it = grow(g, shop(...list[n], i), { x: Math.min(g.L + wide * q, g.R - w * g.s), w }, 0.02 + i * 0.02, 0.24 + i * 0.02);
-      const shut = it.querySelector('.sn-shut');
-      g.on((p) => { const t = soft(seg(p, 0.36 + i * 0.05, 0.62 + i * 0.05)); shut.setAttribute('transform', `translate(0 ${(52 * t).toFixed(1)}) scale(1 ${(1 - t).toFixed(3)})`); });
+  // ---------- The conveyor: every parcel is x-rayed, then the hamster gives it his stamp ----------
+  const GOODS = ['hooks', 'pixar', 'broll', 'drama', 'aiugc', 'ugc', 'talk'];
+  scene('#work', (s) => {
+    const Z = s.phone ? 1.12 : 1;                                   // one step of the drawings is 100 units
+    const u = s.u * Z;
+    const W = s.w;
+    const top = 46 + 79;                                            // the belt's height
+    const up = (n) => `bottom:${((top + n) * u).toFixed(1)}px`;
+    duo(s.el, 'racks', { cls: 'bf-racks' }).forEach((e) => { e.style.height = `${440 * u}px`; e.style.bottom = `${-58 * u}px`; });
+    const gate = s.phone ? W * .33 : W * .42;
+    const boss = gate + (s.phone ? 236 : 262) * u;
+
+    const shade = (x, w, y, h = 16) => s.add('bf-shade', `left:${x - (w / 2) * u}px;bottom:${(y - h / 2) * u}px;width:${w * u}px;height:${h * u}px`);
+    shade(boss, 170, top - 73);
+    shade(gate, 330, top - 88, 24);
+    s.pic('podium', { w: 140 * Z, css: `left:${boss - 70 * u}px;${up(-73.5)}` });
+    const ham = s.pic('ham-stamp', { w: 190 * Z, cls: 'bf-breathe', css: `left:${boss - 95 * u}px;${up(56)}` });
+    ham.firstChild.style.animation = 'none';
+    s.add('bf-frame', `${up(-90.6)};height:${110 * u}px;background-size:${300 * u}px 100%`);
+    const run = s.add('bf-run', `${up(-8)};height:${16 * u}px;left:${-150 * u}px;background-size:${150 * u}px 100%`);
+
+    const speed = s.phone ? 27 : 44;                                // pixels a second
+    const gap = Math.max(250 * u, (W + 220 * u) / GOODS.length);
+    const L = gap * GOODS.length;
+    const P = (L / speed) * 1000;
+    const spot = (i, t) => ((((t / P + (i + .55) / GOODS.length) % 1) + 1) % 1) * L - 150 * u;
+    const boxes = GOODS.map((id, i) => {
+      const e = s.add('bf-box', `left:0;${up(-14.5)};width:${150 * u}px`);
+      const in_ = add(e, 'bf-jog');
+      pic(in_, `box-${id}`, { w: 150 * Z });
+      const seal = pic(in_, 'seal', { w: 31 * Z, cls: 'bf-seal' });
+      seal.style.opacity = 0;
+      return { e, in_, seal, was: null };
     });
-  });
+    s.pic('scanner', { w: 300 * Z, css: `left:${gate - 150 * u}px;${up(-103.9)}` });
+    const glow = ['red', 'green'].map((c) => s.add(`bf-lamp ${c}`, `left:${gate - 40 * u}px;${up(c === 'red' ? 192 : 174)};width:${80 * u}px`));
+    const left = gate - 94 * u;
+    const screen = s.add('bf-screen', `left:${left}px;${up(-4)};width:${188 * u}px;height:${126 * u}px`);
+    const rays = GOODS.map((id) => pic(screen, `xray-${id}`, { w: 150 * Z, cls: 'sn-abs', css: `left:${-left}px;bottom:${-3 * u}px` }));
+    const beam = add(screen, 'bf-beam');
+    add(screen, 'bf-glass');
+    const light = (n) => glow.forEach((g, i) => g.classList.toggle('on', i === n));
+    if (still) {
+      boxes.forEach((b, i) => { b.e.style.transform = rays[i].style.transform = `translateX(${spot(i, 0)}px)`; if (spot(i, 0) + 75 * u > boss) b.seal.style.opacity = 1; });
+      light(1);
+      return null;
+    }
+    const trip = [{ transform: `translateX(${-150 * u}px)` }, { transform: `translateX(${L - 150 * u}px)` }];
+    let clock;
+    boxes.forEach((b, i) => [b.e, rays[i]].forEach((e) => { clock ||= s.go(e, trip, { ms: P, delay: 0, loop: Infinity }); const a = e === boxes[0].e ? clock : s.go(e, trip, { ms: P, loop: Infinity }); a.currentTime = (P * (i + .55)) / GOODS.length; }));
+    const t0 = clock.currentTime;
+    s.go(run, [{ transform: 'none' }, { transform: `translateX(${150 * u}px)` }], { ms: (150 * u * 1000) / speed, loop: Infinity });
 
-  // ---------- The sky: parcels coming down on parachutes. The mouse blows them aside ----------
-  sky((s) => {
-    const drop = (y) => { const z = small.matches ? rnd(0.45, 0.75) : rnd(0.5, 1); return { x: rnd(0.03, 0.97) * s.w, y, z, v: 16 + z * 20, ph: rnd(0, 6.3), px: 0, c: Math.random() < 0.6 ? '#ff3b1f' : '#ffc93c', see: undefined }; };
-    const all = Array.from({ length: small.matches ? 3 : 7 }, (_, i) => drop((i / 7) * s.h * 1.2 - 60));
-    let top = scrollY;
-    return (dt) => {
-      const { c } = s;
-      const dark = isDark();
-      const slid = clamp(s.top - top, -200, 200);
-      top = s.top;
-      for (const f of all) {
-        f.y += f.v * dt - slid * f.z * 0.22;
-        const dx = f.x + f.px - s.mx;
-        const d = Math.hypot(dx, f.y - s.my);
-        f.px += ((d < 150 ? (1 - d / 150) * Math.sign(dx || 1) * 110 : 0) - f.px) * Math.min(1, dt * 2);
-        if (f.y > s.h + 60) Object.assign(f, drop(-70)); else if (f.y < -120) Object.assign(f, drop(s.h + 50));
-        const x = f.x + f.px + Math.sin(s.t * 0.8 + f.ph) * 14;
-        c.save();
-        c.globalAlpha = s.see(f, x, f.y, dt) * (dark ? 0.92 : 0.95);
-        c.translate(x, f.y); c.rotate(Math.sin(s.t * 0.8 + f.ph + 1.2) * 0.13); c.scale(f.z, f.z);
-        c.strokeStyle = dark ? 'rgba(255,255,255,.5)' : 'rgba(20,22,26,.4)'; c.lineWidth = 1;
-        c.beginPath(); for (const q of [-19, -7, 7, 19]) { c.moveTo(q, -28); c.lineTo(q * 0.42, 0); } c.stroke();
-        for (let n = 0; n < 5; n += 1) {   // the canopy: five panels
-          const a0 = Math.PI + (n / 5) * Math.PI;
-          const a1 = Math.PI + ((n + 1) / 5) * Math.PI;
-          c.fillStyle = n % 2 ? '#fff' : f.c;
-          c.beginPath(); c.moveTo(0, -48); c.lineTo(Math.cos(a0) * 20, -28); c.quadraticCurveTo(Math.cos((a0 + a1) / 2) * 20, -24, Math.cos(a1) * 20, -28); c.closePath(); c.fill();
-          c.beginPath(); c.moveTo(0, -48); c.quadraticCurveTo(Math.cos(a0) * 19, -47, Math.cos(a0) * 20, -28); c.lineTo(Math.cos(a1) * 20, -28); c.quadraticCurveTo(Math.cos(a1) * 19, -47, 0, -48); c.fill();
+    const DOWN = 1000;                                              // the stamp lands this long after it starts
+    const press = async (b) => {
+      film(s, ham, 15, 0, 14, 1900);
+      await s.wait(DOWN);
+      b.seal.style.opacity = 1;
+      s.go(b.seal, [{ transform: 'scale(1.7) rotate(-34deg)', opacity: 0 }, { transform: 'scale(.92) rotate(-9deg)', opacity: 1, offset: .6 }, { transform: 'scale(1) rotate(-12deg)', opacity: 1 }], { ms: 620, ease: 'ease-out' });
+      s.go(b.in_, [{ transform: 'none' }, { transform: 'scale(1.045,.9)', offset: .16 }, { transform: 'scale(.98,1.035)', offset: .42 }, { transform: 'scale(1.01,.99)', offset: .7 }, { transform: 'none' }], { ms: 1000, ease: 'ease-out', fill: 'none' });
+      paper(s, boss, s.h - (top + 74) * u, 5, 60);
+    };
+    return () => {
+      light(1);
+      s.each(() => {
+        const t = clock.currentTime - t0;
+        boxes.forEach((b, i) => {
+          const x = spot(i, t) + 75 * u;
+          const cross = (at) => b.was !== null && b.was < at && x >= at && x - b.was < 60;
+          if (b.was !== null && x < b.was) b.seal.style.opacity = 0, b.seal.getAnimations().forEach((a) => a.cancel());
+          if (cross(gate - 100 * u)) light(0);
+          if (cross(gate - 34 * u)) s.go(beam, [{ transform: 'translateX(0)', opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .92 }, { transform: `translateX(${188 * u}px)`, opacity: 0 }], { ms: 2600, ease: 'ease-in-out' });
+          if (cross(gate + 78 * u)) light(1);
+          if (cross(boss + 38 * u - (speed * DOWN) / 1000)) press(b);   // the corner that gets the seal is under the stamp
+          b.was = x;
+        });
+      });
+      (async () => { for (;;) { await s.wait(rnd(2600, 5200)); await film(s, ham, 15, 14, 14, 150); } })();
+    };
+  }, { cls: 'bf-hall' });
+
+  // ---------- Scale: the columns grow, and the forklift brings the last one ----------
+  scene('#formats', (s) => {
+    const u = s.u;
+    const W = s.w;
+    const U = 78;                                                   // units a step of the drawings
+    const G = 46;
+    duo(s.el, 'racks', { cls: 'bf-racks bf-far' }).forEach((e) => { e.style.height = `${400 * u}px`; e.style.bottom = `${-49 * u}px`; });
+    const say = s.add('bf-say');
+    say.innerHTML = 'Ready to <em>scale?</em>';
+    const x0 = s.phone ? 14 : W / 2 - 96;
+    const step = 68 * u;
+    const tall = .571 * U;
+    const N = 6;
+    const at = (c, r) => [x0 + c * step, (G - .02 * U + r * tall) * u];
+    const kinds = ['a', 'b', 'a', 'c', 'a', 'd', 'b', 'a', 'e'];
+    s.add('bf-shade', `left:${x0 - 8 * u}px;bottom:${(G - 9) * u}px;width:${N * step + 24 * u}px;height:${18 * u}px`);
+    const stack = [];
+    let n = 0;
+    for (let c = 0; c < N; c++) {
+      for (let r = 0; r <= c - (c === N - 1); r++, n++) {
+        const [x, y] = at(c, r);
+        stack.push([s.pic(`crate-${kinds[(n * 4 + c) % kinds.length]}`, { w: .98 * U, css: `left:${x}px;bottom:${y}px;transform-origin:50% 92%;z-index:${r + 1}` }), c, r]);
+      }
+    }
+    const [lx, ly] = at(N - 1, N - 1);
+    const last = s.pic('crate-top', { w: .98 * U, css: `left:${lx}px;bottom:${ly}px;z-index:9` });
+    // the forklift; its load hangs over the last column when it stands at 0
+    const fork = s.add('bf-fork', `left:${lx + (.49 - .58) * U * u}px;bottom:${(G - .22 * U) * u}px;width:${3.4 * U * u}px;height:${2.742 * U * u}px`);
+    add(fork, 'bf-shade', `left:22%;right:2%;bottom:${.12 * U * u}px;height:${.2 * U * u}px`);
+    const mast = pic(fork, 'fork-inner', { w: 3.4 * U, cls: 'sn-abs' });
+    const lift = add(fork, 'sn-abs', 'inset:0');
+    pic(lift, 'fork-forks', { w: 3.4 * U, cls: 'sn-abs', css: 'left:0;bottom:0' });
+    const load = pic(lift, 'crate-top', { w: .98 * U, cls: 'sn-abs', css: `left:${(.58 - .49) * U * u}px;bottom:${(.22 + .04) * U * u}px` });
+    pic(fork, 'fork-body', { w: 3.4 * U, fps: 3, cls: 'sn-abs bf-hum' });
+    [1.5, 2.62].forEach((x) => pic(fork, 'fork-wheel', { w: .56 * U, cls: 'sn-abs bf-wheel', css: `left:${(x - .28) * U * u}px;bottom:${(.412 - .28) * U * u}px` }));
+    add(fork, 'bf-blink', `left:${(2 + .56 - .3) * U * u}px;bottom:${2.05 * U * u}px;width:${.6 * U * u}px`);
+    const high = ly / u - (G - .22 * U) - (.22 + .04) * U;          // how far up the load must go, in units
+    if (still) { fork.style.transform = `translateX(${s.phone ? 30 : 150 * u}px)`; load.style.opacity = 0; return null; }
+    stack.forEach(([e]) => { e.style.opacity = 0; });
+    last.style.opacity = 0;
+    say.style.opacity = 0;
+    const out = W - lx + 80 * u;
+    fork.style.transform = `translateX(${out}px)`;
+    const wheels = $$('.bf-wheel', fork);
+    let where = out;
+    const drive = (to, ms, ease = 'cubic-bezier(.4,.05,.45,1)') => {
+      const a = where;
+      where = to;
+      wheels.forEach((w) => s.go(w, [{ transform: `rotate(${a / (.25 * U * u)}rad)` }, { transform: `rotate(${to / (.25 * U * u)}rad)` }], { ms, ease }));
+      return s.run(fork, [{ transform: `translateX(${a}px)` }, { transform: `translateX(${to}px)` }], { ms, ease });
+    };
+    let h = 0;
+    const raise = (to, ms) => {
+      const a = h;
+      h = to;
+      s.go(mast, [{ transform: `translateY(${-a * .52 * u}px)` }, { transform: `translateY(${-to * .52 * u}px)` }], { ms, ease: 'ease-in-out' });
+      return s.run(lift, [{ transform: `translateY(${-a * u}px)` }, { transform: `translateY(${-to * u}px)` }], { ms, ease: 'ease-in-out' });
+    };
+    const near = 96 * u;                                            // clear of the column
+    const land = (e, ms = 1150) => {
+      e.style.opacity = 1;
+      return s.run(e, [{ opacity: 0, transform: `translateY(${-78 * u}px)`, easing: 'cubic-bezier(.45,0,.85,.6)' }, { opacity: 1, transform: `translateY(${-50 * u}px)`, offset: .3, easing: 'cubic-bezier(.5,0,.9,.7)' }, { transform: 'scale(1.05,.9)', offset: .66 }, { transform: 'scale(.985,1.03)', offset: .82 }, { opacity: 1, transform: 'none' }], { ms });
+    };
+    return async () => {
+      await s.wait(400);
+      const order = stack.slice().sort((a, b) => a[2] - b[2] || a[1] - b[1]);
+      let done;
+      for (const [e, c, r] of order) { done = land(e); await s.wait(r ? 330 : 240); }
+      await done;
+      s.run(say, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { ms: 1500, ease: 'ease-out' });
+      for (;;) {
+        load.style.opacity = 1;
+        await drive(near, s.phone ? 5200 : 7000);
+        await raise(high + 11, 5200);
+        await s.wait(300);
+        await drive(0, 2600, 'ease-in-out');
+        await raise(high, 1100);
+        last.style.opacity = 1;
+        load.style.opacity = 0;
+        paper(s, lx + .49 * U * u, s.h - ly - tall * u, 20, s.phone ? 50 : 120);
+        s.go(last, [{ transform: 'none' }, { transform: 'scale(1.04,.93)', offset: .3 }, { transform: 'none' }], { ms: 700, ease: 'ease-out' });
+        await s.wait(700);
+        await raise(high - 5, 500);
+        await drive(near, 2600, 'ease-in-out');
+        await raise(0, 4200);
+        await s.wait(5200);
+        await drive(out, 7200, 'cubic-bezier(.55,0,.7,.6)');
+        await s.wait(9000);
+        // it comes back for that one, and takes it away
+        await drive(near, 7000);
+        await raise(high - 5, 4800);
+        await drive(0, 2600, 'ease-in-out');
+        await raise(high, 600);
+        last.style.opacity = 0;
+        load.style.opacity = 1;
+        await raise(high + 11, 1100);
+        await drive(near, 2600, 'ease-in-out');
+        await raise(0, 5000);
+        await drive(out, 7200, 'cubic-bezier(.55,0,.7,.6)');
+        await s.wait(3500);
+      }
+    };
+  }, { cls: 'bf-hall' });
+
+  // ---------- The truck is loaded at the dock and drives off through town ----------
+  scene('#contact', (s) => {
+    const u = s.u;
+    const W = s.w;
+    const U = 86;
+    duo(s.el, 'street', { cls: 'sn-land bf-street' }).forEach((e) => { e.style.height = `${372 * u}px`; });
+    const home = s.phone ? -252 * u : W / 2 - 570;                  // the warehouse
+    const dock = home + 312 * u;
+    const X = dock + (s.phone ? 56 : 122) * u;                   // the truck at the dock
+    s.add('bf-shade', `left:${home - 14 * u}px;bottom:${39 * u}px;width:${540 * u}px;height:${20 * u}px`);
+    s.pic('dock', { w: 2.05 * U, css: `left:${dock - 18 * u}px;bottom:${42 * u}px` });
+    const lane = s.add('', 'inset:0');
+    s.pic('depot', { w: 3.8 * U, css: `left:${home}px;bottom:${27 * u}px` });
+    const truck = s.add('bf-truck', `left:0;bottom:${39 * u}px;width:${5.6 * U * u}px;height:${2.98 * U * u}px`);
+    add(truck, 'bf-shade', `left:3%;right:2%;bottom:${-4 * u}px;height:${20 * u}px`);
+    add(truck, 'bf-head', `left:${5.44 * U * u}px;bottom:${.2 * U * u}px;width:${2.6 * U * u}px;height:${1.3 * U * u}px`);
+    const sway = add(truck, 'sn-abs', 'inset:0;transform-origin:50% 100%');
+    const body = pic(sway, 'truck', { w: 5.6 * U, cls: 'sn-abs bf-idle', css: 'left:0;bottom:0' });
+    const wheels = [1.3, 4.52].map((x) => pic(truck, 'truck-wheel', { w: .84 * U, cls: 'sn-abs', css: `left:${(x - .42) * U * u}px;bottom:${(.462 - .42) * U * u}px` }));
+    const hx = home + (s.phone ? 246 : 206) * u;
+    s.add('bf-shade', `left:${hx + 26 * u}px;bottom:${23 * u}px;width:${84 * u}px;height:${15 * u}px`);
+    const ham = s.pic('ham-wave', { w: 1.6 * 84, fps: 8, css: `left:${hx}px;bottom:${22 * u}px` });
+    truck.style.transform = `translateX(${X}px)`;
+    if (still) return null;
+    const wave = (on) => ham.classList.toggle('bf-hold', !on);
+    wave(false);
+    let where = X;
+    const drive = (to, ms, ease) => {
+      const a = where;
+      where = to;
+      wheels.forEach((w) => s.go(w, [{ transform: `rotate(${a / (.4 * U * u)}rad)` }, { transform: `rotate(${to / (.4 * U * u)}rad)` }], { ms, ease }));
+      return s.go(truck, [{ transform: `translateX(${a}px)` }, { transform: `translateX(${to}px)` }], { ms, ease });
+    };
+    const smoke = async (go, every) => {
+      while (go.playState !== 'finished') {
+        const x = truck.getBoundingClientRect().left;
+        if (x > -40 && x < W) {
+          const p = s.add('bf-smoke', `left:${x + (.12 * U - 9) * u}px;bottom:${(39 + .36 * U - 9) * u}px`);
+          s.run(p, [{ transform: 'scale(.3)', opacity: 0 }, { transform: `translate(${-16 * u}px, ${-5 * u}px) scale(.9)`, opacity: .8, offset: .22 }, { transform: `translate(${rnd(-74, -52) * u}px, ${rnd(-46, -26) * u}px) scale(${rnd(2, 2.8)})`, opacity: 0 }], { ms: 3400, ease: 'ease-out' }).then(() => p.remove());
         }
-        c.fillStyle = '#d8a467'; c.fillRect(-10, 0, 20, 16);
-        c.fillStyle = '#c18c4d'; c.fillRect(-10, 0, 20, 3);
-        c.fillStyle = f.c; c.fillRect(-1.8, 0, 3.6, 16);
-        c.restore();
+        await s.wait(every);
+      }
+    };
+    const deliver = async (id) => {                                 // out of the warehouse, over the rollers, into the truck
+      const b = pic(lane, `box-${id}`, { w: 1.5 * 68, css: `position:absolute;left:0;bottom:${99 * u}px` });
+      await s.run(b, [{ transform: `translateX(${dock - 112 * u}px)` }, { transform: `translateX(${X + 44 * u}px)` }], { ms: s.phone ? 5200 : 6400, ease: 'cubic-bezier(.35,.1,.6,.95)' });
+      b.remove();
+      s.go(sway, [{ transform: 'none' }, { transform: `translateY(${2.6 * u}px) rotate(-.45deg)`, offset: .22 }, { transform: `translateY(${-1.2 * u}px) rotate(.2deg)`, offset: .5 }, { transform: 'none' }], { ms: 1300, ease: 'ease-out', fill: 'none' });
+    };
+    return async () => {
+      const list = ['talk', 'aiugc', 'drama', 'hooks', 'broll', 'ugc', 'pixar'];
+      let n = 0;
+      for (;;) {
+        await s.wait(500);
+        let done;
+        for (let i = 0; i < 4; i++) { done = deliver(list[n++ % list.length]); await s.wait(3300); }
+        await done;
+        await s.wait(1100);
+        wave(true);
+        body.classList.add('go');
+        s.go(sway, [{ transform: 'none' }, { transform: `rotate(-.7deg)`, offset: .3 }, { transform: 'none' }], { ms: 3000, ease: 'ease-in-out', fill: 'none' });
+        const off = drive(W + 60 * u, s.phone ? 11000 : 17000, 'cubic-bezier(.5,0,.75,.75)');
+        smoke(off, 520);
+        await off.finished;
+        await s.wait(1500);
+        wave(false);
+        await s.wait(4000);
+        const back2 = drive(X, s.phone ? 11000 : 15000, 'cubic-bezier(.2,.4,.35,1)');   // backs up to the dock again
+        await back2.finished;
+        body.classList.remove('go');
+        s.go(sway, [{ transform: 'none' }, { transform: 'rotate(.6deg)', offset: .3 }, { transform: 'none' }], { ms: 1500, ease: 'ease-out', fill: 'none' });
+        await s.wait(1600);
       }
     };
   });

@@ -1,0 +1,910 @@
+/* Black Friday: a warehouse. Concrete and thick black type by day, true black under hi-vis lamps by night */
+:root[data-season][data-theme="light"] {
+    --bg: #f1f0ec;
+    --panel: #fffefa;
+    --field: #f7f6f1;
+    --text: #46453f;
+    --hi: #111110;
+    --dim: #65635b;
+    --line: #cfccc1;
+    --red: #111110;
+    --ok: #0f7d53;
+    --bad: #b3200c;
+    --tip: #e0341a;
+    --sticky: rgba(241, 240, 236, .86);
+    --sky: linear-gradient(#e6e4dd, #edebe5 620px, var(--bg) 1500px);
+    --rule: #111110;
+}
+
+:root[data-season][data-theme="dark"] {
+    --bg: #0a0a09;
+    --panel: #151512;
+    --field: #0e0e0c;
+    --text: #b7b4a9;
+    --hi: #f8f5ec;
+    --dim: #8c897e;
+    --line: #2b2a25;
+    --red: #ffd200;
+    --ok: #46d08f;
+    --bad: #ff7d66;
+    --tip: #ff4a2b;
+    --sticky: rgba(10, 10, 9, .82);
+    --sky: none;
+    --rule: rgba(248, 245, 236, .5);
+}
+
+:root {
+    --yl: #ffd200;
+    --ink: #111110;
+    --bars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0h4.5v30h-4.5zM6 0h3v30h-3zM10.5 0h4.5v30h-4.5zM16.5 0h3v30h-3zM21 0h3v30h-3zM27 0h4.5v30h-4.5zM34.5 0h1.5v30h-1.5zM39 0h1.5v30h-1.5zM43.5 0h1.5v30h-1.5zM46.5 0h3v30h-3zM51 0h3v30h-3zM55.5 0h1.5v30h-1.5zM60 0h1.5v30h-1.5zM63 0h3v30h-3zM69 0h4.5v30h-4.5zM75 0h1.5v30h-1.5zM78 0h1.5v30h-1.5zM81 0h4.5v30h-4.5zM87 0h1.5v30h-1.5zM91.5 0h4.5v30h-4.5zM97.5 0h3v30h-3zM103.5 0h1.5v30h-1.5zM108 0h1.5v30h-1.5zM112.5 0h1.5v30h-1.5zM117 0h1.5v30h-1.5z'/%3E%3C/svg%3E");
+    --bars-s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 30' preserveAspectRatio='none'%3E%3Cpath fill='%23111110' d='M0 0h1.5v30h-1.5zM3.5 0h1.5v30h-1.5zM7 0h3.5v30h-3.5zM12 0h1.5v30h-1.5zM15 0h1.5v30h-1.5zM18.5 0h2.5v30h-2.5zM22.5 0h1.5v30h-1.5zM26 0h2.5v30h-2.5z'/%3E%3C/svg%3E");
+    --care: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 24'%3E%3Cpath d='M7 2l5.500 7H9.500v9h-5V9h-3zM20 2l5.500 7h-3v9h-5V9h-3zM1 20.500h25V23H1zM37 1.500h13l-1 8.500a5.500 5.500 0 0 1-4 4.600V20h4v2.500H38V20h4v-5.400A5.500 5.500 0 0 1 38 10zM75 1.500c6.500 0 11.500 4.500 12 10.500H76.500v7a1.800 1.800 0 0 0 3.600 0h2.500a4.300 4.300 0 0 1-8.600 0v-7H63c.5-6 5.500-10.500 12-10.500z'/%3E%3C/svg%3E");
+    --upward: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M7 2l5.500 7H9.500v10h-5V9h-3zM20 2l5.500 7h-3v10h-5V9h-3z'/%3E%3C/svg%3E");
+    --strip-of-tape: url('../../seasons/blackfriday/tape-long.webp');
+}
+
+::selection {
+    background: var(--yl);
+    color: var(--ink);
+}
+
+/* rooms for the scenes */
+#work {
+    --room: 430px;
+}
+
+#formats,
+#contact {
+    --room: 380px;
+}
+
+#work,
+#formats,
+#contact {
+    border-top: 0;
+    --gap: 56px;
+}
+
+/* ---------- Behind the headline: the long aisle of a warehouse, and a torch that follows you ---------- */
+.hero {
+    padding-top: 108px;
+}
+
+.hero-bg {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    overflow: clip;
+}
+
+.hero-bg::after {
+    display: none;
+}
+
+.bf-aisle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto !important;
+    opacity: var(--deep);
+    --deep: .5;
+    -webkit-mask: linear-gradient(#000 45%, transparent 92%);
+    mask: linear-gradient(#000 45%, transparent 92%);
+}
+
+.bf-aisle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 30%;
+}
+
+[data-theme="dark"] .bf-aisle {
+    --deep: .62;
+}
+
+.bf-torch {
+    --deep: 0;
+    -webkit-mask: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 50%), #000, rgba(0, 0, 0, .5) 45%, transparent);
+    mask: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 50%), #000, rgba(0, 0, 0, .5) 45%, transparent);
+    transition: opacity 1s ease;
+}
+
+.hero.lit .bf-torch {
+    --deep: .42;
+}
+
+[data-theme="dark"] .hero.lit .bf-torch {
+    --deep: .9;
+}
+
+.hero-reel figcaption {
+    width: fit-content;
+    padding: 3px 11px;
+    margin-left: -11px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+.status {
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+/* the accent words are written on a strip of yellow tape */
+.hero h1 em,
+.bf-say em {
+    position: relative;
+    display: inline-block;
+    padding: 0 .2em .06em .16em;
+    margin: 0 -.06em;
+    white-space: nowrap;
+    color: var(--ink);
+    background: var(--strip-of-tape) 50% 62% / 100% 82% no-repeat;
+    rotate: -1.2deg;
+}
+
+.num {
+    width: fit-content;
+    padding: 5px 17px 5px 14px;
+    margin-left: -5px;
+    color: var(--ink);
+    background: var(--strip-of-tape) 0 0 / 100% 100% no-repeat;
+    rotate: -.8deg;
+}
+
+.steps li {
+    border-top: 2px solid var(--rule);
+}
+
+.steps li::before {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 32px;
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--yl);
+    box-shadow: inset 0 -2px 0 rgba(120, 90, 0, .35);
+}
+
+/* ---------- The numbers: a rubber belt between two rails, always moving a little ---------- */
+.strip-wrap {
+    padding: 46px 0 84px;
+}
+
+.strip {
+    padding-top: 56px;
+    padding-bottom: 56px;
+    background: #1a1a1c;
+    color: #fff;
+    box-shadow: 0 26px 34px -18px rgba(0, 0, 0, .55);
+}
+
+[data-theme="dark"] .strip {
+    box-shadow: 0 0 90px -30px rgba(255, 210, 0, .3);
+}
+
+.strip-in em {
+    color: var(--yl);
+}
+
+.strip-in span {
+    color: #dedbd1;
+}
+
+.strip::before,
+.strip::after {
+    height: 34px;
+    background: url('../../seasons/blackfriday/rail.webp') 0 0 / auto 100% repeat-x;
+    -webkit-mask: none;
+    mask: none;
+}
+
+.strip::before {
+    top: -4px;
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .55));
+}
+
+.strip::after {
+    bottom: -4px;
+    transform: scaleY(-1);
+    filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .45));
+}
+
+.bf-belt {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+}
+
+.bf-belt i {
+    position: absolute;
+    inset: 0 0 0 -360px;
+    background: url('../../seasons/blackfriday/rubber.webp') 0 0 / 360px 180px;
+    animation: bf-belt 26s linear infinite;
+}
+
+@keyframes bf-belt {
+    to {
+        transform: translateX(360px);
+    }
+}
+
+/* ---------- Buttons: a black label with a yellow barcode the scanner reads, and an outlined carton label ---------- */
+.btn {
+    position: relative;
+    isolation: isolate;
+    border-radius: 7px;
+    color: #fff;
+    background: linear-gradient(#2b2b2d, #161617 55%, #0c0c0d);
+    box-shadow: inset 0 0 0 1px #000, inset 0 1.5px 0 rgba(255, 255, 255, .2), 0 9px 18px -9px rgba(0, 0, 0, .7);
+    transition: transform .5s var(--ease), box-shadow .5s;
+}
+
+.btn:not(.ghost) {
+    --end: 46px;
+    padding-right: calc(var(--end) + 18px);
+}
+
+.btn-s:not(.ghost) {
+    --end: 34px;
+    padding-right: calc(var(--end) + 13px);
+}
+
+[data-theme="dark"] .btn:not(.ghost) {
+    color: var(--ink);
+    background: linear-gradient(#ffe04a, #ffd200 50%, #eeb900);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(130, 95, 0, .4), 0 10px 30px -14px rgba(255, 210, 0, .55);
+}
+
+.btn:not(.ghost)::before {        /* the yellow end of the label, and its bars */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: var(--end);
+    border-radius: 0 7px 7px 0;
+    background: var(--bars-s) 50% 50% / 57% 56% no-repeat, linear-gradient(#ffe04a, #ffd200 50%, #eeb900);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(130, 95, 0, .4);
+}
+
+[data-theme="dark"] .btn:not(.ghost)::before {
+    background: var(--bars-s) 50% 50% / 57% 56% no-repeat, #fffdf4;
+}
+
+.btn:not(.ghost)::after {         /* the laser */
+    content: "";
+    position: absolute;
+    right: 3px;
+    top: calc(50% - 1px);
+    width: calc(var(--end) - 6px);
+    height: 2px;
+    border-radius: 2px;
+    background: #ff2412;
+    box-shadow: 0 0 7px 1px rgba(255, 40, 16, .85);
+    opacity: 0;
+    transition: opacity .4s;
+}
+
+.btn:not(.ghost):hover::after,
+.btn:not(.ghost):focus-visible::after {
+    opacity: 1;
+    animation: bf-laser 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes bf-laser {
+    from {
+        transform: translateY(-13px);
+    }
+
+    to {
+        transform: translateY(13px);
+    }
+}
+
+.btn:hover {
+    filter: none;
+    transform: translateY(-2px);
+}
+
+.btn.ghost {
+    gap: 12px;
+    color: var(--hi);
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    box-shadow: inset 0 0 0 2px var(--rule);
+}
+
+.btn.ghost:hover {
+    box-shadow: inset 0 0 0 2px var(--hi);
+}
+
+.btn.ghost::after {               /* this way up: the arrows stretch */
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 17px;
+    background: currentColor;
+    -webkit-mask: var(--upward) 0 0 / 100% 100% no-repeat;
+    mask: var(--upward) 0 0 / 100% 100% no-repeat;
+}
+
+.btn.ghost:hover::after,
+.btn.ghost:focus-visible::after {
+    animation: bf-up 2.6s ease-in-out infinite;
+}
+
+@keyframes bf-up {
+    45% {
+        transform: translateY(-5px);
+    }
+
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+/* ---------- The ads: a scanner frames the row under the pointer, its beam follows you ---------- */
+.rk-row {
+    position: relative;
+    isolation: isolate;
+    margin: 0 -14px;
+    padding: 16px 14px;
+    border-radius: 0;
+}
+
+.rk-row:hover {
+    background: none;
+}
+
+.bf-scan {
+    position: absolute;
+    z-index: -1;
+    inset: 4px 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(1.012, 1.12);
+    transition: opacity .6s ease, transform .9s var(--ease);
+    --c: var(--rule);
+    background:
+        linear-gradient(var(--c) 0 0) 0 0 / 18px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 14px,
+        linear-gradient(var(--c) 0 0) 100% 0 / 18px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 14px,
+        linear-gradient(var(--c) 0 0) 0 100% / 18px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 14px,
+        linear-gradient(var(--c) 0 0) 100% 100% / 18px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 14px;
+    background-repeat: no-repeat;
+}
+
+[data-theme="dark"] .bf-scan {
+    --c: var(--yl);
+}
+
+.bf-scan i {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: -170px;
+    width: 340px;
+    background:
+        linear-gradient(90deg, transparent 49.6%, rgba(255, 60, 20, .6) 49.6% 50.4%, transparent 50.4%),
+        radial-gradient(closest-side, rgba(255, 210, 0, .5), rgba(255, 210, 0, .2) 55%, transparent);
+    transform: translateX(var(--x, 0));
+    transition: transform .7s cubic-bezier(.2, .6, .2, 1);
+}
+
+[data-theme="dark"] .bf-scan i {
+    background:
+        linear-gradient(90deg, transparent 49.6%, rgba(255, 90, 40, .7) 49.6% 50.4%, transparent 50.4%),
+        radial-gradient(closest-side, rgba(255, 210, 0, .26), rgba(255, 210, 0, .1) 55%, transparent);
+}
+
+.rk-row:hover .bf-scan,
+.rk-row:focus-visible .bf-scan {
+    opacity: 1;
+    transform: none;
+}
+
+.rk {
+    border-radius: 6px;
+    border: 2px solid var(--rule);
+    transition: background .5s, border-color .5s;
+}
+
+.rk-row:hover .rk {
+    background: var(--yl);
+    border-color: var(--ink);
+}
+
+.rk-row:hover .rk::before {
+    border-left-color: var(--ink);
+}
+
+.rk-bar {
+    height: 10px;
+    border-radius: 2px;
+}
+
+.rk-bar i {
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--tip) 0 max(var(--t), 3px), var(--hi) 0);
+    clip-path: inset(0 calc(100% - var(--p, 1) * 100%) 0 0 round 2px);
+}
+
+/* ---------- Videos, cards and the form: carton labels ---------- */
+video,
+.film-box,
+.intro-cover,
+.intro-vid > video,
+.hero-reel video {
+    border-radius: 9px;
+}
+
+.card:not(.more) .tag {
+    width: fit-content;
+    margin-bottom: 8px;
+    padding: 4px 9px;
+    border-radius: 3px;
+    color: var(--ink);
+    background: var(--yl);
+}
+
+.card.more,
+.brief {
+    position: relative;
+    border: 2px solid var(--rule);
+    border-radius: 9px;
+}
+
+.card.more:hover {
+    border-color: var(--hi);
+}
+
+[data-theme="dark"] .card.more:hover {
+    border-color: var(--yl);
+}
+
+.card.more::after {
+    content: "";
+    position: absolute;
+    right: 20px;
+    bottom: 24px;
+    width: 76px;
+    height: 22px;
+    background: var(--hi);
+    -webkit-mask: var(--bars) 0 0 / 100% 100%;
+    mask: var(--bars) 0 0 / 100% 100%;
+    opacity: .85;
+}
+
+.card.more .tag {
+    color: var(--dim);
+}
+
+.brief {
+    padding-top: 84px;
+}
+
+.brief::before {                  /* the top of the label: this way up, fragile, keep dry, and a barcode */
+    content: "";
+    position: absolute;
+    inset: 18px 30px auto;
+    height: 26px;
+    background: var(--hi);
+    -webkit-mask: var(--care) 0 50% / auto 100% no-repeat, var(--bars) 100% 50% / 132px 100% no-repeat;
+    mask: var(--care) 0 50% / auto 100% no-repeat, var(--bars) 100% 50% / 132px 100% no-repeat;
+}
+
+.brief::after {
+    content: "";
+    position: absolute;
+    inset: 60px 0 auto;
+    height: 2px;
+    background: var(--rule);
+}
+
+.brief input,
+.brief select,
+.brief textarea {
+    border-radius: 5px;
+}
+
+.brief input:focus,
+.brief select:focus,
+.brief textarea:focus {
+    border-color: var(--hi);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--yl) 65%, transparent);
+}
+
+.msg.err {
+    color: var(--bad);
+}
+
+.intro-cover {
+    background:
+        radial-gradient(55% 75% at 10% 105%, rgba(255, 210, 0, .24), transparent 70%),
+        radial-gradient(50% 70% at 92% -5%, rgba(255, 236, 180, .12), transparent 70%),
+        #0e0e0d;
+}
+
+.ic-b {
+    color: var(--yl);
+}
+
+.ic-play i {
+    background: var(--yl);
+}
+
+.ic-play i::after {
+    border-left-color: var(--ink);
+}
+
+.ic-rec b {
+    background: var(--yl);
+}
+
+/* ---------- The photos ---------- */
+.about-photo {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--line), 0 24px 44px -28px rgba(0, 0, 0, .7);
+}
+
+.mark .sn-head > img {
+    border-color: var(--yl);
+}
+
+.mark .sn-hat img {
+    border: 0;
+    border-radius: 0;
+}
+
+.bf-tape {
+    position: absolute;
+    z-index: 1;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .32));
+    rotate: -45deg;
+}
+
+.bf-tape.a {
+    left: -58px;
+    top: 2px;
+}
+
+.bf-tape.b {
+    right: -58px;
+    bottom: 2px;
+}
+
+/* ---------- Scenes ---------- */
+.bf-racks {
+    left: 50%;
+    min-width: 100%;
+    width: auto;
+    transform: translateX(-50%);
+    opacity: .62;
+    -webkit-mask: linear-gradient(transparent 13%, #000 46% 77%, transparent 86.5%);
+    mask: linear-gradient(transparent 13%, #000 46% 77%, transparent 86.5%);
+}
+
+.bf-racks img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+}
+
+[data-theme="dark"] .bf-racks {
+    opacity: 1;
+}
+
+.bf-far {                         /* quiet on the left, where the words are */
+    opacity: .5;
+    -webkit-mask: linear-gradient(transparent 6%, #000 40% 77%, transparent 87%), linear-gradient(90deg, rgba(0, 0, 0, .12) 34%, #000 62%);
+    mask: linear-gradient(transparent 6%, #000 40% 77%, transparent 87%), linear-gradient(90deg, rgba(0, 0, 0, .12) 34%, #000 62%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+[data-theme="dark"] .bf-far {
+    opacity: .85;
+}
+
+.bf-frame {
+    left: 0;
+    right: 0;
+    background: url('../../seasons/blackfriday/conveyor.webp') 0 0 repeat-x;
+}
+
+.bf-run {
+    right: 0;
+    background: url('../../seasons/blackfriday/belt.webp') 0 0 repeat-x;
+}
+
+.bf-breathe {
+    transform-origin: 50% 90%;
+    animation: bf-breathe 2.9s ease-in-out infinite alternate;
+}
+
+@keyframes bf-breathe {
+    from {
+        transform: scale(1.004, .994);
+    }
+
+    to {
+        transform: scale(.998, 1.012);
+    }
+}
+
+.bf-jog {
+    transform-origin: 50% 88%;
+}
+
+.bf-seal {
+    position: absolute;
+    left: 14%;
+    top: 14%;
+    transform: rotate(-12deg);
+}
+
+.bf-screen {
+    overflow: hidden;
+    border-radius: calc(var(--u) * 6);
+}
+
+.bf-beam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--u) * -26);
+    width: calc(var(--u) * 52);
+    background: linear-gradient(90deg, transparent, rgba(255, 210, 0, .28) 48%, #fff3b0 49.5% 50.5%, rgba(255, 210, 0, .28) 52%, transparent);
+    opacity: 0;
+}
+
+.bf-glass {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(112deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 32%, transparent 33%),
+        repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .22) 2px 3px);
+}
+
+.bf-lamp {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity .7s ease;
+}
+
+.bf-lamp.red {
+    background: radial-gradient(closest-side, #fff0e8, #ff3a1e 18%, rgba(255, 58, 30, .4) 38%, transparent);
+}
+
+.bf-lamp.green {
+    background: radial-gradient(closest-side, #f0fff6, #22d076 18%, rgba(34, 208, 118, .4) 38%, transparent);
+}
+
+.bf-lamp.on {
+    opacity: .85;
+}
+
+.bf-scrap {
+    width: calc(var(--u) * 9);
+    height: calc(var(--u) * 12);
+    border-radius: 1px;
+}
+
+.bf-shade {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20, 16, 8, .42), transparent);
+}
+
+[data-theme="dark"] .bf-shade {
+    background: radial-gradient(closest-side, rgba(0, 0, 0, .8), transparent);
+}
+
+.bf-say {
+    z-index: 12;
+    left: max(var(--pad), calc(50% - 576px));
+    top: 92px;
+    color: var(--hi);
+    font-size: clamp(27px, 3.4vw, 48px);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    line-height: 1.1;
+}
+
+.bf-say em {
+    font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 1.12em;
+    line-height: 1;
+    letter-spacing: -.01em;
+}
+
+.bf-fork {
+    z-index: 10;
+}
+
+.bf-hum {
+    left: 0;
+    bottom: 0;
+    animation: bf-hum .9s ease-in-out infinite alternate;
+}
+
+@keyframes bf-hum {
+    to {
+        transform: translateY(-.7px);
+    }
+}
+
+.bf-fork .bf-hum > img {
+    animation-duration: 4.2s;
+}
+
+.bf-blink {                       /* the amber lamp on its roof */
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffdc9a, rgba(255, 157, 10, .55) 26%, transparent);
+    animation: bf-blink 2.6s ease-in-out infinite;
+}
+
+@keyframes bf-blink {
+    0%,
+    55%,
+    to {
+        opacity: 0;
+    }
+
+    25% {
+        opacity: .9;
+    }
+}
+
+.bf-street {
+    -webkit-mask: linear-gradient(transparent, #000 34%);
+    mask: linear-gradient(transparent, #000 34%);
+}
+
+.bf-truck > .bf-shade,
+.bf-fork > .bf-shade,
+.bf-head {
+    position: absolute;
+}
+
+.bf-idle {
+    animation: bf-hum 1.6s ease-in-out infinite alternate;
+}
+
+.bf-idle.go {
+    animation-duration: .55s;
+}
+
+.bf-head {                        /* the headlights reach down the road, after dark */
+    opacity: 0;
+    background: linear-gradient(90deg, rgba(255, 240, 190, .62), rgba(255, 236, 170, .2) 45%, transparent);
+    clip-path: polygon(0 48%, 100% 10%, 100% 100%, 0 64%);
+    filter: blur(3px);
+}
+
+[data-theme="dark"] .bf-head {
+    opacity: 1;
+}
+
+.bf-hold > img {
+    animation-play-state: paused !important;
+}
+
+.bf-smoke {
+    width: calc(var(--u) * 18);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff, rgba(222, 219, 210, .85) 60%, rgba(190, 186, 176, .5));
+}
+
+[data-theme="dark"] .bf-smoke {
+    background: radial-gradient(circle at 40% 35%, #b9b5a8, rgba(130, 126, 116, .75) 60%, rgba(90, 87, 80, .4));
+}
+
+@media (max-width: 860px) {
+    #work {
+        --room: 290px;
+    }
+
+    #formats,
+    #contact {
+        --room: 236px;
+    }
+
+    .hero {
+        padding-top: 92px;
+    }
+
+    .sn-rope {
+        --rope: 120px;
+    }
+
+    .bf-aisle {
+        --deep: .5;
+        height: 660px;
+    }
+
+    .bf-aisle img {
+        object-position: 14% 0;
+    }
+
+    .strip-wrap {
+        padding: 44px 0 64px;
+    }
+
+    .strip::before,
+    .strip::after {
+        height: 28px;
+    }
+
+    .bf-say {
+        top: 18px;
+    }
+
+    .bf-far {
+        -webkit-mask: linear-gradient(transparent 22%, #000 60% 77%, transparent 87%);
+        mask: linear-gradient(transparent 22%, #000 60% 77%, transparent 87%);
+    }
+
+    .cta .btn {
+        padding-left: 16px;
+    }
+
+    .cta .btn:not(.ghost) {
+        --end: 38px;
+        padding-right: 50px;
+    }
+
+    .cta .btn.ghost {
+        gap: 9px;
+        padding-right: 14px;
+    }
+
+    .bf-tape {
+        scale: .66;
+    }
+
+    .bf-tape.a {
+        left: -50px;
+        top: -8px;
+    }
+
+    .bf-tape.b {
+        right: -50px;
+        bottom: -8px;
+    }
+
+    .brief {
+        padding-top: 76px;
+    }
+
+    .brief::before {
+        inset: 16px 22px auto;
+        height: 22px;
+    }
+
+    .brief::after {
+        inset: 52px 0 auto;
+    }
+
+    .card.more::after {
+        width: 52px;
+        height: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bf-belt i,
+    .bf-breathe,
+    .bf-hum,
+    .bf-blink,
+    .btn::after {
+        animation: none !important;
+    }
+}

@@ -2,9 +2,9 @@
    seasons/<name>.css (that day's colours and materials) only on a holiday. The script is in assets/js/seasons.js. */
 
 /* ---------- How fast the holidays move: this one number, for every scene, loop and hover ----------
-   All times in these files and in the scripts are written for 1, which was too slow; 5 was too fast. The script reads it too. */
+   All times in these files and in the scripts are written for 1, which was too slow; 5 was too fast; 2 is what the owner picked. The script reads it too. */
 :root {
-    --tempo: 2.25;
+    --tempo: 2;
 }
 
 /* ---------- The page stays the page: same layout, a new light ---------- */

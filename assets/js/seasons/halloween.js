@@ -119,7 +119,7 @@ vec2 blood(vec2 p){
     vec4 q = P[i];
     if (q.z > 0.) {
       vec2 g = vec2(p.x - q.x, q.y - p.y);
-      if (q.w > 0.) d = sm(d, cone(g, q.z, max(.5, fract(q.w) * 10.), floor(q.w)), 7. * SC);
+      if (q.w > 0.) d = sm(d, cone(g, q.z - 8., fract(q.w) * 20. - 8., floor(q.w)), 7. * SC);
       else { g += sf * vec2(2., -5.); float ry = -q.w; float l = length(g / vec2(q.z, ry)); d = sm(d, vec2(l > 1. ? length(g) * (1. - 1. / l) : (l - 1.) * ry, ry), 3.); }
     }
   }
@@ -162,33 +162,54 @@ void main(){
     return gl.getProgramParameter(pr, gl.LINK_STATUS) ? pr : null;
   };
 
-  // ---------- Blood on the ads: it pools on the line above Ad 1, spills over it and runs down the list, over words and bars ----------
-  // A heavy round drop goes ahead and leaves a flat wet streak. It falls almost straight, with small bends, and gathers on
-  // every edge before it gets over it. Never across a figure or a play button. It dries and fades, and the rows stay clickable.
-  const NODES = 14;
-  const BITS = 12;
+  // ---------- How blood runs down a wall ----------
+  // Nothing here follows a drawn path. A bead has a volume (its radius cubed). It hangs until its weight beats what holds it, and that is
+  // uneven from place to place and stronger on an edge. It leaves a film behind, so it gets smaller and slower and stops by itself, each
+  // time somewhere else. While it waits, the film drains into it, and sometimes that is enough to creep on. In a wet track it runs easier.
+  const HOLD = 3.9;
+  const grip = (y, seed) => 1 + .12 * Math.sin(y * .083 + seed) + .08 * Math.sin(y * .21 + seed * 2.7);
+  function slide(b, sec, sc, hold, wet) {                      // sec in slow time; returns how far it went. b: { y, v, V, stuck }
+    const R = Math.cbrt(b.V);
+    const push = (R * R - hold * hold) / (sc * sc);
+    if (b.stuck) { if (push > 1.2) b.stuck = false; } else if (push <= 0 && b.v < 1.2) b.stuck = true;
+    const to = b.stuck ? 0 : 1.75 * Math.max(0, push) * sc;
+    b.v += (to - b.v) * (1 - Math.exp(-sec * 3.6));
+    if (b.stuck && b.v < .3) b.v = 0;
+    const dy = b.v * sec;
+    b.y += dy;
+    b.V = Math.max(8, b.V - dy * R * (wet ? .07 : .2) * (1 + .3 * clamp(b.v / 45)));      // the faster, the thicker the film it leaves
+    return dy;
+  }
+
+  // ---------- Blood on the ads: it gathers under the line above Ad 1 and runs down the list, over words and bars ----------
+  // Never over a figure or a play button. It dries and fades where it is, and the rows stay clickable.
+  const NODES = 10;
+  const BITS = 4;
+  const BEADS = 3;
   const RUN = `precision highp float;
-uniform float HT, D, DK, DRY, LINE, DEEP; uniform vec4 N[${NODES}]; uniform vec4 Q[${BITS}]; uniform vec2 QR[${BITS}]; uniform vec4 HD; uniform vec2 HR;
+uniform float HT, D, DK, DRY, LINE; uniform vec4 N[${NODES}]; uniform vec4 Q[${BITS}]; uniform vec2 QR[${BITS}]; uniform vec4 HD[${BEADS}]; uniform vec2 HR[${BEADS}];
 vec2 sm(vec2 a, vec2 b, float k){ float h = clamp(.5 + .5 * (b.x - a.x) / k, 0., 1.); vec2 m = mix(b, a, h); m.x -= k * h * (1. - h); return m; }
-vec2 head(vec2 p){
-  vec2 e = HD.zw - HD.xy; float h = max(length(e), .01); e /= h; vec2 q = p - HD.xy; q = vec2(abs(dot(q, vec2(-e.y, e.x))), dot(q, e));
-  float b = clamp((HR.x - HR.y) / h, -.98, .98); float a = sqrt(1. - b * b); float k = dot(q, vec2(-b, a)); float r = mix(HR.x, HR.y, clamp(q.y / h, 0., 1.));
-  if (k < 0.) return vec2(length(q) - HR.x, r);
-  if (k > a * h) return vec2(length(q - vec2(0., h)) - HR.y, r);
-  return vec2(dot(q, vec2(a, b)) - HR.x, r); }
+vec2 bead(vec2 p, vec4 hd, vec2 hr){
+  vec2 e = hd.zw - hd.xy; float h = max(length(e), .01); e /= h; vec2 q = p - hd.xy; q = vec2(abs(dot(q, vec2(-e.y, e.x))), dot(q, e));
+  float b = clamp((hr.x - hr.y) / h, -.98, .98); float a = sqrt(1. - b * b); float k = dot(q, vec2(-b, a)); float r = mix(hr.x, hr.y, clamp(q.y / h, 0., 1.));
+  if (k < 0.) return vec2(length(q) - hr.x, r);
+  if (k > a * h) return vec2(length(q - vec2(0., h)) - hr.y, r);
+  return vec2(dot(q, vec2(a, b)) - hr.x, r); }
 vec2 seg(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, e = b - a; float t = clamp(dot(q, e) / max(dot(e, e), .001), 0., 1.); return vec2(length(q - e * t), t); }
 vec2 blood(vec2 p){
   vec2 d = vec2(1e3, 1.);
   for (int i = 0; i < ${NODES - 1}; i++) { vec4 a = N[i], b = N[i + 1];
     if (a.z > 0. && b.z > 0.) { vec2 s = seg(p, a.xy, b.xy); s.x -= mix(a.z, b.z, s.y); if (s.x < d.x) d = vec2(s.x, mix(a.w, b.w, s.y)); } }
-  d = sm(d, head(p), 5.);
+  for (int i = 0; i < ${BEADS}; i++) if (HR[i].y > 0.) d = sm(d, bead(p, HD[i], HR[i]), 5.);
   for (int i = 0; i < ${BITS}; i++) if (QR[i].x > 0.) { vec2 s = seg(p, Q[i].xy, Q[i].zw); float r = mix(QR[i].x, QR[i].y, s.y); d = sm(d, vec2(s.x - r, max(1.5, r * .9)), 7.); }
+  float up = LINE - 1.1 - p.y; float h = clamp(.5 + .5 * (d.x - up) / 1.6, 0., 1.);        // it hangs from the line: flat on top
+  d.x = mix(up, d.x, h) + 1.6 * h * (1. - h);
   return d; }
 float hi(vec2 d){ float r = max(1.1, d.y); float t = 1. - clamp(-d.x / r, 0., 1.); return r * sqrt(1. - t * t); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, HT * D - gl_FragCoord.y) / D;
   vec2 d = blood(p);
-  float left = 1. - smoothstep(0., 1., DRY * 1.7 - .7 * clamp((p.y - LINE) / DEEP, 0., 1.));
+  float left = 1. - smoothstep(.4, 1., DRY);                    // it dries first, then all of it fades together
   float a = smoothstep(.55, -.55, d.x);
   float sh = smoothstep(5., -3., blood(p - vec2(1.5, 3.)).x) * mix(.24, .5, DK);
   if (a + sh < .004) discard;
@@ -198,14 +219,14 @@ void main(){
     vec3 n = normalize(vec3(h - hi(blood(p + vec2(e, 0.))), h - hi(blood(p + vec2(0., e))), e));
     n = normalize(n + vec3(.10 * sin(p.y * .21 + p.x * .3), .07 * sin(p.y * .47 + 2.), 0.));
     vec3 L = normalize(vec3(-.5, -.72, .62));
-    float df = max(dot(n, L), 0.), wet = 1. - DRY;
+    float df = max(dot(n, L), 0.), wet = 1. - min(1., DRY * 1.6);
     float rim = smoothstep(0., min(3., d.y + .6), -d.x);
     col = mix(vec3(.30, .0, .02), vec3(.62, .015, .045), rim) * (.44 + .12 * DK + .92 * df);
     float s = max(dot(n, normalize(L + vec3(0., 0., 1.))), 0.);
     col += (vec3(1., .93, .9) * pow(s, 80.) * .95 + vec3(1., .42, .4) * pow(s, 14.) * .15) * wet;
     col += vec3(1., .84, .82) * pow(max(dot(n, normalize(vec3(-.34, -.06, .94))), 0.), 70.) * .4 * wet;
     col += vec3(.85, .06, .05) * pow(max(dot(n, normalize(vec3(.45, .8, .3))), 0.), 5.) * .34;
-    col = mix(col, vec3(.29, .012, .022) * (.55 + .6 * df), DRY * .7);
+    col = mix(col, vec3(.27, .012, .02) * (.55 + .6 * df), min(1., DRY * 1.6) * .75);
     a *= mix(1., .9, rim * step(d.y, 2.6));
   }
   gl_FragColor = vec4(mix(vec3(.13, .0, .09) * sh, col, a), a + sh * (1. - a)) * left; }`;
@@ -224,12 +245,12 @@ void main(){
     gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const U = Object.fromEntries(['S', 'HT', 'D', 'DK', 'DRY', 'LINE', 'DEEP', 'N', 'Q', 'QR', 'HD', 'HR'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+    const U = Object.fromEntries(['S', 'HT', 'D', 'DK', 'DRY', 'LINE', 'N', 'Q', 'QR', 'HD', 'HR'].map((n) => [n, gl.getUniformLocation(pr, n)]));
     const PAD = 14;                                             // a little above the line, where the pool lies
 
     let W, H, D, left, figures, ledges, most;
     const runs = [];
-    let quiet = mid(4.6, 1.6) - 1.2;                            // the first one soon after the list comes into view
+    let quiet = mid(5, 1.8) - 1;                                // the first one soon after the list comes into view
     let clean = false;
     function measure() {
       const sec = box.offsetParent.getBoundingClientRect();
@@ -265,133 +286,123 @@ void main(){
     }
     measure();
 
-    const STEP = 2;
-    const hits = (x, y, room) => figures.some((f) => x > f.l - room && x < f.r + room && y > f.t - 5 && y < f.b + 5);
-    function path(x, deep) {                                    // [x, y], one point every STEP
-      const pts = [];
-      let y = PAD;
-      let h = 0;
-      let to = 0;
-      let turn = rnd(24, 70);
-      let slip = false;
-      let side = Math.random() < .5 ? -1 : 1;
-      let bad = 0;
-      while (y < PAD + deep && y < H - 8) {
-        pts.push([x, y]);
-        if (hits(x, y, 10)) bad++;
-        for (const o of runs) if (Math.abs((o.at[Math.round(y)] ?? -99) - x) < 22) bad++;
-        if ((turn -= STEP) < 0) {                               // it falls straight, with now and then a small slip to a side: never a zigzag
-          slip = !slip;
-          if (slip && Math.random() < .6) side = -side;
-          turn = slip ? rnd(6, 15) : rnd(34, 96);
-          to = slip ? side * rnd(.25, .62) : rnd(-.07, .07);
-        }
-        if (x < 14) to = Math.abs(to);
-        if (x > W - 14) to = -Math.abs(to);
-        h += (to - h) * .16;
-        x += Math.sin(h) * STEP;
-        y += Math.cos(h) * STEP;
-      }
-      return { pts, bad };
+    const FILM = 6;                                             // the film's width is kept every six pixels
+    const clear = (x) => !figures.some((f) => x > f.l - 11 && x < f.r + 11);
+    const where = (a, y) => a.x + a.bend * (Math.sin((y - PAD) / 74 + a.seed) - Math.sin(a.seed));      // straight down, but for a pixel or two
+    function gather(a, { fell = false, V } = {}) {              // a new bead under the line: at once from a drop that fell, or slowly out of the line
+      a.beads.push({ hang: true, fell, t: 0, wait: (fell ? mid(1.5, .5) : mid(4.4, 1.5)) * rnd(.75, 1.35), goal: V, V: fell ? V * .7 : 3, y: PAD, v: 0, stuck: false, from: 0 });
+      a.idle = 0;
+      a.fed++;
     }
-    function start(x) {
-      if (runs.length >= most || runs.some((o) => Math.abs(o.x - x) < Math.max(80, W * .12))) return false;
+    const open = (a) => a.free && a.fed < 3 && a.dry < .15 && a.beads.length < BEADS && !a.beads.at(-1).hang;      // a track takes one or two more, then it is left to dry
+    const size = (sc) => ((4.8 + 1.6 * Math.random() ** 1.3) * sc) ** 3;
+    function start(x, fell) {
       const sc = isPhone() ? .82 : 1;
-      let way;
-      for (let i = 0; i < 16; i++) { const p = path(x, Math.min(H, rnd(130, 300))); if (!way || p.bad < way.bad) way = p; if (!way.bad) break; }
-      if (way.bad || way.pts.length < 30) return false;
-      const { pts } = way;
-      const at = [];
-      pts.forEach(([px, py]) => { at[Math.round(py)] = px; at[Math.round(py) + 1] = px; });
-      const stops = [];                                         // it gathers on an edge before it gets over it
-      for (let i = 1; i < pts.length; i++) for (const e of ledges) if (pts[i - 1][1] < e.t - 2 && pts[i][1] >= e.t - 2 && pts[i][0] > e.l && pts[i][0] < e.r) stops.push({ s: i * STEP, hold: mid(.8, .2) * rnd(.5, 1.5), full: 0 });
-      // the pool on the line, uneven, and the short drips that hang from it beside the long one
-      const wide = [Math.min(x - 3, rnd(16, 40) * sc), Math.min(W - x - 3, rnd(16, 40) * sc)];
-      const pool = Array.from({ length: 7 }, (_, i) => { const k = i / 3 - 1; return [k + (i % 6 ? rnd(-.1, .1) : 0), lerp(1.1, rnd(2, 3.1), 1 - Math.abs(k) ** 2) * sc]; });
-      const drips = [];
-      for (const k of [-1, 1, Math.random() < .5 ? -.45 : .5]) {
-        const o = k * wide[k < 0 ? 0 : 1] * rnd(.5, .72);
-        if (Math.abs(o) > 8.5 * sc && Math.random() < .8 && ![0, 14, 28, 40].some((dy) => hits(x + o, PAD + dy, 8))) drips.push({ o, long: rnd(6, Math.random() < .35 ? 34 : 17) * sc, r: rnd(2, 3) * sc, from: rnd(.1, .8) });
-      }
-      runs.push({ x, pts, at, stops, pool, wide, drips, passed: 0, long: (pts.length - 1) * STEP, deep: pts.at(-1)[1] - PAD, t: 0, d: 0, swell: 0, done: 0, f: rnd(0, 6), r: rnd(4.6, 5.6) * sc, w: rnd(2.1, 2.7) * sc, trail: [] });
-      quiet = 0;
+      const long = runs.filter((o) => o.free);                  // of the long ones, one place is kept for the ad names: no drop can fall there
+      const free = clear(x) && long.length < most && !(fell && long.filter((o) => o.fell).length >= most - 1);
+      if (runs.length > most + 2 || (!free && !fell)) return false;      // no room to run: a small bead that only hangs there
+      if (runs.some((o) => Math.abs(o.x - x) < 26)) return false;
+      const a = { x, sc, free, fell, seed: rnd(0, 6.28), bend: rnd(.8, 2.4) * sc, film: [], beads: [], fed: 0, back: 0, idle: 0, dry: 0, foot: [rnd(7, 11) * sc, rnd(7, 11) * sc] };
+      a.edges = ledges.filter((e) => x > e.l && x < e.r).map((e) => e.t);
+      gather(a, { fell, V: free ? size(sc) : (rnd(3.6, 4.6) * sc) ** 3 });
+      runs.push(a);
       return true;
     }
 
     function go(a, dt) {
-      a.t += dt;
-      const born = smooth((a.t - mid(.8, .2)) / mid(2, .6));    // first the pool, then the drop out of it
-      let v = 0;
-      if (born < 1) a.d = 6 * born;
-      else if (a.d < a.long) {
-        const stop = a.stops[a.passed];
-        if (stop && a.d >= stop.s) {
-          stop.hold -= dt;
-          a.swell = Math.min(1, a.swell + dt * BLOOD * .9);
-          if (stop.hold <= 0) a.passed++;
-        } else {
-          v = 13 + 40 * Math.max(0, Math.sin(a.t * .8 * BLOOD + a.f)) ** 2 + 44 * a.swell;
-          a.d = Math.min(a.long, stop ? stop.s : a.long, a.d + dt * BLOOD * v);
-          a.swell = Math.max(0, a.swell - dt * BLOOD * .5);
+      const sec = dt * BLOOD;
+      const { sc } = a;
+      let busy = false;
+      a.beads.forEach((b, i) => {
+        b.t += dt;
+        if (b.hang) {
+          b.V += (b.goal - b.V) * (1 - Math.exp(-dt / (b.wait * (b.fell ? .5 : .34))));
+          const R = Math.cbrt(b.V);
+          const sag = smooth(b.t / b.wait);
+          b.y = PAD + R * (.15 + .7 * sag * sag);
+          if (b.t > b.wait && a.free) { b.hang = false; b.v = 2; }
+          if (b.t < b.wait + .3) busy = true;
+          return;
         }
-      } else a.done += dt;
-      for (const q of a.stops) if (a.d >= q.s) q.full = Math.min(1, q.full + dt * BLOOD * .8);
-      // the streak is wide where the drop was slow and thin where it was fast
-      while (a.trail.length * 6 <= a.d) a.trail.push(a.w * lerp(1.4, .68, clamp(v / 75)) * rnd(.88, 1.12));
-      a.dry = smooth((a.done - mid(3, .9)) / mid(7, 2));
-      a.head = lerp(2.4, a.r, born) * (1 - .24 * (a.d / a.long)) * (1 + .22 * smooth(a.swell)) * (1 - .25 * a.dry);
+        const wet = b.y < a.film.length * FILM + PAD - 3;
+        const R = Math.cbrt(b.V);
+        let hold = HOLD * sc * grip(b.y, a.seed) * (wet ? .74 : 1);
+        for (const e of a.edges) { const q = e - (b.y + R * .8); if (q > -2 && q < 4) hold += .85 * sc; }          // an edge holds it back a little
+        hold += Math.max(0, b.y - (H - 52)) * .16;                              // and none leaves the list
+        const dy = slide(b, sec, sc, hold, wet);
+        a.back += dy * R * .06;
+        const w = R * (.29 + .09 * clamp(b.v / 45));
+        while (a.film.length * FILM + PAD <= b.y) a.film.push(w * rnd(.93, 1.07));
+        if (wet) { const k = Math.floor((b.y - PAD) / FILM); if (a.film[k] < w) a.film[k] = lerp(a.film[k], w, .5); }
+        if (i === 0 && a.back > .5) {                                          // the film drains into the lowest bead
+          const take = a.back * (1 - Math.exp(-sec * .16));
+          a.back -= take;
+          b.V += take;
+        }
+        if (b.v > .6) busy = true;
+      });
+      for (let i = a.beads.length - 1; i > 0; i--) {                           // it catches up with the bead below: one heavier bead, which goes on
+        const [low, up] = [a.beads[i - 1], a.beads[i]];
+        if (up.hang || low.y - up.y > Math.cbrt(low.V) + Math.cbrt(up.V) * .5) continue;
+        if (low.hang) { low.goal = Math.min(low.goal + up.V, 330 * sc ** 3); }
+        else { low.V = Math.min(low.V + up.V, 340 * sc ** 3); low.v = Math.max(low.v, up.v * .7); low.stuck = false; }
+        a.beads.splice(i, 1);
+      }
+      a.idle = busy ? 0 : a.idle + dt;
+      const dry = smooth((a.idle - mid(8, 2.6)) / mid(12, 4));
+      a.dry = dry >= a.dry ? dry : Math.max(dry, a.dry - dt * 1.5);
       return a.dry < 1;
     }
 
     const nodes = new Float32Array(NODES * 4);
     const bits = new Float32Array(BITS * 4);
     const wides = new Float32Array(BITS * 2);
+    const heads = new Float32Array(BEADS * 4);
+    const sizes = new Float32Array(BEADS * 2);
     function paint(a) {
-      const spot = (s) => { const i = Math.min(a.pts.length - 2, Math.floor(s / STEP)); const k = s / STEP - i; return [lerp(a.pts[i][0], a.pts[i + 1][0], k), lerp(a.pts[i][1], a.pts[i + 1][1], k)]; };
-      const R = a.head;
-      const thin = 1 - .3 * a.dry;
-      const wait = (s) => a.stops.reduce((n, q) => n + q.full * 1.5 * Math.exp(-(((s - q.s) / 6) ** 2)), 0);
-      const width = (s) => { const i = Math.min(a.trail.length - 1, Math.floor(s / 6)); return lerp(a.trail[i], a.trail[Math.min(a.trail.length - 1, i + 1)], s / 6 - i) * (1 - .16 * clamp((a.d - s) / 160)) * thin + wait(s) * thin; };
-      const chain = [];                                         // [x, y, half width, how round its edge is]
-      const put = (s) => chain.push([...spot(s), Math.min(R, width(s)), 1.5]);
-      for (let s = 0; s < a.d; s += 6) put(s);
-      put(a.d);
-      const neck = Math.max(0, a.d - R * 2.6);
-      const [hx, hy] = spot(neck);
-      const [tx, ty] = spot(a.d);
-      gl.uniform4f(U.HD, hx, hy, tx, Math.max(ty, hy + .5));   // never both in one spot: it needs a direction
-      gl.uniform2f(U.HR, Math.min(R * .5, width(neck)), R);
-      const segs = [];                                          // [x0, y0, x1, y1, r0, r1]
-      const open = smooth(a.t / mid(2.6, .8));
-      const px = (k) => a.x + k * a.wide[k < 0 ? 0 : 1] * open;
-      for (let i = 1; i < a.pool.length; i++) segs.push([px(a.pool[i - 1][0]), PAD - .5, px(a.pool[i][0]), PAD - .5, a.pool[i - 1][1] * open * thin, a.pool[i][1] * open * thin]);
-      for (const q of a.drips) {
-        const g = smooth((a.t - q.from * mid(4, 1.2)) / mid(5, 1.6));
-        if (g > 0) segs.push([a.x + q.o * open, PAD, a.x + q.o * open, PAD + q.long * g, q.r * .62 * thin, q.r * (.55 + .45 * g) * thin]);
-      }
+      const thin = 1 - .4 * Math.min(1, a.dry * 1.5);
+      const chain = [];                                         // the film: [x, y, half width, how round its edge is]
+      const low = Math.max(...a.beads.map((b) => b.y));
+      const width = (y) => { const k = (y - PAD) / FILM; const i = Math.min(a.film.length - 1, Math.floor(k)); return i < 0 ? 0 : (lerp(a.film[i], a.film[Math.min(a.film.length - 1, i + 1)], clamp(k - i)) + 2.2 * a.sc * Math.exp(-(y - PAD) / 4)) * thin; };
+      if (a.film.length) { for (let y = PAD; y < low; y += FILM) chain.push([where(a, y), y, width(y), 1.4]); chain.push([where(a, low), low, width(low), 1.4]); }
+      const drops = a.beads.map((b) => {                        // [x, y of its upper end, x, y, upper radius, radius]
+        const R = Math.cbrt(b.V) * (1 - .14 * a.dry);
+        const x = where(a, b.y) + (b.from || 0) * (1 - smooth(b.t / (b.wait * .7)));
+        if (b.hang) {
+          const up = PAD - 1;
+          return [x, up, x, Math.max(b.y, up + .6), R * lerp(.8, .5, smooth(b.t / b.wait)), R];
+        }
+        const up = Math.max(PAD - 1, b.y - R * (1.5 + 1.3 * clamp(b.v / 40)));
+        return [where(a, up), up, x, Math.max(b.y, up + .6), Math.min(R * .55, Math.max(width(up), R * .26) * 1.05), R];
+      });
+      const top = a.beads.at(-1);
+      const full = top.hang ? smooth(top.t / (top.wait * .5)) : 1;
+      const knock = top.hang && top.fell ? Math.exp(-top.t * 7) * 7 : 0;                      // a drop that fell spreads for a moment, then draws together
+      const [l, r] = a.foot.map((n) => n * Math.max(full, a.film.length ? 1 : 0) + knock);
+      const segs = [[a.x - l, PAD - .3, a.x, PAD - .3, .4 * thin, 1.5 * thin], [a.x, PAD - .3, a.x + r, PAD - .3, 1.5 * thin, .4 * thin]];   // how it clings to the line
 
       gl.uniform1f(U.DRY, a.dry);
-      gl.uniform1f(U.DEEP, a.deep);
-      const low = Math.max(chain.at(-1)[1] + R, ...segs.map((q) => q[3] + q[5])) + 9;
+      const bottom = Math.max(...drops.map((q) => q[3] + q[5])) + 9;
       const TALL = 14;                                          // in bands: each knows only the blood near it, so it stays cheap
-      for (let y0 = 0; y0 < low; y0 += TALL) {
-        const y1 = Math.min(low, y0 + TALL);
+      for (let y0 = 0; y0 < bottom; y0 += TALL) {
+        const y1 = Math.min(bottom, y0 + TALL);
         const near = (t, b) => b > y0 - 17 && t < y1 + 13;
-        let from = chain.findIndex((q) => near(q[1], q[1]));
-        let some = [];
-        if (from >= 0) { from = Math.max(0, from - 1); some = chain.slice(from, from + NODES); }
-        const parts = segs.filter((q) => near(q[1], q[3])).slice(0, BITS);
-        if (!some.length && !parts.length) continue;
-        nodes.fill(0);
+        const from = chain.findIndex((q) => near(q[1], q[1]));
+        const some = from < 0 ? [] : chain.slice(Math.max(0, from - 1), Math.max(0, from - 1) + NODES);
+        const parts = segs.filter((q) => near(q[1], q[3]));
+        const own = drops.filter((q) => near(q[1] - q[4], q[3] + q[5])).slice(0, BEADS);
+        if (!some.length && !parts.length && !own.length) continue;
+        for (const f of [nodes, bits, wides, heads, sizes]) f.fill(0);
         some.forEach((q, i) => nodes.set(q, i * 4));
-        bits.fill(0);
-        wides.fill(0);
         parts.forEach((q, i) => { bits.set(q.slice(0, 4), i * 4); wides.set(q.slice(4), i * 2); });
-        const x0 = Math.min(...some.map((q) => q[0] - q[2]), ...parts.map((q) => q[0] - q[4])) - 9;
-        const x1 = Math.max(...some.map((q) => q[0] + q[2]), ...parts.map((q) => q[2] + q[5])) + 11;
+        own.forEach((q, i) => { heads.set(q.slice(0, 4), i * 4); sizes.set(q.slice(4), i * 2); });
+        const x0 = Math.min(...some.map((q) => q[0] - q[2]), ...parts.map((q) => q[0] - q[4]), ...own.map((q) => q[2] - q[5])) - 9;
+        const x1 = Math.max(...some.map((q) => q[0] + q[2]), ...parts.map((q) => q[2] + q[5]), ...own.map((q) => q[2] + q[5])) + 11;
         gl.uniform4fv(U.N, nodes);
         gl.uniform4fv(U.Q, bits);
         gl.uniform2fv(U.QR, wides);
+        gl.uniform4fv(U.HD, heads);
+        gl.uniform2fv(U.HR, sizes);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, y0, x1, y0, x0, y1, x1, y0, x1, y1, x0, y1]), gl.DYNAMIC_DRAW);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
@@ -399,9 +410,10 @@ void main(){
 
     each(box, (dt) => {
       quiet += dt;
-      if (quiet > mid(4.6, 1.6) && runs.length < most) {        // no drop came down here for a while: then the line itself bleeds
-        quiet = mid(4.6, 1.6) - .3;
-        start(rnd(.05, .84) * W);
+      if (quiet > mid(5, 1.8)) {                                // no drop came down here for a while: then the line itself bleeds
+        quiet = mid(5, 1.8) - .4;
+        const old = runs.find((a) => a.idle > .4 && open(a));
+        if (old && Math.random() < .45) { gather(old, { V: size(old.sc) }); quiet = 0; } else for (let i = 0; i < 8 && quiet; i++) if (start(rnd(.06, i < 6 ? .5 : .84) * W, false)) quiet = 0;
       }
       for (let i = runs.length - 1; i >= 0; i--) if (!go(runs[i], dt)) runs.splice(i, 1);
       if (!runs.length && clean) return;
@@ -418,10 +430,15 @@ void main(){
     });
     return {
       measure,
-      over(x) {                                                 // a drop came down on the line: into a pool that lies there, or it makes a new one
-        const near = runs.find((o) => Math.abs(o.x - (x - left)) < 60 && !o.done);
-        if (near) near.swell = 1;
-        return near ? true : start(x - left);
+      tracks: () => runs.filter(open).map((a) => a.x + left),
+      over(px) {                                                // a drop came down on the line: into a track that is still wet, or it hangs there on its own
+        const x = px - left;
+        const old = runs.find((a) => Math.abs(a.x - x) < 26);
+        if (!old) return start(x, true);
+        if (old.dry > .15 || old.fed > 2 || old.beads.length >= BEADS) return old.dry < .3;      // it is taken up by what hangs there
+        const top = old.beads.at(-1);
+        if (top.hang) { top.goal = Math.min(top.goal * 1.35, 330 * old.sc ** 3); top.fell = true; top.t = Math.min(top.t, top.wait * .6); } else { gather(old, { fell: true, V: old.free ? size(old.sc) : 60 * old.sc ** 3 }); old.beads.at(-1).from = x - old.x; }
+        return true;
       },
     };
   }
@@ -495,9 +512,10 @@ void main(){
     }
     measure();
 
-    // the moving pieces: [x, y, radius, tail] (tail: whole part is its length, fraction its thinner end; below zero: a flat splash)
+    // the moving pieces: [x, y, radius, tail] (tail: whole part is its length, fraction its thinner end; below zero: a flat splash).
+    // A radius may go below zero: that is how a dried streak fades, first its colour, then its shadow
     let P = [];
-    const tail = (len, r) => Math.max(1, Math.floor(len)) + clamp(r / 10, 0, .98);
+    const tail = (len, r) => Math.max(1, Math.floor(len)) + clamp((r + 8) / 20, 0, .98);
     const acts = [];
     const GROW = mid(5, 1.25);                                  // seconds a drop takes to gather and let go
     function drop(x, land, over) {
@@ -536,11 +554,12 @@ void main(){
           a.hit = t;
           a.fed = over && ads?.over(x);
         }
-        const s = t - a.hit;                            // a small splash that flattens and sinks away
-        const wide = a.r * lerp(1, 2.7, 1 - Math.exp(-s * 9));
-        const sunk = smooth(a.fed ? (s - mid(.9, .25)) / mid(1.4, .4) : (s - mid(2, .5)) / mid(5, 1.3));
-        const flat = lerp(a.r * .8, 3.4 * sc, 1 - Math.exp(-s * 11)) * (1 - sunk);
-        if (flat > .3) P.push([x, land - flat * .85, wide * (1 - .25 * sunk), -flat]);
+        const s = t - a.hit;
+        if (!a.fed) {                                   // on the reel it sits as a low dome and soaks away; on the ads the bead there takes over
+          const sunk = smooth((s - mid(2, .5)) / mid(5, 1.3));
+          const flat = lerp(a.r * .9, 4.4 * sc, 1 - Math.exp(-s * 9)) * (1 - sunk);
+          if (flat > .3) P.push([x, land - flat * .8, a.r * lerp(.9, over ? 1.15 : 1.75, 1 - Math.exp(-s * 8)) * (1 - .85 * sunk ** 3), -flat]);
+        }
         for (const [vx, vy, r] of a.bits) {
           const y = -vy * s + 170 * s * s;
           if (y < 0) P.push([x + vx * s, land + y - 2, r * sc, tail(1, 1)]);
@@ -549,24 +568,29 @@ void main(){
       };
       acts.push(a);
     }
-    function run(x, land) {                             // in the empty margins one runs down the wall instead
-      const a = { t: 0, r: rnd(5, 6.8) * sc, top: edge(x), y: 0 };
-      const end = land - rnd(10, 90);
-      a.y = a.top + 3;
+    function run(x, land) {                             // in the empty margins one runs down the wall instead, by the same rules as on the ads
+      const wait = mid(4, 1.3) * rnd(.8, 1.3);
+      const seed = rnd(0, 6.28);
+      const V = (rnd(5.4, 7.2) * sc) ** 3;
+      const a = { t: 0, idle: 0, top: edge(x) };
+      const b = { y: a.top, v: 2, V: 20, stuck: false };
       a.go = (dt) => {
         a.t += dt;
-        const s = smooth(a.t / mid(3, .8));
-        if (a.t > mid(2.4, .6) && a.y < end) a.y += dt * BLOOD * (14 + 46 * Math.max(0, Math.sin(a.t * .9 * BLOOD)) ** 2 + 14 * Math.sin(a.t * 2.7 * BLOOD + x));
-        else if (a.y >= end) a.done = (a.done || 0) + dt;
-        const dry = smooth(((a.done || 0) - mid(2, .5)) / mid(7, 1.6));
-        const r = lerp(2.4, a.r, s) * (1 - dry);
-        if (r < .5) return false;
-        const y0 = lerp(a.top, a.y - 8, dry);
-        const len = a.y - y0;
-        const cap = Math.min(Math.max(1, len), r * 2.6);
-        P.push([x, a.y, r, tail(cap, 1.7 * (1 - dry * .6))]);
-        if (len > cap + 2) P.push([x, a.y - cap + 1, 1.7 * (1 - dry * .7), tail(len - cap, 2.1 * (1 - dry * .8))]);
-        return true;
+        if (a.t < wait) {
+          b.V += (V - b.V) * (1 - Math.exp(-dt / (wait * .34)));
+          b.y = a.top + Math.cbrt(b.V) * (.3 + 1.1 * smooth(a.t / wait) ** 2);
+        } else if (b.y < land - 14) slide(b, dt * BLOOD, sc, HOLD * sc * grip(b.y, seed), false);
+        else b.v = 0;
+        a.idle = a.t > wait && b.v < .6 ? a.idle + dt : 0;
+        const dry = smooth((a.idle - mid(4, 1.2)) / mid(9, 3));
+        const fade = 8 * dry ** 4;                      // it dries up where it is, bead and track together
+        const r = Math.cbrt(b.V) * (1 - dry) - fade;
+        const len = Math.max(1, b.y - a.top);
+        const cap = Math.min(len, Math.cbrt(b.V) * (1.7 + 1.2 * clamp(b.v / 40)));
+        const film = 1.7 * sc * (1 - dry) - fade;
+        P.push([x, b.y, r, tail(cap, film)]);
+        if (len > cap + 2) P.push([x, b.y - cap + 1, film, tail(len - cap, film + .4)]);
+        return dry < 1;
       };
       acts.push(a);
     }
@@ -575,7 +599,7 @@ void main(){
     function draw(t) {
       P = P.slice(0, 16);
       buf.fill(0);
-      P.forEach((q, i) => buf.set(q, i * 4));
+      P.forEach((q, i) => buf.set(q[3] > 0 ? [q[0], q[1], q[2] + 8.001, q[3]] : q, i * 4));
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(U.S, W, H);
@@ -626,6 +650,9 @@ void main(){
         const from = wall ? walls : spots;
         let s;
         for (let i = 0; i < 8 && from.length; i++) { s = pick(from); if (Math.abs(s[0] - lastX) > W * .16) break; }
+        const tracks = wall || Math.random() > .4 ? [] : ads?.tracks() || [];                 // now and then into a track that is still wet
+        const onto = spots.filter((q) => q[2] && tracks.some((at) => Math.abs(at - q[0]) < 9));
+        if (onto.length) s = pick(onto);
         if (s) { lastX = s[0]; (wall ? run : drop)(...s); }
       }
       for (let i = acts.length - 1; i >= 0; i--) if (!acts[i].go(dt)) acts.splice(i, 1);

@@ -107,7 +107,7 @@
                 try { own ||= localStorage.getItem('site-theme'); } catch (e) { /* storage blocked */ }
                 if (!/^(light|dark)$/.test(own || '')) document.documentElement.dataset.theme = 'dark';
             }
-            const v = '?v=20261225l';
+            const v = '?v=20261225m';
             document.documentElement.dataset.season = day;
             document.documentElement.dataset.sv = v;
             document.write(`<link rel="stylesheet" href="assets/css/seasons.css${v}"><link rel="stylesheet" href="assets/css/seasons/${day}.css${v}">`);
@@ -433,7 +433,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261225l"></script>
+    <script src="assets/js/main.js?v=20261225m"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

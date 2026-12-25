@@ -1,6 +1,6 @@
 /* Halloween: bone and lavender fog by day, a near-black purple night after dark; pumpkin orange, moss, and one strip of blood */
 :root {
-    --blood: 2.25;                /* how fast the blood drips and runs, on the same scale as --tempo */
+    --blood: 2;                   /* how fast the blood drips and runs, on the same scale as --tempo */
 }
 
 :root[data-season][data-theme="light"] {

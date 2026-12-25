@@ -349,12 +349,12 @@ for a, b, n in ((0, 0, 'village-day'), (0, 1, 'village-day-lit'), (1, 0, 'villag
 
 
 # ---------- the penguin who builds the snowman ----------
-def penguin(t, pose='push', scarf='#d2160f', cap='#1c7a4b', spin=0):
+def penguin(t, pose='push', scarf='#d2160f', cap='#1c7a4b', spin=0, party=False):
     w = TAU * t
     s = lambda k=0: math.sin(w + k)
-    up = {'push': .0, 'cheer': .16 * max(0, s(0)), 'skate': .0, 'slide': 0}[pose]
-    lean = {'push': 13, 'cheer': 0, 'skate': 5, 'slide': 66}[pose]
-    rock = {'push': 7 * s(0), 'cheer': 3 * s(1), 'skate': 0, 'slide': 0}[pose]
+    up = {'push': .0, 'cheer': .16 * max(0, s(0)), 'skate': .0, 'slide': 0, 'sit': 0, 'hang': 0}[pose]
+    lean = {'push': 13, 'cheer': 0, 'skate': 5, 'slide': 66, 'sit': -6, 'hang': 0}[pose]
+    rock = {'push': 7 * s(0), 'cheer': 3 * s(1), 'skate': 0, 'slide': 0, 'sit': 3 * s(0), 'hang': 0}[pose]
     root = empty((0, 0, up), (0, 0, spin))
     e = empty((0, 0, .06) if pose != 'slide' else (-.25, 0, .27), (rock, lean, 0), root)
     ink, white = mat('#1d2a3f', .5, sheen=.4, coat=.15, bump=.12, scale=80), mat('#fbfaf6', .6, sss=.3, sheen=.4)
@@ -367,12 +367,14 @@ def penguin(t, pose='push', scarf='#d2160f', cap='#1c7a4b', spin=0):
         ball((.232, y * .098, .735), .0095, mat('#ffffff', .2, emit=1.3), e)
         ball((.19, y * .14, .64), (.02, .035, .024), mat('#ff9f8c', .7, sss=.3), e)
         # wings
-        a = {'push': (y * -8, -68 + 6 * s(y), 0), 'cheer': (y * (-125 - 22 * s(.6)), 0, 0), 'skate': (y * (-62 + 6 * s(0)), 0, 0), 'slide': (y * -34, 24, 0)}[pose]
+        a = {'push': (y * -8, -68 + 6 * s(y), 0), 'cheer': (y * (-125 - 22 * s(.6)), 0, 0), 'skate': (y * (-62 + 6 * s(0)), 0, 0), 'slide': (y * -34, 24, 0), 'sit': (y * (-70 - 16 * s(y)), 0, 0), 'hang': (y * -158, 0, 0)}[pose]
         g = empty((.0, y * .245, .5), a, e)
         ball((0, 0, -.15), (.085, .045, .19), ink, g)
         # feet
-        step = {'push': s(0 if y > 0 else math.pi), 'cheer': 0, 'skate': 0, 'slide': 0}[pose]
-        if pose == 'slide':
+        step = {'push': s(0 if y > 0 else math.pi), 'cheer': 0, 'skate': 0, 'slide': 0, 'sit': 0, 'hang': 0}[pose]
+        if pose in ('sit', 'hang'):
+            f = empty((.2 if pose == 'sit' else .02, y * .13, .04 if pose == 'sit' else -.05 + .03 * s(y)), (0, -58 if pose == 'sit' else 34, y * 10), e)
+        elif pose == 'slide':
             f = empty((.0, y * .13, .0), (0, 70 + 10 * s(y), 0), e)
         elif pose == 'skate' and y > 0:
             f = empty((-.2, y * .12, .12), (0, 40, 0), e)
@@ -382,6 +384,20 @@ def penguin(t, pose='push', scarf='#d2160f', cap='#1c7a4b', spin=0):
         if pose == 'skate':
             box((.26, .02, .05), mat('#dfe6ee', .12, metal=1), (.02, 0, -.055), .008, f)
     blend([ball((.255, 0, .665), (.085, .062, .034), None, e), ball((.24, 0, .645), (.06, .05, .026), None, e)], .009, beak, 3)
+    if party:                        # a bow tie and a paper hat
+        silk, gold = mat(scarf, .3, sheen=.4, coat=.3), mat('#f0b93a', .2, metal=1)
+        for y in (-1, 1):
+            blend([ball((.2, y * .075, .5), (.03, .07, .055), None, e), ball((.2, y * .115, .5), (.028, .03, .07), None, e)], .008, silk, 3)
+        ball((.222, 0, .5), (.03, .028, .032), gold, e)
+        h = empty((-.02, 0, .84), (0, -8, 0), e)
+        lathe([(.0, .42), (.008, .42), (.15, .0), (.142, -.004), (0, .38)], mat(cap, .3, coat=.6), (0, 0, 0), h, 64)
+        for k in range(3):           # gold bands round the cone
+            z = .06 + k * .11
+            r = .15 * (1 - z / .42) + .004
+            tube([(math.cos(a) * r, math.sin(a) * r, z + .02 * math.sin(a * 6)) for a in [TAU * i / 48 for i in range(49)]], .009, gold, h, sub=2, caps=False, n=8)
+        fluff([ball((0, 0, .43), .055, None, h)], .01, c='#f7d98a', strength=.04, size=.035)
+        fluff([tube([(math.cos(a) * .15, math.sin(a) * .15, .005) for a in [TAU * i / 24 for i in range(25)]], .022, None, h, sub=2, caps=False)], .009, c='#f7d98a', strength=.03, size=.03)
+        return e
     # scarf and cap
     sc = mat(scarf, .85, sheen=.8, bump=.7, scale=55)
     tube([(math.cos(a) * .215 + .015, math.sin(a) * .228, .525 + .015 * math.sin(2 * a)) for a in [TAU * i / 24 for i in range(25)]], .055, sc, e, sub=3, caps=False, n=16)

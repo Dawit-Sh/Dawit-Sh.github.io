@@ -29,6 +29,8 @@ Everything is modelled in code and rendered as soft, toy-like 3D with real light
 - `rope({...})` the thing hanging under the top bar: a rope with physics (`strip` a picture that repeats along it, or `cord`;
   `hang` a list of `{id, w, drop}`; `glow` colours for lights).
 - `air({count, make, move, draw})` things drifting behind the words. `wear(id, small, big)` puts something on the photos.
+- `air({..., aside: true})` keeps them to the two sides of the page: use it for anything that is not faint (confetti, petals, leaves).
+- `glint(el, id)` a light that travels along a repeating picture strip; `rest(el, ...)` takes decorations away while off screen.
 - `follow(els)` gives `--x --y` of the pointer to CSS; `seen(els)` adds `.sn-seen`; `each(el, fn)` a loop for a canvas.
 
 ## What the owner asked for (do not break these)
@@ -41,5 +43,8 @@ Everything is modelled in code and rendered as soft, toy-like 3D with real light
 - Buttons get their own material for the day and stay readable, with a small slow surprise on hover.
 - Special letters, words and numbers must be true. No invented facts, no em dashes, no names of people or clients.
 - It runs by itself every year: never write a year by hand, work it out from the date.
+- The page says "The red tip of each bar is the test": keep that tip red in every theme (`.rk-bar i`).
+- Nothing may run for ever where nobody sees it: loops belong in a scene, or under `rest()`, or only on hover. Few moving layers:
+  fade five sheets of tiles, not seventy tiles.
 - Light on the page: animate only `transform` and `opacity` (or a small canvas), pictures load when near, everything pauses off
   screen, and there is a still version for `prefers-reduced-motion`.

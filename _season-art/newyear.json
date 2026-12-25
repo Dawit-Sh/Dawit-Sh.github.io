@@ -1,0 +1,6 @@
+{
+  "b0": {"w": 260}, "b1": {"w": 160}, "b2": {"w": 250}, "b3": {"w": 250}, "b4": {"w": 260}, "b5": {"w": 250}, "b6": {"w": 250}, "b7": {"w": 250}, "b8": {"w": 250}, "b9": {"w": 250},
+  "bottle": {"w": 200}, "flute": {"smooth": 5, "tint": "#ffffff", "mix": 0.1}, "flute-full": {"smooth": 3, "tint": "#ffd98a", "mix": 0.12},
+  "ride": {"w": 170}, "chute": {"w": 230}, "pal-a": {"w": 150}, "pal-b": {"w": 150},
+  "beads": {"keep": 1}, "fringe": {"keep": 1, "q": 72}, "city-day": {"keep": 1, "q": 74}, "city-night": {"keep": 1, "q": 74}
+}

@@ -24,6 +24,7 @@
     width: 100vw;
     height: var(--room);
     overflow: clip;
+    content-visibility: auto;     /* a scene you can't see costs nothing */
     pointer-events: none;
     --px: 1;
     --u: calc(var(--px) * 1px);
@@ -118,6 +119,33 @@
     height: 100%;
 }
 
+/* light that travels along a repeating picture: the picture is the mask, only the light moves */
+.sn-glint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask: var(--m) 0 0 / auto 100% repeat-x;
+    mask: var(--m) 0 0 / auto 100% repeat-x;
+}
+
+.sn-glint i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(100deg, transparent, rgba(255, 252, 236, .9) 50%, transparent);
+    transform: translateX(-110%);
+    animation: sn-glint 13s linear infinite;
+}
+
+@keyframes sn-glint {
+    55%,
+    to {
+        transform: translateX(320%);
+    }
+}
+
 /* ---------- What drifts in the air ---------- */
 .sn-air {
     position: fixed;
@@ -184,6 +212,10 @@
 @media (prefers-reduced-motion: reduce) {
     .sn-film > img {
         animation: none;
+    }
+
+    .sn-glint {
+        display: none;
     }
 }
 

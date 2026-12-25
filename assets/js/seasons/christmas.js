@@ -16,7 +16,7 @@ export default function christmas(k) {
   });
   const strip = $('.strip');
   add(strip, 'xm-cap');
-  add(strip, 'xm-ice');
+  k.glint(add(strip, 'xm-ice'), 'icicles');
   wear('hat', { w: 28, css: 'left:-1px;top:-11px;transform:rotate(-12deg)' }, { w: 128, css: 'left:31%;top:-11.5%;transform:rotate(-4deg)' });
 
   // ---------- Ice and snow on the page ----------

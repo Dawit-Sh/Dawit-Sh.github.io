@@ -1,290 +1,465 @@
-// New Year: the ball comes down the margin as you scroll, and at the bottom of the page the old year rolls over into the new one
+// New Year: the year flips over behind the headline and floats up as balloons above the city; fireworks; penguins, champagne, a dance floor
 export default function newyear(k) {
-  const { add, fit, gap, margin, sky, garland, bulb, wear, grow, hangLine, underHat, hangers, seeded, rnd, seg, soft, back, lerp, isDark, small, strip, root } = k;
-  add(document.body, 'sn-mood');
+  const { add, $, $$, still, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, wear, canvas, onWidth, isDark, isPhone } = k;
+
+  // The year that is coming, or that has just begun
   const now = new Date();
-  const last = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
-  const next = last + 1;
-  const party = ['#ff3b1f', '#ffc93c', '#3b82f6', '#12a26a', '#ff7ab0'];
+  const year = now.getMonth() > 5 ? now.getFullYear() + 1 : now.getFullYear();
+  const midnight = new Date(year, 0, 1);
+  const digits = [...String(year)];
+  const before = [...String(year - 1)];
 
-  const starPath = 'm0 1 3.200 6.600 7.300 1-5.300 5.100 1.300 7.300L0 17.600-6.500 21l1.300-7.300-5.300-5.100 7.300-1Z';
-  const star = (s = 1) => `<g transform="scale(${s})"><path d="${starPath}" fill="var(--gold)" stroke="var(--gold-2)" stroke-width=".8" stroke-linejoin="round"/></g>`;
-  garland((i) => (i % 4 === 2 ? star(0.95) : bulb(i % 2 ? '#ffc93c' : '#ffe9b0', i, 0.86)), { per: 5, span: 190, sag: 19 });
+  // ---------- Fireworks: every spark's place is worked out from its age, so a shell is only a list of directions ----------
+  const GOLD = [['#fff3cf', '#ffd46b', '#e59a1c'], ['#ffe9f0', '#ff8fae', '#d13b6c'], ['#e9f1ff', '#8fb8ff', '#3e62d8'], ['#fff', '#ffe3a1', '#f0b440']];
+  const INK = [['#e9ac2f', '#d08a10', '#a86a08'], ['#e4567f', '#c9355f', '#a01f48'], ['#5f82e6', '#3a57c4', '#24398f'], ['#f0b940', '#dd9a1c', '#b67a10']];
+  const SHAPES = {
+    ball: () => { const z = rnd(-1, 1); const a = rnd(0, 6.283); const r = Math.sqrt(1 - z * z); return [r * Math.cos(a), r * Math.sin(a)]; },
+    ring: (i, n) => { const a = (i / n) * 6.283; return [Math.cos(a), Math.sin(a) * .42]; },
+    play: (i, n) => {                 // a play button, because this is a video editor's sky
+      const t = (i / n) * 3;
+      const P = [[-.62, -.86], [.9, 0], [-.62, .86], [-.62, -.86]];
+      const [a, b] = [P[Math.floor(t)], P[Math.floor(t) + 1]];
+      const f = t % 1;
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    },
+  };
+  function sky(host, cls) {
+    const cv = add(host, cls, '', 'canvas');
+    let c, w, h;
+    const size = () => { w = host.clientWidth; h = host.clientHeight; c = canvas(cv, w, h, 1.5); };
+    size();
+    onWidth(size);
+    const shells = [];
+    const launch = (x, y, o = {}) => {
+      const n = o.n || (isPhone() ? 60 : 110);
+      const shape = SHAPES[o.shape || 'ball'];
+      const set = o.set ?? Math.floor(Math.random() * 4);
+      shells.push({ x, y, t: -(o.rise ?? 1.7), r: o.r || rnd(90, 150), set, from: o.from ?? h, long: o.long || 1, sparks: Array.from({ length: n }, (_, i) => [...shape(i, n), i % 3, rnd(.9, 1.06)]) });
+    };
+    const at = (s, p, t) => {         // shoots out, slows down in the air, then sinks
+      const q = 1 - Math.exp(-2.6 * t);
+      return [s.x + p[0] * p[3] * s.r * q, s.y + p[1] * p[3] * s.r * q + 11 * s.long * t * t];
+    };
+    const draw = (dt) => {
+      if (!shells.length) return;
+      c.clearRect(0, 0, w, h);
+      const dark = isDark();
+      c.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+      c.lineCap = 'round';
+      for (let i = shells.length - 1; i >= 0; i--) {
+        const s = shells[i];
+        s.t += dt * .8;
+        const col = (dark ? GOLD : INK)[s.set];
+        if (s.t < 0) {                // climbing: a spark with a tail
+          const p = 1 + s.t / 1.7;
+          const y = s.from + (s.y - s.from) * (1 - (1 - p) ** 2.2);
+          const x = s.x + Math.sin(p * 5) * 3;
+          const g = c.createLinearGradient(x, y, x, y + 46);
+          g.addColorStop(0, col[1]);
+          g.addColorStop(1, 'transparent');
+          c.globalAlpha = .9;
+          c.strokeStyle = g;
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x, y + 46);
+          c.stroke();
+          continue;
+        }
+        const life = 3.4 * s.long;
+        const q = s.t / life;
+        if (q >= 1) { shells.splice(i, 1); continue; }
+        if (s.t < .5 && dark) {
+          const r = s.r * 1.1;
+          const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+          g.addColorStop(0, col[1]);
+          g.addColorStop(1, 'transparent');
+          c.globalAlpha = .34 * (1 - s.t / .5);
+          c.fillStyle = g;
+          c.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+        }
+        for (let m = 0; m < 3; m++) {
+          c.strokeStyle = col[q > .55 ? Math.min(2, m + 1) : m];
+          c.lineWidth = (dark ? 2.3 : 3) * (1 - q * .5);
+          c.globalAlpha = clamp((1 - q) * 1.7) * (q > .5 ? .55 + .45 * Math.sin(s.t * 22 + m * 2) : 1);
+          c.beginPath();
+          for (const p of s.sparks) {
+            if (p[2] !== m) continue;
+            const a = at(s, p, s.t);
+            const b = at(s, p, Math.max(0, s.t - .13 - .16 * q));
+            c.moveTo(a[0] + .01, a[1]);
+            c.lineTo(b[0], b[1]);
+          }
+          c.stroke();
+        }
+      }
+      c.globalAlpha = 1;
+      if (!shells.length) c.clearRect(0, 0, w, h);
+    };
+    return { launch, draw, cv, get w() { return w; }, get h() { return h; } };
+  }
 
-  wear(
-    '<svg viewBox="0 0 64 54"><path d="M14 46 38 5l14 36c-10 7-26 9-38 5Z" fill="#ffc93c"/><path d="m23 31 23-4 3 7-31 6ZM31 17l10-2 3 7-17 2Z" fill="#ff3b1f"/><circle cx="38" cy="6" r="5.500" fill="#ff3b1f"/></svg>',
-    `<svg viewBox="0 0 160 190"><defs><linearGradient id="sn-cone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffdb70"/><stop offset=".55" stop-color="#f6b92a"/><stop offset="1" stop-color="#c98508"/></linearGradient><clipPath id="sn-coneclip"><path d="M12 172 80 18l68 154c-40 16-96 16-136 0Z"/></clipPath></defs>
-      <path d="M12 172 80 18l68 154c-40 16-96 16-136 0Z" fill="url(#sn-cone)"/><g clip-path="url(#sn-coneclip)" fill="#e0301a"><path d="M-10 150 170 110v22L-10 174ZM20 104l120-30v20L10 128ZM40 62l70-18v16L34 80Z"/></g>
-      <g fill="#fff">${[[60, 98], [96, 70], [70, 146], [110, 128], [84, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
-      <g transform="translate(80 18)" stroke-width="5" stroke-linecap="round">${Array.from({ length: 16 }, (_, i) => `<path d="M0 0L${(Math.cos(i * 0.3927) * 19).toFixed(1)} ${(Math.sin(i * 0.3927) * 19).toFixed(1)}" stroke="${i % 2 ? '#ff3b1f' : '#ff8a6b'}"/>`).join('')}</g></svg>`,
-    { w: 46, x: 27, y: -36 },
-  );
+  // ---------- The hero: a split-flap board as wide as the page ----------
+  const hero = $('.hero');
+  const back = $('.hero-bg');
+  add(back, 'ny-rays');
+  const board = add(back, 'ny-board');
+  const flaps = digits.map((d, i) => {
+    const f = add(board, 'ny-flap');
+    let shown = still ? d : before[i];
+    const half = (cls, t) => { const e = add(f, cls); add(e, '', '', 'b').textContent = t; return e; };
+    const top = half('t', shown);
+    const low = half('l', shown);
+    return {
+      f,
+      async to(next, ms = 900) {      // the upper half falls forward and lands as the lower half
+        const a = half('t ny-fall', shown);
+        const b = half('l ny-land', next);
+        top.firstChild.textContent = next;
+        shown = next;
+        a.animate([{ transform: 'rotateX(0)', filter: 'brightness(1)' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.86)' }], { duration: ms * .5, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'both' });
+        await b.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(1.08)' }, { transform: 'rotateX(0)', offset: .62 }, { transform: 'rotateX(13deg)', offset: .78 }, { transform: 'rotateX(0)', filter: 'brightness(1)' }], { duration: ms * .85, delay: ms * .5, easing: 'ease-out', fill: 'both' }).finished;
+        low.firstChild.textContent = next;
+        a.remove();
+        b.remove();
+      },
+    };
+  });
+  if (!still) {
+    const fire = sky(back, 'ny-sky');
+    // only where there are no words: the two sides of the page, and between the text and the reel
+    const spots = () => {              // x, y and how big
+      const m = (innerWidth - 1152) / 2;
+      if (m < 60) return [[innerWidth * .93, .1, 42], [innerWidth * .08, .07, 36]];
+      const r = Math.min(150, m * .52);
+      return [[m * .46, .3, r], [innerWidth - m * .46, .24, r], [m * .46, .56, r], [innerWidth - m * .46, .52, r]];
+    };
+    const volley = async (n = 7) => {
+      const list = spots();
+      for (let i = 0; i < n; i++) {
+        const [x, y, r] = list[i % list.length];
+        fire.launch(x, y * fire.h + rnd(-24, 24), { r: r * rnd(.8, 1), from: fire.h * .78, shape: i === 2 ? 'play' : pick(['ball', 'ball', 'ring']) });
+        await wait(rnd(900, 1500));
+      }
+    };
+    let on = true;
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(hero);
+    const wait = (ms) => new Promise((ok) => { setTimeout(async () => { while (!on || document.hidden) await new Promise((r) => { setTimeout(r, 500); }); ok(); }, ms); });
+    k.each(back, (dt) => fire.draw(dt));
+    (async () => {
+      await wait(2300);
+      await Promise.all(flaps.map(async (f, i) => { await wait(i * 420); return f.to(digits[i], i === 3 ? 2100 : 1300); }));   // the whole board turns, the new number last
+      volley();
+      for (;;) {
+        await wait(24000);
+        await Promise.all(flaps.map(async (f, i) => {          // the whole board runs through and comes home to the year
+          await wait(i * 330);
+          for (let n = 0; n < 4; n++) await f.to(String((Number(digits[i]) + 7 + n) % 10), 620);
+          return f.to(digits[i], 1300);
+        }));
+        volley(5);
+      }
+    })();
+  }
 
-  // paper streamers curl down from under the film strip
-  fit(add(strip, 'sn-streamers'), (w) => {
-    const r = seeded(19);
-    let out = '';
-    for (let x = 14; x < w; x += 24 + r() * 44) {
-      const long = 18 + r() * 32;
-      const c = ['var(--gold)', '#ff3b1f', '#ffe08a', '#3b82f6', '#ff7ab0'][Math.floor(r() * 5)];
-      let d = `M${x.toFixed(1)} 0`;
-      for (let y = 0; y < long; y += 8) d += `q${(y / 8) % 2 ? -9 : 9} 4 0 8`;
-      out += `<g class="sn-swing" style="transform-origin:${x.toFixed(1)}px 0;animation-delay:${(-r() * 4).toFixed(2)}s"><path d="${d}" stroke="${c}"/></g>`;
-    }
-    return `<svg width="${w}" height="66" fill="none" stroke-width="3" stroke-linecap="round">${out}</svg>`;
+  rope({
+    strip: 'beads', thick: 15, sag: 34, y: 4, swag: 420, thread: 'rgba(200,152,60,.95)',
+    every: 132,
+    hang: [{ id: 'star-gold', w: 34, drop: 14 }, { id: 'comb-ivory', w: 46, drop: 5 }, { id: 'star-rose', w: 27, drop: 24 }, { id: 'disco', w: 45, drop: 8 }, { id: 'star-gold', w: 25, drop: 28 }, { id: 'comb-navy', w: 40, drop: 8 }, { id: 'star-gold', w: 31, drop: 18 }, { id: 'comb-rose', w: 44, drop: 6 }],
+  });
+  k.glint(add($('.strip'), 'ny-fringe'), 'fringe');
+  wear('partyhat', { w: 18, css: 'left:6px;top:-15px;transform:rotate(-9deg)' }, { w: 88, css: 'left:37.5%;top:-20%;transform:rotate(-5deg)' });
+
+  const rows = $$('.rk-row');
+  rows.forEach((r) => add(r, 'ny-fizz').append(add(null, '', '', 'i')));
+  follow(rows);
+
+  // ---------- Foil confetti, sparse and slow ----------
+  const foil = [['#f4cf7c', '#c78f24'], ['#fdf0cf', '#dcc083'], ['#e88ba0', '#b94a66'], ['#5a70c4', '#2c3c86']];
+  air({
+    aside: true,
+    count: () => 34,
+    make: (w, h) => { const z = Math.random(); return { x: rnd(0, w), y: rnd(-20, h), z: .12 + z * .45, s: 4 + z * 6, v: 13 + z * 20, a: rnd(0, 6), w: rnd(.5, 1.3), b: rnd(0, 6), c: pick(foil), curl: Math.random() < .28 }; },
+    move: (p, dt, t, w, h) => { p.a += p.w * dt; p.y += p.v * dt * (1 + .35 * Math.sin(p.a * 2)); p.x += Math.sin(t * .4 + p.b) * 12 * dt; wrap(p, w, h); },
+    draw: (c, p) => {
+      const f = Math.cos(p.a);
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.b + p.a * .3);
+      c.globalAlpha = .85;
+      if (p.curl) {
+        c.strokeStyle = p.c[f > 0 ? 0 : 1];
+        c.lineWidth = 1.8;
+        c.beginPath();
+        for (let i = 0; i <= 14; i++) c[i ? 'lineTo' : 'moveTo'](i * p.s * .28 - p.s * 2, Math.sin(i * .95 + p.a) * p.s * .42);
+        c.stroke();
+      } else {
+        c.scale(1, Math.max(.12, Math.abs(f)));
+        c.fillStyle = p.c[f > 0 ? 0 : 1];
+        c.fillRect(-p.s / 2, -p.s * .8, p.s, p.s * 1.6);
+        if (f > .8) { c.globalAlpha = (f - .8) * 4; c.fillStyle = '#fff'; c.fillRect(-p.s / 2, -p.s * .8, p.s * .5, p.s * 1.6); }
+      }
+      c.restore();
+    },
   });
 
-  // ---------- Hanging by the headline ----------
-  const ball = (r) => {   // a mirror ball: rows of little mirrors, narrower towards the edge
-    const q = seeded(5);
-    let out = `<circle r="${r}" fill="var(--gold-2)"/>`;
-    const rows = 7;
-    const cols = 8;
-    for (let i = 0; i < rows; i += 1) {
-      const y0 = Math.sin((i / rows - 0.5) * Math.PI) * r;
-      const y1 = Math.sin(((i + 1) / rows - 0.5) * Math.PI) * r;
-      for (let j = 0; j < cols; j += 1) {
-        const x = (y, n) => (Math.sqrt(Math.max(0, r * r - y * y)) * Math.sin((n / cols - 0.5) * Math.PI)).toFixed(1);
-        const tone = ['#fff6d8', '#ffdf86', '#ffcf5a', '#f3b93a', '#e0a020', '#ffe9ad'][Math.floor(q() * 6)];
-        out += `<path ${q() < 0.35 ? `class="sn-flicker" style="animation-delay:${(-q() * 2.8).toFixed(2)}s"` : ''} d="M${x(y0, j)} ${y0.toFixed(1)}L${x(y0, j + 1)} ${y0.toFixed(1)} ${x(y1, j + 1)} ${y1.toFixed(1)} ${x(y1, j)} ${y1.toFixed(1)}Z" fill="${tone}" stroke="var(--gold-2)" stroke-width=".7"/>`;
+  // ---------- Midnight over the city: the last balloon flies off and the new one comes up ----------
+  scene('#work', (s) => {
+    const u = s.u;
+    const fire = still ? null : sky(s.el, 'ny-sky');
+    // the countdown, or a hello once it is over
+    const line = s.add('ny-count');
+    const cell = {};
+    const fill = () => {
+      const left = Math.max(0, Math.floor((midnight - Date.now()) / 1000));
+      if (!left) { line.classList.add('ny-now'); line.textContent = `Hello, ${year}`; return false; }
+      if (!line.firstChild) {
+        ['days', 'hours', 'minutes', 'seconds'].forEach((n) => { const e = add(line, 'ny-cell'); cell[n] = add(e, '', '', 'b'); add(e, '', '', 'small').textContent = n; });
+        add(line, 'ny-to').textContent = `to ${year}`;
       }
-    }
-    return `${out}<circle cx="${-r * 0.35}" cy="${-r * 0.4}" r="${r * 0.2}" fill="#fff" opacity=".65"/>`;
-  };
-  const clock = (r, h, m, id = '') => `<circle r="${r}" fill="#fff" stroke="var(--gold)" stroke-width="${r * 0.16}"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 ${-r * 0.8}v${i % 3 ? r * 0.1 : r * 0.2}" transform="rotate(${i * 30})" stroke="#1c2740" stroke-width="${i % 3 ? 1 : 1.800}"/>`).join('')}<path ${id && `class="${id}-h"`} d="M0 0V${-r * 0.45}" transform="rotate(${h})" stroke="#1c2740" stroke-width="${r * 0.11}" stroke-linecap="round"/><path ${id && `class="${id}-m"`} d="M0 0V${-r * 0.68}" transform="rotate(${m})" stroke="#ff3b1f" stroke-width="${r * 0.08}" stroke-linecap="round"/><circle r="${r * 0.09}" fill="#1c2740"/>`;
-  hangers([[`<g transform="translate(0 17)" class="sn-shine">${ball(17)}</g>`, 0.42], [star(1.15), 0.08], [`<g transform="translate(0 15)">${clock(15, 0, -12)}</g>`, 0.66], [star(0.8), 0.3]]);
+      const v = { days: Math.floor(left / 86400), hours: Math.floor(left / 3600) % 24, minutes: Math.floor(left / 60) % 60, seconds: left % 60 };
+      Object.entries(v).forEach(([n, x]) => {
+        const text = String(x).padStart(2, '0');
+        if (cell[n].textContent === text) return;
+        cell[n].textContent = text;
+        if (!still) cell[n].animate([{ transform: 'rotateX(80deg)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+      });
+      return true;
+    };
+    fill();
 
-  // ---------- The ball drop, down the margin with you ----------
-  margin((el, w, h) => {
-    const x = Math.round(w / 2);
-    const floor = h - 74;
-    el.innerHTML = `<svg width="${w}" height="${h}"><path d="M${x} 0V${floor}" stroke="var(--gold-2)" stroke-width="3" opacity=".55"/><path d="M${x - 30} ${floor}h60M${x - 20} ${floor + 5}h40" stroke="var(--gold-2)" stroke-width="3" stroke-linecap="round" opacity=".55"/><g class="sn-shine sn-ball">${ball(25)}</g><text x="${x}" y="${floor + 42}" text-anchor="middle" class="sn-year" style="font-size:32px" fill="var(--gold)">${next}</text></svg>`;
-    const g = el.querySelector('.sn-ball');
-    const year = el.querySelector('text');
-    return (p) => {
-      g.setAttribute('transform', `translate(${x} ${lerp(44, floor - 26, p).toFixed(1)}) rotate(${(p * 200).toFixed(0)})`);
-      year.style.opacity = (0.16 + 0.84 * seg(p, 0.985, 1)).toFixed(2);
-      year.classList.toggle('sn-shine', p > 0.99);
+    const H = 148;                                                  // how tall a balloon is, in units
+    const sizes = digits.map((d) => (H * k.art[`b${d}`].w) / k.art[`b${d}`].h);
+    const all = sizes.reduce((a, b) => a + b, 0) - 18 * 3;
+    let x = -all / 2;
+    const balloon = (d, i, at) => {
+      const e = s.add('ny-balloon', `left:calc(50% + var(--u)*${at.toFixed(1)});--w:${sizes[i].toFixed(1)}`);
+      pic(e, `b${d}`, { w: (H * k.art[`b${d}`].w) / k.art[`b${d}`].h });
+      add(e, 'ny-string');
+      e.style.setProperty('--late', `${-i * 1.7}s`);
+      return e;
+    };
+    const places = sizes.map((w) => { const at = x; x += w - 18; return at; });
+    const flock = digits.map((d, i) => balloon(d, i, places[i]));
+    const last = flock[3];
+
+    const city = s.add('ny-city');
+    duo(city, 'city');
+    // the tower clock shows the reader's own time
+    const face = add(city, 'ny-clock');
+    const hands = [add(face, 'h'), add(face, 'm')];
+    const clock = () => { const d = new Date(); const m = d.getMinutes() + d.getSeconds() / 60; hands[1].style.rotate = `${m * 6}deg`; hands[0].style.rotate = `${((d.getHours() % 12) + m / 60) * 30}deg`; };
+    clock();
+    if (still) return null;
+    setInterval(() => { if (s.live) { fill(); clock(); } }, 1000);
+    s.each((dt) => fire.draw(dt));
+
+    const old = balloon(before[3], 3, places[3]);
+    s.el.insertBefore(old, city);
+    last.style.visibility = 'hidden';
+    const volley = async (n) => {
+      for (let i = 0; i < n; i++) {
+        const side = i % 2 ? rnd(.68, .93) : rnd(.07, .32);
+        const y = rnd(.24, .46);
+        fire.launch(s.w * (s.phone ? (i % 2 ? rnd(.8, .95) : rnd(.05, .2)) : side), s.h * y, { r: rnd(74, 128) * (s.phone ? .55 : 1), shape: i === 3 ? 'play' : i % 5 === 4 ? 'ring' : 'ball', long: i % 4 === 1 ? 1.35 : 1 });
+        await s.wait(rnd(800, 1500));
+      }
+    };
+    return async () => {
+      await s.wait(2600);
+      // the old number slips its string and drifts away
+      old.classList.add('ny-free');
+      s.run(old, [{ transform: 'none' }, { transform: `translate(${14 * u}px, ${-60 * u}px) rotate(7deg)`, offset: .3 }, { transform: `translate(${-10 * u}px, ${-190 * u}px) rotate(-6deg)`, offset: .65 }, { transform: `translate(${34 * u}px, ${-430 * u}px) rotate(9deg)` }], { ms: 7600, ease: 'cubic-bezier(.45,.05,.75,.7)' }).then(() => old.remove());
+      await s.wait(2600);
+      last.style.visibility = '';
+      await s.run(last, [{ transform: `translateY(${330 * u}px) rotate(-7deg)` }, { transform: `translateY(${-16 * u}px) rotate(3deg)`, offset: .72 }, { transform: `translateY(${5 * u}px) rotate(-1deg)`, offset: .88 }, { transform: 'none' }], { ms: 5600, ease: 'cubic-bezier(.25,.5,.4,1)' });
+      for (;;) {
+        await volley(9);
+        await s.wait(9000);
+        await Promise.all(flock.map((b, i) => s.run(b, [{ transform: 'none' }, { transform: `translateY(${-20 * u}px) rotate(${i % 2 ? 3 : -3}deg)`, offset: .4 }, { transform: `translateY(${4 * u}px)`, offset: .75 }, { transform: 'none' }], { ms: 3200, delay: i * 420, ease: 'ease-in-out' })));
+      }
     };
   });
 
-  // ---------- The scenes: how the night goes around the world ----------
-  // Results to Work: twelve grapes for the twelve strokes of midnight, as in Spain
-  gap(0, (g) => {
-    const wide = g.R - g.L;
-    const tower = grow(g, `<svg viewBox="0 0 70 118"><path d="M12 118V44h46v74Z" fill="var(--night-2)"/><path d="M8 44h54v6H8ZM6 112h58v6H6Z" fill="var(--night)"/><path d="M14 44 35 14l21 30Z" fill="var(--night)"/><path d="M35 14V4" stroke="var(--gold)" stroke-width="2"/><circle cx="35" cy="4" r="3" fill="var(--gold)"/><g transform="translate(35 68)">${clock(17, -6, -72, 'sn-c')}</g><path d="M28 118V102a7 7 0 0 1 14 0v16Z" fill="var(--night)"/></svg>`, { x: g.R - 70 * g.s, w: 70 }, 0.04, 0.24);
-    const hh = tower.querySelector('.sn-c-h');
-    const mm = tower.querySelector('.sn-c-m');
-    g.on((p) => {
-      const t = seg(p, 0.16, 0.72);
-      hh.setAttribute('transform', `rotate(${lerp(-6, 0, t).toFixed(1)})`);
-      mm.setAttribute('transform', `rotate(${lerp(-72, 0, t).toFixed(1)})`);
+  // ---------- Champagne: a penguin sits on the cork ----------
+  scene('#formats', (s) => {
+    const u = s.u;
+    const G = 44;
+    const cx = s.w * (s.phone ? .38 : .46);
+    const BW = 90;                                                   // the bottle, in units
+    const BH = (BW * k.art.bottle.h) / k.art.bottle.w;
+    const FW = 58;
+    const FH = (FW * k.art.flute.h) / k.art.flute.w;
+    const put = (x, up = 0) => `left:${x}px;bottom:calc(var(--u)*${G + up})`;
+    s.add('ny-table');
+    const pals = (s.phone ? [-118] : [-372, -262, -164]).map((x, i) => {
+      const p = s.pic(i % 2 ? 'pal-b' : 'pal-a', { w: s.phone ? 84 : 92, fps: 7, phase: i * .37 });
+      p.style.cssText += put(cx + x * u, -6 - i * 5);
+      return p;
     });
-    const room = wide - 110 * g.s;
-    for (let i = 0; i < 12; i += 1) {
-      const c = i % 2 ? ['#8b46d8', '#7434bd'] : ['#8cc152', '#6fa53a'];
-      const it = g.put(`<svg viewBox="0 0 34 44"><path d="M17 12C16 6 18 3 22 1" stroke="#7a5a34" stroke-width="2.400" stroke-linecap="round" fill="none"/><path d="M17 9C10 2 4 4 2 8c5 5 11 5 15 1Z" fill="#5d8a4a"/>${[[8, 15], [17, 14], [26, 15], [12.5, 23], [21.5, 23], [17, 31.5]].map(([x, y], n) => `<circle cx="${x}" cy="${y}" r="5.800" fill="${c[n % 2]}"/><circle cx="${x - 1.8}" cy="${y - 1.8}" r="1.400" fill="#fff" opacity=".7"/>`).join('')}</svg>`, { x: g.L + room * ((i + 0.5) / 12) - 13 * g.s, y: 3, w: 27 });
-      const t0 = 0.16 + i * 0.047;
-      g.on((p) => {
-        const t = seg(p, t0, t0 + 0.09);
-        it.style.opacity = t > 0 ? 1 : 0;
-        it.style.transform = `translateY(${(-Math.abs(Math.sin((1 - t) * Math.PI * 1.5)) * 44 * (1 - t) * g.s).toFixed(1)}px) scale(${back(t).toFixed(3)})`;
-      });
-    }
-  });
-
-  // Work to How I work: a cork pops and two glasses meet
-  const flute = (dir) => `<svg viewBox="0 0 40 96" ${dir < 0 ? 'style="transform:scaleX(-1)"' : ''}><path d="M10 4c-3 24-2 46 10 50 12-4 13-26 10-50Z" fill="#fff" fill-opacity=".35" stroke="var(--gold-2)" stroke-width="1.500"/><path d="M9.500 18c-1.500 18 1 32 10.500 35 9.500-3 12-17 10.500-35-5 3-14-2-21 0Z" fill="var(--gold)" opacity=".85"/><g fill="#fff" opacity=".9"><circle cx="16" cy="40" r="1.400"/><circle cx="22" cy="32" r="1.200"/><circle cx="18" cy="26" r="1"/><circle cx="24" cy="44" r="1.200"/></g><path d="M20 54v32M8 90c4-4 20-4 24 0Z" stroke="var(--gold-2)" stroke-width="2.400" stroke-linecap="round" fill="none"/></svg>`;
-  gap(1, (g) => {
-    const mid = (g.L + g.R) / 2;
-    const x = g.s < 1 ? mid : g.L + (g.R - g.L) * 0.72;
-    [1, -1].forEach((d) => {
-      const it = g.put(flute(d), { x: x - 20 * g.s, y: 0, w: 40 });
-      it.style.transformOrigin = '50% 90%';
-      g.on((p) => {
-        const t = soft(seg(p, 0.1, 0.5));
-        const away = lerp(240, 21, t) * g.s;
-        it.style.opacity = soft(seg(p, 0.08, 0.3));
-        it.style.transform = `translateX(${(-d * away).toFixed(1)}px) rotate(${(d * 15 * soft(seg(p, 0.4, 0.5))).toFixed(1)}deg)`;
-      });
+    const n = s.phone ? 3 : 6;
+    const glasses = Array.from({ length: n }, (_, i) => {
+      const x = cx + ((s.phone ? 74 : 116) + i * (s.phone ? 58 : 74)) * u;
+      const g = s.add('ny-glass', `${put(x, -8 - (i % 2) * 9)};width:calc(var(--u)*${FW});height:calc(var(--u)*${FH.toFixed(1)})`);
+      pic(g, 'flute', { w: FW });
+      const f = pic(g, 'flute-full', { w: FW });
+      f.style.clipPath = `inset(${still ? 0 : 88}% 0 0 0)`;
+      return { g, f, x: x + (FW / 2) * u, y: s.h - (G - 8 - (i % 2) * 9 + FH * .9) * u };
     });
-    const clink = g.put(`<svg viewBox="-30 -30 60 60" class="sn-shine">${Array.from({ length: 10 }, (_, i) => `<path d="M0 -10V-${i % 2 ? 20 : 27}" transform="rotate(${i * 36})" stroke="var(--gold)" stroke-width="2.600" stroke-linecap="round"/>`).join('')}</svg>`, { x: x - 30 * g.s, y: 62, w: 60 });
-    g.on((p) => { const t = seg(p, 0.49, 0.62); clink.style.opacity = t > 0 && t < 1 ? 1 - t * 0.8 : 0; clink.style.transform = `scale(${(0.4 + t).toFixed(2)})`; });
-    if (g.s < 1) return;
-    const bottle = grow(g, '<svg viewBox="0 0 44 108"><path d="M16 4h12v24c0 10 12 14 12 30v46c0 3-2 4-4 4H8c-2 0-4-1-4-4V58c0-16 12-20 12-30Z" fill="#1f5b3c"/><path d="M15 6h14v20c0 5 2 8 4 11H11c2-3 4-6 4-11Z" fill="var(--gold)"/><path d="M6 64h32v26H6Z" fill="#fff6df"/><path d="M12 72h20M15 79h14" stroke="var(--gold-2)" stroke-width="2"/><path d="M9 56c1-8 6-12 9-17" stroke="#fff" stroke-opacity=".4" stroke-width="2.500" stroke-linecap="round" fill="none"/></svg>', { x: g.L + 20, w: 44 }, 0.04, 0.22);
-    bottle.style.zIndex = 1;
-    const cork = g.put('<svg viewBox="0 0 14 18"><path d="M1 6c0-7 12-7 12 0v3H1Z" fill="#c98a45"/><path d="M3 9h8v9H3Z" fill="#e0b27c"/></svg>', { x: g.L + 35, y: 104, w: 14 });
-    const fizz = g.put(`<svg viewBox="-30 -40 60 44"><g fill="var(--gold)">${Array.from({ length: 12 }, (_, i) => `<circle cx="${Math.round(Math.sin(i * 2.4) * 22)}" cy="${-4 - ((i * 7) % 34)}" r="${1.5 + (i % 3)}"/>`).join('')}</g></svg>`, { x: g.L + 12, y: 106, w: 60 });
-    g.on((p) => {
-      const t = seg(p, 0.24, 0.5);
-      cork.style.opacity = seg(p, 0.16, 0.22) * (1 - seg(p, 0.46, 0.5));
-      cork.style.transform = `translate(${(t * 420).toFixed(1)}px, ${(-(Math.sin(t * Math.PI * 0.95) * 30) + t * 74).toFixed(1)}px) rotate(${(t * 900).toFixed(0)}deg)`;
-      const f = seg(p, 0.24, 0.4);
-      fizz.style.opacity = f > 0 ? 1 - f : 0;
-      fizz.style.transform = `scale(${(0.3 + f).toFixed(2)})`;
-    });
-  });
-
-  // How I work to What I make: the new year written with a sparkler
-  const digit = {
-    0: 'M14 2C4 2 2 14 2 24s2 22 12 22 12-12 12-22S24 2 14 2',
-    1: 'M6 11 16 2v44',
-    2: 'M3 13C4 5 9 2 14 2c7 0 11 5 11 11 0 11-15 17-22 33h23',
-    3: 'M4 6c5-6 20-5 20 6 0 7-6 10-12 10 7 0 14 4 14 12 0 14-19 15-24 6',
-    4: 'M20 46V2L2 33h25',
-    5: 'M24 2H7L5 21c9-5 21-1 21 11 0 15-18 17-24 8',
-    6: 'M22 4C10 4 2 16 2 31c0 20 24 19 24 2 0-15-19-16-23-2',
-    7: 'M3 2h23C17 14 12 28 10 46',
-    8: 'M14 22C1 20 3 2 14 2s13 18 0 20c-16 3-15 24 0 24s16-21 0-24',
-    9: 'M25 17C24 1 2 1 3 16c1 14 20 12 22 1 1 16-6 27-18 29',
-  };
-  gap(2, (g) => {
-    const it = g.put(`<svg viewBox="-4 -4 146 56" class="sn-shine" fill="none" stroke-linecap="round" stroke-linejoin="round">${String(next).split('').map((n, i) => `<g transform="translate(${i * 36} 0)"><path class="sn-w" pathLength="1" d="${digit[n]}" stroke="var(--gold)" stroke-width="5"/><path class="sn-w" pathLength="1" d="${digit[n]}" stroke="#fff" stroke-opacity=".7" stroke-width="1.500"/></g>`).join('')}<g class="sn-tip"><g class="sn-spark">${Array.from({ length: 14 }, (_, i) => `<path d="M0 0V-${[13, 8, 16, 10][i % 4]}" transform="rotate(${i * 25.7})" stroke="${i % 3 ? 'var(--gold)' : '#ff8a3c'}" stroke-width="1.600"/>`).join('')}</g><circle r="3.500" fill="#fff"/></g></svg>`, { x: (g.L + g.R) / 2 - 84 * g.s, y: 14, w: 168 });
-    const strokes = [...it.querySelectorAll('.sn-w')];
-    strokes.forEach((s) => { s.style.strokeDasharray = 1; });
-    const tip = it.querySelector('.sn-tip');
-    g.on((p) => {
-      const t = seg(p, 0.1, 0.62) * 4;
-      strokes.forEach((s, i) => { s.style.strokeDashoffset = (1 - seg(t, i >> 1, (i >> 1) + 0.94)).toFixed(3); s.style.visibility = t > (i >> 1) ? 'visible' : 'hidden'; });
-      const n = Math.min(3, Math.floor(t));
-      const path = strokes[n * 2];
-      const at = path.getPointAtLength(path.getTotalLength() * seg(t, n, n + 0.94));
-      tip.setAttribute('transform', `translate(${(n * 36 + at.x).toFixed(1)} ${at.y.toFixed(1)})`);
-      tip.style.opacity = t > 0 && t < 4 ? 1 : 0;
-    });
-  });
-
-  // What I make to About: flags
-  gap(3, (g) => hangLine(g, (i) => `<path d="M${-13 * g.s} 0h${26 * g.s}L0 ${30 * g.s}Z" fill="${['#ff3b1f', 'var(--gold)', 'var(--night-2)', '#ffe9b0'][i % 4]}"/>`, { span: g.s < 1 ? 342 : 290, sag: 13, per: g.s < 1 ? 11 : 8, h: 60, skip: underHat(g) }));
-
-  // About to Contact: two party poppers
-  gap(4, (g) => {
-    const r = seeded(23);
-    [[g.L + 4, 1], [g.R - 48 * g.s, -1]].forEach(([x, d], side) => {
-      const pop = grow(g, `<svg viewBox="0 0 44 44" ${d < 0 ? 'style="transform:scaleX(-1)"' : ''}><path d="M2 42 16 10l18 18Z" fill="var(--gold)"/><path d="m7 31 8 8M11 21l13 13" stroke="#ff3b1f" stroke-width="4"/><ellipse cx="25" cy="19" rx="13" ry="5" transform="rotate(45 25 19)" fill="var(--gold-2)"/></svg>`, { x, w: 44 }, 0.04, 0.2);
-      pop.style.zIndex = 1;
-      for (let i = 0; i < (g.s < 1 ? 16 : 34); i += 1) {
-        const c = party[i % 5];
-        const it = g.put(`<svg viewBox="0 0 10 10">${i % 3 ? `<path d="M0 2h10v5H0Z" fill="${c}"/>` : `<circle cx="5" cy="5" r="4" fill="${c}"/>`}</svg>`, { x: x + (d > 0 ? 26 : 8) * g.s, y: 30, w: 8 });
-        const a = 0.35 + r() * 0.85;
-        const far = (90 + r() * (g.s < 1 ? 190 : 430)) * g.s;
-        const high = 40 + r() * 46;
-        const spin = r() * 900;
-        g.on((p) => {
-          const t = seg(p, 0.2 + side * 0.05, 0.86);
-          const out = 1 - (1 - t) ** 3;
-          it.style.opacity = t > 0 ? 1 - seg(t, 0.82, 1) : 0;
-          it.style.transform = `translate(${(d * far * Math.cos(a) * out * 1.25).toFixed(1)}px, ${((-high * Math.sin(Math.min(1, t * 1.7) * Math.PI * 0.62) + 74 * t * t) * g.s).toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg)`;
+    const bot = s.add('ny-bottle', `${put(cx - (BW / 2) * u, -8)};width:calc(var(--u)*${BW});height:calc(var(--u)*${BH.toFixed(1)})`);
+    pic(bot, 'bottle', { w: BW });
+    const RW = 84;
+    const ride = pic(bot, 'ride', { w: RW, fps: 5, css: `position:absolute;left:calc(50% - var(--u)*${RW / 2 + 2});bottom:calc(100% - var(--u)*20)` });
+    bot.prepend(ride);                                               // the cork goes into the neck, behind its rim
+    if (still) return null;
+    const foam = s.add('ny-sky', '', 'canvas');
+    let c = canvas(foam, s.w, s.h, 1.5);
+    const bub = dot(24, [[0, '#fffdf4'], [.4, '#fff0c4'], [.72, '#eebb52'], [.88, 'rgba(206,146,36,.9)'], [1, 'rgba(206,146,36,0)']]);
+    const drops = [];
+    const mouth = { x: cx, y: s.h - (G - 8 + BH) * u };
+    const g = 300 * u;
+    const streams = [];
+    s.each((dt) => {
+      if (!drops.length && !streams.length && !foam.dirty) return;
+      c.clearRect(0, 0, s.w, s.h);
+      foam.dirty = drops.length + streams.length > 0;
+      c.lineCap = 'round';
+      for (let i = streams.length - 1; i >= 0; i--) {                // the arc of wine: what left the mouth between then and now
+        const a = streams[i];
+        a.t += dt;
+        const from = Math.max(0, a.t - a.stop);
+        const to = Math.min(a.life, a.t);
+        if (from >= a.life) { streams.splice(i, 1); continue; }
+        [[8, '#d99a26', .5], [5.4, '#f7c95c', .95], [1.8, '#fff6d6', .9]].forEach(([w, col, al]) => {
+          c.strokeStyle = col;
+          c.globalAlpha = al;
+          c.lineWidth = w * u;
+          c.beginPath();
+          for (let j = 0; j <= 30; j++) {
+            const q = from + ((to - from) * j) / 30;
+            c[j ? 'lineTo' : 'moveTo'](mouth.x + a.vx * q + Math.sin(q * 17 - a.t * 9) * 1.3 * u, mouth.y + a.vy * q + .5 * g * q * q);
+          }
+          c.stroke();
         });
       }
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.t += dt;
+        const q = d.t / d.life;
+        if (q >= 1) { drops.splice(i, 1); continue; }
+        const x = d.x + d.vx * d.t;
+        const y = d.y + d.vy * d.t + .5 * d.g * d.t * d.t;
+        const r = d.r * (d.soft ? 1 - q * .6 : 1);
+        c.globalAlpha = d.soft ? 1 - q * q : 1;
+        c.drawImage(bub, x - r, y - r, r * 2, r * 2);
+      }
+      c.globalAlpha = 1;
     });
-  });
-
-  // Above the footer: a city, and the year rolling over
-  gap(5, (g) => {
-    const wide = g.R - g.L;
-    const r = seeded(37);
-    let far = '';
-    let near = '';
-    let lit = '';
-    const W = wide / g.s;
-    for (let x = 0; x < W - 14;) {
-      const w = Math.min(W - x, 26 + r() * 30);
-      const h = 30 + r() * 38;
-      far += `M${x.toFixed(1)} 100v-${h.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}Z`;
-      x += w + 2;
-    }
-    for (let x = 6; x < W - 24;) {
-      const w = Math.min(W - x, 30 + r() * 34);
-      const h = 18 + r() * 44;
-      near += `M${x.toFixed(1)} 100v-${h.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}Z`;
-      if (r() < 0.3) near += `M${(x + w / 2 - 1).toFixed(1)} ${(100 - h).toFixed(1)}v-12h2v12Z`;
-      for (let wy = 100 - h + 6; wy < 94; wy += 9) for (let wx = x + 5; wx < x + w - 6; wx += 8) if (r() < 0.5) lit += `M${wx.toFixed(1)} ${wy.toFixed(1)}h3.500v4.500h-3.500Z`;
-      x += w + 10 + r() * 34;
-    }
-    const town = g.put(`<svg viewBox="0 0 ${W.toFixed(1)} 100"><path d="${far}" fill="var(--night-2)" opacity=".35"/><path d="${near}" fill="var(--night)"/><path class="sn-lit" d="${lit}" fill="#ffd061"/></svg>`, { x: g.L, w: W });
-    town.style.transformOrigin = '50% 100%';
-    const windows = town.querySelector('.sn-lit');
-    g.on((p) => { town.style.transform = `scaleY(${soft(seg(p, 0, 0.3)).toFixed(3)})`; windows.style.opacity = seg(p, 0.25, 0.5); });
-    const from = String(last);
-    const to = String(next);
-    const sign = g.put(`<svg viewBox="0 0 148 62" class="sn-shine"><defs><clipPath id="sn-roll"><path d="M-10 6h170v52H-10Z"/></clipPath></defs><g clip-path="url(#sn-roll)">${[...to].map((n, i) => `<g class="sn-roll"><text class="sn-year" text-anchor="middle" x="${19 + i * 36.500}" y="54" fill="var(--gold)">${from[i]}</text>${n === from[i] ? '' : `<text class="sn-year" text-anchor="middle" x="${19 + i * 36.500}" y="-10" fill="#ff3b1f">${n}</text>`}</g>`).join('')}</g></svg>`, { x: g.s < 1 ? (g.L + g.R) / 2 - 62 * g.s : g.L + wide * 0.12, y: g.s < 1 ? 66 : 74, w: 128 });
-    const rolls = [...sign.querySelectorAll('.sn-roll')];
-    g.on((p) => {
-      sign.style.opacity = soft(seg(p, 0.2, 0.45));
-      rolls.forEach((q, i) => { if (to[i] !== from[i]) q.setAttribute('transform', `translate(0 ${(64 * back(seg(p, 0.62 + (3 - i) * 0.04, 0.96))).toFixed(1)})`); });
-    });
-  });
-
-  // ---------- Fireworks over the page. They open on empty spots, and the bottom of the page gets the finale ----------
-  sky((s) => {
-    const rockets = [];
-    const sparks = [];
-    const paper = Array.from({ length: small.matches ? 14 : 30 }, () => ({ x: rnd(0, s.w), y: rnd(-s.h, s.h), v: rnd(24, 60), w: rnd(4, 8), a: rnd(0, 6.3), sp: rnd(-4, 4), c: party[Math.floor(rnd(0, 5))], ph: rnd(0, 6.3) }));
-    const colors = [['#ffc93c', '#ff8a3c'], ['#ff3b1f', '#ffc93c'], ['#3b82f6', '#a9c8ff'], ['#12a26a', '#b8f0c8'], ['#ff7ab0', '#ffe0ee'], ['#8b46d8', '#e2c8ff']];
-    let wait = 0.4;
-    let top = scrollY;
-    const launch = () => {
-      let x = 0;
-      let y = 0;
-      for (let i = 0; i < 14; i += 1) { x = rnd(0.05, 0.95) * s.w; y = rnd(0.12, 0.62) * s.h; if (s.clear(x, y) === 1) break; }
-      rockets.push({ x: x + rnd(-60, 60), y: s.h + 10, x0: 0, tx: x, ty: y, t: 0, d: rnd(0.8, 1.2), c: colors[Math.floor(rnd(0, colors.length))] });
-      const k0 = rockets[rockets.length - 1];
-      k0.x0 = k0.x;
+    const jet = (to) => {                                            // one drop on its way into a glass
+      const life = rnd(1.32, 1.42);
+      drops.push({ x: mouth.x + rnd(-2, 2) * u, y: mouth.y, vx: (to.x - mouth.x + rnd(-5, 5) * u) / life, vy: (to.y - mouth.y - .5 * g * life * life) / life, g, t: 0, life, r: rnd(2.2, 4.6) * u });
     };
-    const burst = (b) => {
-      const n = small.matches ? 34 : 58;
-      const power = rnd(130, 235);
-      const ring = Math.random() < 0.35;
-      for (let i = 0; i < n; i += 1) {
-        const a = (i / n) * 6.283 + rnd(-0.05, 0.05);
-        const v = ring ? power : power * Math.sqrt(Math.random());
-        sparks.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, d: rnd(0.9, 1.7), c: b.c[i % 2], r: rnd(1.2, 2.5) });
+    const spray = () => { const a = rnd(-2.2, -.95); const v = rnd(70, 190) * u; drops.push({ x: mouth.x + rnd(-6, 6) * u, y: mouth.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: g * .8, t: 0, life: rnd(.8, 1.7), r: rnd(3.5, 10) * u, soft: true }); };
+    return async () => {
+      for (;;) {
+        await s.wait(3600);
+        // the pressure builds
+        await s.run(bot, Array.from({ length: 41 }, (_, i) => { const a = (i / 40) ** 1.5 * 2.6 * (i % 2 ? 1 : -1); return { transform: `rotate(${i === 40 ? 0 : a}deg) translateX(${i === 40 ? 0 : a * .5 * u}px)` }; }), { ms: 3400 });
+        // pop
+        for (let i = 0; i < 46; i++) spray();
+        s.run(ride, [{ transform: 'none' }, { transform: `translateY(${-(mouth.y / u + 190) * u}px) rotate(26deg)` }], { ms: 1900, ease: 'cubic-bezier(.15,.6,.5,1)' });
+        await s.wait(420);
+        // one long arc after another, a glass at a time
+        for (const gl of glasses) {
+          const fillUp = s.run(gl.f, [{ clipPath: 'inset(88% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { ms: 2900, delay: 1250, ease: 'cubic-bezier(.3,.2,.5,1)' });
+          const life = 1.37;
+          streams.push({ t: 0, stop: 2.5, life, vx: (gl.x - mouth.x) / life, vy: (gl.y - mouth.y - .5 * g * life * life) / life });
+          for (let i = 0; i < 40; i++) { jet(gl); if (i % 2 === 0) spray(); await s.wait(62); }
+          if (gl === glasses[n - 1]) await fillUp;
+        }
+        // cheers
+        const mid = Math.floor(n / 2);
+        const tip = (gl, d) => s.run(gl.g, [{ transform: 'none' }, { transform: `translate(${d * 5 * u}px, ${-13 * u}px) rotate(${d * 7}deg)`, offset: .4 }, { transform: `translate(${d * 3 * u}px, ${-13 * u}px) rotate(${d * 5}deg)`, offset: .55 }, { transform: 'none' }], { ms: 2600, ease: 'ease-in-out' });
+        tip(glasses[mid], -1);
+        tip(glasses[mid - 1], 1);
+        s.wait(1040).then(() => { const t = s.add('ny-ting', `left:${(glasses[mid].x + glasses[mid - 1].x) / 2}px;top:${glasses[mid].y - 2 * u}px`); s.run(t, [{ transform: 'scale(0) rotate(0)', opacity: 1 }, { transform: 'scale(1) rotate(40deg)', opacity: 1, offset: .35 }, { transform: 'scale(1.3) rotate(70deg)', opacity: 0 }], { ms: 1300, ease: 'ease-out' }).then(() => t.remove()); });
+        // and he comes home by parachute
+        const CW = 128;
+        const CH = (CW * k.art.chute.h) / k.art.chute.w;
+        const ch = s.pic('chute', { w: CW, fps: 6 });
+        ch.style.cssText += `left:${cx - (CW / 2) * u}px;top:0`;
+        const land = mouth.y - (CH - 6) * u;
+        const f = Array.from({ length: 21 }, (_, i) => { const t = i / 20; const a = Math.sin(t * 12.566); return { transform: `translate(${a * 46 * (1 - t) * u}px, ${(-CH * u) + (land + CH * u) * t}px) rotate(${a * 5 * (1 - t)}deg)` }; });
+        await s.run(ch, f, { ms: 11500, ease: 'cubic-bezier(.3,.4,.6,1)' });
+        await s.wait(500);
+        s.run(ride, [{ transform: 'none', opacity: 0 }, { transform: 'none', opacity: 1 }], { ms: 700 });
+        await s.run(ch, [{ transform: `translateY(${land}px)`, opacity: 1 }, { transform: `translateY(${land}px)`, opacity: 0 }], { ms: 900, delay: 250 });
+        ch.remove();
+        // drink up
+        await Promise.all(glasses.map((gl, i) => s.run(gl.f, [{ clipPath: 'inset(0% 0 0 0)' }, { clipPath: 'inset(88% 0 0 0)' }], { ms: 4200, delay: i * 500, ease: 'ease-in-out' })));
       }
     };
-    return (dt) => {
-      const { c } = s;
+  });
+
+  // ---------- The dance floor ----------
+  scene('#contact', (s) => {
+    const u = s.u;
+    const floor = s.add('ny-floor');
+    const cols = s.phone ? 9 : 18;
+    // all the tiles, dim; then five sheets of the same tiles, each with a few of them lit, that fade in and out by turns
+    const sheets = Array.from({ length: 6 }, (_, n) => add(floor, n ? 'on' : '', `--cols:${cols};--late:${-n * 2.7}s;--for:${5 + n * 1.3}s`));
+    for (let i = 0; i < cols * 4; i++) {
+      const css = `grid-area:${Math.floor(i / cols) + 1}/${(i % cols) + 1};--c:${['#f2b84a', '#e06a8a', '#5d7be0', '#fff2cf'][(i * 7 + (i >> 2)) % 4]}`;
+      add(sheets[0], '', css, 'i');
+      add(sheets[1 + ((i * 37) % 60) % 5], '', css, 'i');
+    }
+    const beams = add(s.el, 'ny-sky', '', 'canvas');
+    const c = canvas(beams, s.w, s.h, 1);
+    const B = s.phone ? 150 : 138;
+    const ball = s.add('ny-ball', `left:calc(50% - var(--u)*${B / 2});top:calc(var(--u)*18);width:calc(var(--u)*${B})`);
+    pic(ball, 'mirror', { w: B, fps: 7 });
+    const stamp = ['#ffd98a', '#ff9db5', '#9db9ff', '#ffffff'].map((x) => dot(64, [[0, x], [.55, x], [1, 'rgba(255,255,255,0)']]));
+    const spots = Array.from({ length: s.phone ? 26 : 54 }, (_, i) => ({ a: i * 2.399, v: ((i * 61) % 54) / 54, c: stamp[i % 4], r: 10 + ((i * 17) % 9) }));
+    const light = (dt, t) => {
+      c.clearRect(0, 0, s.w, s.h);
+      const cx = s.w / 2;
+      const cy = 95 * u;
       const dark = isDark();
-      const slid = s.top - top;
-      top = s.top;
-      const end = root.scrollHeight - innerHeight - s.top < 40;
-      wait -= dt;
-      if (wait < 0 && sparks.length < 420) { launch(); if (end) launch(); wait = end ? rnd(0.3, 0.7) : s.top < s.h ? rnd(0.6, 1.3) : rnd(2, 3.8); }
-      for (const f of paper) {
-        f.y += f.v * dt - slid * 0.25;
-        f.a += f.sp * dt;
-        if (f.y > s.h + 10) f.y = -10; else if (f.y < -s.h) f.y = s.h;
-        const x = f.x + Math.sin(s.t + f.ph) * 18;
-        c.globalAlpha = s.see(f, x, f.y, dt) * (dark ? 0.7 : 0.75);
-        c.fillStyle = f.c;
-        c.save(); c.translate(x, f.y); c.rotate(f.a); c.scale(1, Math.cos(f.a * 1.7)); c.fillRect(-f.w / 2, -f.w / 4, f.w, f.w / 2); c.restore();
+      for (const p of spots) {                                       // each mirror throws one spot, and they all go round with the ball
+        const a = p.a + t * .16;
+        const z = Math.cos(a);
+        if (z < .06) continue;
+        const x = cx + Math.tan(Math.asin(Math.sin(a) * .93)) * s.w * .24;
+        const y = 14 * u + p.v * (s.h - 40 * u);
+        if (Math.hypot(x - cx, y - cy) < 82 * u) continue;
+        const far = 1 + Math.abs(x - cx) / s.w;
+        c.globalAlpha = (dark ? .42 : .6) * Math.min(1, z * 2.2);
+        c.save();
+        c.translate(x, y);
+        c.rotate(Math.atan2(y - cy, x - cx));
+        c.drawImage(p.c, -p.r * far * 1.5 * u, -p.r * .7 * u, p.r * far * 3 * u, p.r * 1.4 * u);
+        c.restore();
       }
-      c.lineCap = 'round';
-      for (let i = rockets.length - 1; i >= 0; i -= 1) {
-        const b = rockets[i];
-        b.t += dt / b.d;
-        const e = 1 - (1 - Math.min(1, b.t)) ** 2;
-        const x = lerp(b.x0, b.tx, e);
-        const y = lerp(s.h + 10, b.ty, e);
-        c.globalAlpha = s.clear(x, y) * 0.8;
-        c.strokeStyle = b.c[0]; c.lineWidth = 2;
-        c.beginPath(); c.moveTo(x, y); c.lineTo(x - (b.tx - b.x0) * 0.03, y + 20 * (1 - e) + 5); c.stroke();
-        if (b.t >= 1) { rockets.splice(i, 1); burst(b); }
+      c.globalAlpha = 1;
+    };
+    const n = s.phone ? 4 : 7;
+    const GAP = 70;
+    const conga = s.add('ny-conga', `width:calc(var(--u)*${n * GAP})`);
+    for (let i = 0; i < n; i++) pic(conga, i % 2 ? 'pal-b' : 'pal-a', { w: 74, fps: 8, phase: i * .16, css: `position:absolute;left:calc(var(--u)*${i * GAP});bottom:0` });
+    if (still) { light(0, 1); conga.style.left = `calc(50% - var(--u)*${(n * GAP) / 2})`; return null; }
+    s.each(light);
+    const L = n * GAP * u;
+    conga.style.transform = `translateX(${-L - 40}px)`;
+    return async () => {
+      await s.run(ball, [{ transform: `translateY(${-240 * u}px)` }, { transform: `translateY(${8 * u}px)`, offset: .8 }, { transform: 'none' }], { ms: 5200, ease: 'cubic-bezier(.3,.3,.4,1)' });
+      for (;;) {
+        const mid = (s.w - L) / 2;
+        const speed = s.phone ? 40 : 66;
+        await s.run(conga, [{ transform: `translateX(${-L - 40}px)` }, { transform: `translateX(${mid}px)` }], { ms: ((mid + L + 40) / speed) * 1000 });
+        await s.wait(9000);
+        await s.run(conga, [{ transform: `translateX(${mid}px)` }, { transform: `translateX(${s.w + 40}px)` }], { ms: ((s.w + 40 - mid) / speed) * 1000 });
+        await s.wait(3500);
       }
-      if (dark) c.globalCompositeOperation = 'lighter';
-      for (let i = sparks.length - 1; i >= 0; i -= 1) {
-        const q = sparks[i];
-        q.t += dt;
-        if (q.t > q.d) { sparks.splice(i, 1); continue; }
-        const drag = Math.exp(-2.1 * dt);
-        q.vx *= drag; q.vy = q.vy * drag + 46 * dt;
-        q.x += q.vx * dt; q.y += q.vy * dt - slid;
-        const left = 1 - q.t / q.d;
-        c.globalAlpha = s.clear(q.x, q.y) * Math.min(1, left * 1.6) * (dark ? 0.95 : 0.9);
-        c.strokeStyle = q.c; c.lineWidth = q.r * (0.5 + left * 0.6);
-        c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x - q.vx * 0.055, q.y - q.vy * 0.055); c.stroke();
-      }
-      c.globalCompositeOperation = 'source-over';
     };
   });
 }

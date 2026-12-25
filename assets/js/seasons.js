@@ -33,7 +33,7 @@ function tick(now) {
   last = now;
   let busy = false;
   for (const l of loops) if (l.on) { busy = true; l.fn(dt, now / 1000); }
-  ticking = busy ? requestAnimationFrame(tick) : 0;
+  ticking = busy ? setTimeout(() => { ticking = requestAnimationFrame(tick); }, 9) : 0;    // the pause: 60 to 80 drawings a second are plenty on a fast screen
 }
 const wake = () => { if (!ticking && !still) { last = performance.now(); ticking = requestAnimationFrame(tick); } };
 function each(el, fn) {              // fn(seconds since the last frame, seconds) while el is on screen
@@ -342,15 +342,20 @@ function halo(col) {
 
 // ---------- Things drifting in the air, behind every word on the page ----------
 // make(w, h, first) gives one thing {x, y, ...}; move(p, dt, t, w, h) moves it and says whether to keep it; draw(c, p, t) draws it
-function air({ count, make, move, draw, front = false }) {
+// aside: only down the two sides of the page, never behind a word (nothing at all where there are no sides)
+function air({ count, make, move, draw, front = false, aside = false }) {
   if (still) return;
   const cv = add(document.body, `sn-air${front ? ' sn-front' : ''}`, '', 'canvas');
-  let w, h, c, list;
+  let w, h, c, list, edge;
+  const keep = (p) => { if (aside && Math.abs(p.x - w / 2) < edge) p.x = w / 2 + (p.x < w / 2 ? -edge : edge); };
   const size = () => {
     w = innerWidth;
     h = innerHeight;
     c = canvas(cv, w, h, 1.5);
-    list = Array.from({ length: Math.round(count(w, h)) }, () => make(w, h, true));
+    edge = 600;
+    const side = w / 2 - edge;
+    const n = !aside ? count(w, h) : side < 50 ? 0 : Math.min(count(w, h), (side * h) / 9000);
+    list = Array.from({ length: Math.round(n) }, () => { const p = make(w, h, true); if (aside) p.x = rnd(0, side) + (Math.random() < .5 ? 0 : w - side); return p; });
   };
   size();
   onWidth(size);
@@ -363,7 +368,7 @@ function air({ count, make, move, draw, front = false }) {
       const p = list[i];
       p.y -= d * (p.z || .3);        // what is nearer moves more as the page scrolls
       if (move(p, dt, t, w, h) === false) list[i] = make(w, h, false);
-      else draw(c, p, t, w, h);
+      else { keep(p); draw(c, p, t, w, h); }
     }
     c.globalAlpha = 1;
   });
@@ -383,6 +388,15 @@ function dot(size, stops) {           // a round soft picture to stamp
   c.fillStyle = g;
   c.fillRect(0, 0, size, size);
   return e;
+}
+
+// a band of light that travels along a picture strip now and then (only the light moves, so it costs next to nothing)
+function glint(parent, id, css = '') { add(add(parent, 'sn-glint', `--m:url("${url(id)}");${css}`), '', '', 'i'); rest(parent); }
+
+// what hangs on the page (a fringe, icicles) is taken away while it is off screen, with everything that moves in it
+function rest(...els) {
+  const io = new IntersectionObserver((list) => list.forEach((e) => { e.target.style.visibility = e.isIntersecting ? '' : 'hidden'; }), { rootMargin: '80px' });
+  els.forEach((e) => io.observe(e));
 }
 
 // adds class sn-seen once an element has been scrolled to
@@ -424,5 +438,6 @@ export default async function decorate(name, version = '') {
   const [made, list] = await Promise.all([import(`./seasons/${name}.js${v}`), fetch(`${base}art.json${v}`).then((r) => r.json())]);
   art = list;
   root.classList.add('sn-ready');
-  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, follow, wear, root, get art() { return art; } });
+  rest($('.hero-bg'));
+  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, glint, rest, follow, wear, root, get art() { return art; } });
 }

@@ -1,6 +1,6 @@
 // New Year: the year flips over behind the headline and floats up as balloons above the city; fireworks; penguins, champagne, a dance floor
 export default function newyear(k) {
-  const { add, $, $$, still, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, wear, canvas, onWidth, isDark, isPhone } = k;
+  const { add, $, $$, still, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, wear, canvas, onWidth, isDark, isPhone, TEMPO } = k;
 
   // The year that is coming, or that has just begun
   const now = new Date();
@@ -112,7 +112,8 @@ export default function newyear(k) {
     const low = half('l', shown);
     return {
       f,
-      async to(next, ms = 900) {      // the upper half falls forward and lands as the lower half
+      async to(next, slow = 900) {    // the upper half falls forward and lands as the lower half
+        const ms = slow / TEMPO;
         const a = half('t ny-fall', shown);
         const b = half('l ny-land', next);
         top.firstChild.textContent = next;
@@ -139,13 +140,13 @@ export default function newyear(k) {
       for (let i = 0; i < n; i++) {
         const [x, y, r] = list[i % list.length];
         fire.launch(x, y * fire.h + rnd(-24, 24), { r: r * rnd(.8, 1), from: fire.h * .78, shape: i === 2 ? 'play' : pick(['ball', 'ball', 'ring']) });
-        await wait(rnd(900, 1500));
+        await wait(rnd(1900, 2700));        // no more than three a second, or a sky full of them flashes
       }
     };
     let on = true;
     new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(hero);
-    const wait = (ms) => new Promise((ok) => { setTimeout(async () => { while (!on || document.hidden) await new Promise((r) => { setTimeout(r, 500); }); ok(); }, ms); });
-    k.each(back, (dt) => fire.draw(dt));
+    const wait = (ms) => new Promise((ok) => { setTimeout(async () => { while (!on || document.hidden) await new Promise((r) => { setTimeout(r, 500); }); ok(); }, ms / TEMPO); });
+    k.each(back, (dt) => fire.draw(dt), TEMPO / 2);
     (async () => {
       await wait(2300);
       await Promise.all(flaps.map(async (f, i) => { await wait(i * 420); return f.to(digits[i], i === 3 ? 2100 : 1300); }));   // the whole board turns, the new number last
@@ -174,7 +175,7 @@ export default function newyear(k) {
   rows.forEach((r) => add(r, 'ny-fizz').append(add(null, '', '', 'i')));
   follow(rows);
 
-  // ---------- Foil confetti, sparse and slow ----------
+  // ---------- Foil confetti, sparse ----------
   const foil = [['#f4cf7c', '#c78f24'], ['#fdf0cf', '#dcc083'], ['#e88ba0', '#b94a66'], ['#5a70c4', '#2c3c86']];
   air({
     aside: true,
@@ -222,7 +223,7 @@ export default function newyear(k) {
         const text = String(x).padStart(2, '0');
         if (cell[n].textContent === text) return;
         cell[n].textContent = text;
-        if (!still) cell[n].animate([{ transform: 'rotateX(80deg)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+        if (!still) cell[n].animate([{ transform: 'rotateX(80deg)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2,1.2,.4,1)' });
       });
       return true;
     };
@@ -236,7 +237,7 @@ export default function newyear(k) {
       const e = s.add('ny-balloon', `left:calc(50% + var(--u)*${at.toFixed(1)});--w:${sizes[i].toFixed(1)}`);
       pic(e, `b${d}`, { w: (H * k.art[`b${d}`].w) / k.art[`b${d}`].h });
       add(e, 'ny-string');
-      e.style.setProperty('--late', `${-i * 1.7}s`);
+      e.style.setProperty('--late', `${-i * .34}s`);
       return e;
     };
     const places = sizes.map((w) => { const at = x; x += w - 18; return at; });
@@ -252,7 +253,7 @@ export default function newyear(k) {
     clock();
     if (still) return null;
     setInterval(() => { if (s.live) { fill(); clock(); } }, 1000);
-    s.each((dt) => fire.draw(dt));
+    s.each((dt) => fire.draw(dt / 2));
 
     const old = balloon(before[3], 3, places[3]);
     s.el.insertBefore(old, city);
@@ -262,14 +263,22 @@ export default function newyear(k) {
         const side = i % 2 ? rnd(.68, .93) : rnd(.07, .32);
         const y = rnd(.24, .46);
         fire.launch(s.w * (s.phone ? (i % 2 ? rnd(.8, .95) : rnd(.05, .2)) : side), s.h * y, { r: rnd(74, 128) * (s.phone ? .55 : 1), shape: i === 3 ? 'play' : i % 5 === 4 ? 'ring' : 'ball', long: i % 4 === 1 ? 1.35 : 1 });
-        await s.wait(rnd(800, 1500));
+        await s.wait(rnd(1900, 2700));
       }
     };
     return async () => {
       await s.wait(2600);
       // the old number slips its string and drifts away
       old.classList.add('ny-free');
-      s.run(old, [{ transform: 'none' }, { transform: `translate(${14 * u}px, ${-60 * u}px) rotate(7deg)`, offset: .3 }, { transform: `translate(${-10 * u}px, ${-190 * u}px) rotate(-6deg)`, offset: .65 }, { transform: `translate(${34 * u}px, ${-430 * u}px) rotate(9deg)` }], { ms: 7600, ease: 'cubic-bezier(.45,.05,.75,.7)' }).then(() => old.remove());
+      const a = old.getBoundingClientRect();
+      const b = line.getBoundingClientRect();
+      const x = Math.max(30 * u, b.right - a.left + 16);             // the wind takes it past the countdown, never over it
+      const lost = a.right + x > s.el.getBoundingClientRect().right; // no room beside the words: it is gone before it gets there
+      const y = lost ? -Math.max(0, a.top - b.bottom - 12) : -430 * u;
+      const free = Math.max(0, a.top - b.bottom - 8);
+      s.run(old, lost
+        ? [{ transform: 'none', opacity: 1 }, { transform: `translate(${14 * u}px, ${y * .6}px) rotate(7deg)`, opacity: 1, offset: .5 }, { transform: `translate(${30 * u}px, ${y}px) rotate(-4deg)`, opacity: 0 }]
+        : [{ transform: 'none' }, { transform: `translate(${x * .3}px, ${-free * .45}px) rotate(9deg)`, offset: .25 }, { transform: `translate(${x}px, ${-free}px) rotate(14deg)`, offset: .6 }, { transform: `translate(${x + 90 * u}px, ${y}px) rotate(4deg)` }], { ms: lost ? 3600 : 7600, ease: 'cubic-bezier(.45,.05,.75,.7)' }).then(() => old.remove());
       await s.wait(2600);
       last.style.visibility = '';
       await s.run(last, [{ transform: `translateY(${330 * u}px) rotate(-7deg)` }, { transform: `translateY(${-16 * u}px) rotate(3deg)`, offset: .72 }, { transform: `translateY(${5 * u}px) rotate(-1deg)`, offset: .88 }, { transform: 'none' }], { ms: 5600, ease: 'cubic-bezier(.25,.5,.4,1)' });
@@ -364,7 +373,7 @@ export default function newyear(k) {
       for (;;) {
         await s.wait(3600);
         // the pressure builds
-        await s.run(bot, Array.from({ length: 41 }, (_, i) => { const a = (i / 40) ** 1.5 * 2.6 * (i % 2 ? 1 : -1); return { transform: `rotate(${i === 40 ? 0 : a}deg) translateX(${i === 40 ? 0 : a * .5 * u}px)` }; }), { ms: 3400 });
+        await s.run(bot, Array.from({ length: 21 }, (_, i) => { const a = (i / 20) ** 1.5 * 2.6 * (i % 2 ? 1 : -1); return { transform: `rotate(${i === 20 ? 0 : a}deg) translateX(${i === 20 ? 0 : a * .5 * u}px)` }; }), { ms: 3400 });
         // pop
         for (let i = 0; i < 46; i++) spray();
         s.run(ride, [{ transform: 'none' }, { transform: `translateY(${-(mouth.y / u + 190) * u}px) rotate(26deg)` }], { ms: 1900, ease: 'cubic-bezier(.15,.6,.5,1)' });
@@ -374,7 +383,7 @@ export default function newyear(k) {
           const fillUp = s.run(gl.f, [{ clipPath: 'inset(88% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { ms: 2900, delay: 1250, ease: 'cubic-bezier(.3,.2,.5,1)' });
           const life = 1.37;
           streams.push({ t: 0, stop: 2.5, life, vx: (gl.x - mouth.x) / life, vy: (gl.y - mouth.y - .5 * g * life * life) / life });
-          for (let i = 0; i < 40; i++) { jet(gl); if (i % 2 === 0) spray(); await s.wait(62); }
+          for (let i = 0; i < 20; i++) { jet(gl); jet(gl); spray(); await s.wait(124); }
           if (gl === glasses[n - 1]) await fillUp;
         }
         // cheers
@@ -407,7 +416,7 @@ export default function newyear(k) {
     const floor = s.add('ny-floor');
     const cols = s.phone ? 9 : 18;
     // all the tiles, dim; then five sheets of the same tiles, each with a few of them lit, that fade in and out by turns
-    const sheets = Array.from({ length: 6 }, (_, n) => add(floor, n ? 'on' : '', `--cols:${cols};--late:${-n * 2.7}s;--for:${5 + n * 1.3}s`));
+    const sheets = Array.from({ length: 6 }, (_, n) => add(floor, n ? 'on' : '', `--cols:${cols};--late:${-n * .54}s;--for:${1 + n * .26}s`));
     for (let i = 0; i < cols * 4; i++) {
       const css = `grid-area:${Math.floor(i / cols) + 1}/${(i % cols) + 1};--c:${['#f2b84a', '#e06a8a', '#5d7be0', '#fff2cf'][(i * 7 + (i >> 2)) % 4]}`;
       add(sheets[0], '', css, 'i');

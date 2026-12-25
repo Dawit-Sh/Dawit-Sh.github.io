@@ -24,6 +24,9 @@ function add(parent, cls = '', css = '', tag = 'div') {
   return e;
 }
 
+// ---------- How fast the holidays run: the scenes are written in slow time, and all of it is played this many times quicker ----------
+const TEMPO = 5;
+
 // ---------- One clock for everything drawn by hand; each drawing stops while its element is off screen ----------
 const loops = new Set();
 let ticking = 0;
@@ -32,12 +35,12 @@ function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000 || .016);
   last = now;
   let busy = false;
-  for (const l of loops) if (l.on) { busy = true; l.fn(dt, now / 1000); }
+  for (const l of loops) if (l.on) { busy = true; l.fn(dt * l.pace, (now / 1000) * l.pace); }
   ticking = busy ? setTimeout(() => { ticking = requestAnimationFrame(tick); }, 9) : 0;    // the pause: 60 to 80 drawings a second are plenty on a fast screen
 }
 const wake = () => { if (!ticking && !still) { last = performance.now(); ticking = requestAnimationFrame(tick); } };
-function each(el, fn) {              // fn(seconds since the last frame, seconds) while el is on screen
-  const l = { fn, on: false };
+function each(el, fn, pace = 1) {    // fn(seconds since the last frame, seconds) while el is on screen
+  const l = { fn, pace, on: false };
   loops.add(l);
   new IntersectionObserver(([e]) => { l.on = e.isIntersecting; if (l.on) wake(); }).observe(el);
   return l;
@@ -70,8 +73,9 @@ function load(id) {                   // for canvases
     i.decode().then(() => ok(i), () => ok(null));
   });
 }
-// A picture, w units wide (a unit is one pixel, less on a phone). Several frames become a film strip played by CSS.
-function pic(parent, id, { w, fps = 12, cls = '', css = '', phase = 0 } = {}) {
+// A picture, w units wide (a unit is one pixel, less on a phone). Several frames become a film strip played by CSS:
+// fps in slow time, but once round never takes less than `least` seconds, or legs and arms become a flicker.
+function pic(parent, id, { w, fps = 12, least = .4, cls = '', css = '', phase = 0 } = {}) {
   const a = art[id];
   const e = add(parent, `sn-pic ${cls}`, `--w:${w || a.w};aspect-ratio:${a.w}/${a.h};${css}`);
   const i = new Image();
@@ -81,15 +85,16 @@ function pic(parent, id, { w, fps = 12, cls = '', css = '', phase = 0 } = {}) {
   if (a.n) {
     e.classList.add('sn-film');
     e.style.setProperty('--n', a.n);
-    e.style.setProperty('--sec', `${(a.n / fps).toFixed(3)}s`);
-    e.style.setProperty('--late', `${(-phase * a.n / fps).toFixed(3)}s`);
+    const sec = Math.max(a.n / fps / TEMPO, Math.min(a.n / fps, least));
+    e.style.setProperty('--sec', `${sec.toFixed(3)}s`);
+    e.style.setProperty('--late', `${(-phase * sec).toFixed(3)}s`);
   }
   e.append(i);
   return e;
 }
 const duo = (parent, id, o = {}) => [pic(parent, `${id}-day`, { ...o, cls: `sn-day ${o.cls || ''}` }), pic(parent, `${id}-night`, { ...o, cls: `sn-night ${o.cls || ''}` })];
 
-// ---------- A scene: it stands in the room the holiday's CSS keeps above a section (--room), and has its own slow clock ----------
+// ---------- A scene: it stands in the room the holiday's CSS keeps above a section (--room), and has its own clock ----------
 class Scene {
   constructor(el) {
     this.el = el;
@@ -104,6 +109,7 @@ class Scene {
   // moves an element; waits with the rest of the scene while it is off screen
   go(el, frames, { ms = 1000, delay = 0, ease = 'linear', loop = 1, alt = false, fill = 'both' } = {}) {
     const a = el.animate(frames, { duration: ms, delay, easing: ease, iterations: loop, direction: alt ? 'alternate' : 'normal', fill });
+    a.playbackRate = TEMPO;
     if (still) { if (loop === Infinity) a.cancel(); else a.finish(); return a; }
     this.moves.add(a);
     if (!this.live) a.pause();
@@ -113,7 +119,7 @@ class Scene {
   }
   run(...a) { return this.go(...a).finished.catch(() => {}); }
   wait(ms) { return still ? Promise.resolve() : this.run(this.el, [], { ms, fill: 'none' }); }
-  each(fn) { return still ? null : each(this.el, fn); }
+  each(fn) { return still ? null : each(this.el, fn, TEMPO); }
   pic(id, o) { return pic(o?.in || this.el, id, o); }
   duo(id, o) { return duo(o?.in || this.el, id, o); }
   add(cls, css, tag) { return add(this.el, cls, css, tag); }
@@ -270,7 +276,7 @@ function rope(o) {
       for (let i = 2, j = 0; i < P.length; i += o.glowEvery || 4, j++) {
         const p = P[i];
         const col = o.glow[j % o.glow.length];
-        const lum = still ? .8 : .55 + .45 * Math.sin(t * .9 + j * 2.1);
+        const lum = still ? .8 : .55 + .45 * Math.sin(t * .9 * TEMPO + j * 2.1);
         const y = p.y + (o.glowY || 0) * k + Math.sin(j * 5) * 4;
         c.globalAlpha = lum * (isDark() ? .6 : .38);
         c.drawImage(halo(col), p.x - 20 * k, y - 20 * k, 40 * k, 40 * k);
@@ -334,7 +340,7 @@ function rope(o) {
       const vy = (p.y - p.py) * .985;
       p.px = p.x;
       p.py = p.y;
-      const breeze = Math.sin(t * .7 + p.x * .004) * Math.sin(t * .23 + p.x * .001) * 26 * dt * dt;
+      const breeze = Math.sin(t * .7 * TEMPO + p.x * .004) * Math.sin(t * .23 * TEMPO + p.x * .001) * 26 * dt * dt;
       let fx = 0;
       if (mvx) {
         const d = Math.hypot(p.x - mx, (p.y + 20 - my) * .8);
@@ -352,7 +358,7 @@ function rope(o) {
       let push = 0;
       const d = Math.hypot(p.x - mx, p.y + (h.drop || 0) * k + h.w * .5 * k - my);
       if (d < 60 && mvx) push = mvx * .35;
-      h.v += (-Math.sin(h.a) * 16 - h.v * .9 + ax * .012 - push + Math.sin(t * .8 + h.i) * .12) * dt;
+      h.v += (-Math.sin(h.a) * 16 - h.v * .9 + ax * .012 - push + Math.sin(t * .8 * TEMPO + h.i) * .12) * dt;
       h.a = clamp(h.a + h.v * dt, -1, 1);
     }
     draw(t);
@@ -361,7 +367,7 @@ function rope(o) {
   Promise.all(ids.map(async (id) => { pics[id] = await load(id); })).then(() => {
     box.classList.add('sn-in');
     draw(0);
-    if (!still) each(box, step);
+    if (!still) each(box, (dt, t) => step(Math.min(.05, dt * 2), t));      // twice: a rope that swings five times too fast looks like wire
   });
   onWidth(() => { build(); draw(0); });
   // the words and the reel move a little while the page settles (letters, pictures): look again when they have
@@ -420,7 +426,7 @@ function air({ count, make, move, draw, front = false, aside = false }) {
       else { keep(p); draw(c, p, t, w, h); }
     }
     c.globalAlpha = 1;
-  });
+  }, TEMPO);
 }
 function wrap(p, w, h, m = 30) {      // out on one side, in on the other
   if (p.y > h + m) p.y -= h + 2 * m;
@@ -488,5 +494,5 @@ export default async function decorate(name, version = '') {
   art = list;
   root.classList.add('sn-ready');
   rest($('.hero-bg'));
-  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, glint, rest, follow, wear, root, get art() { return art; } });
+  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, glint, rest, follow, wear, root, TEMPO, get art() { return art; } });
 }

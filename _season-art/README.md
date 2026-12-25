@@ -37,10 +37,17 @@ Everything is modelled in code and rendered as soft, toy-like 3D with real light
 - The whole theme changes: background, panels, lines, accent, film strip, buttons, hover, hero backdrop (never the plain dotted
   grid). Same layout. Every holiday has its own colours, and works in light and in dark.
 - Beautiful, 3D, detailed, creative and a little funny. Nothing flat, cheap or clip-art.
-- Slow. A walk across the screen takes 15 to 30 s; a small move 1 to 4 s; long rests. Nothing jumpy.
+- Quick, and smooth. The first version was slow and the owner asked for at least five times faster: something crosses the screen in
+  3 to 6 s, a small move takes .2 to .8 s, a rest 1 to 2 s, a hover .1 to .7 s.
+- The scenes are written in slow time (the milliseconds, frame rates and speeds in the files) and `TEMPO` in `assets/js/seasons.js`
+  plays them five times quicker: `s.run`, `s.go`, `s.wait`, `s.each`, `pic` strips and `air`. Durations in the CSS are real seconds.
+  Anything with its own clock (`each`, `el.animate`, `setTimeout`) must use `TEMPO` itself. Slower on purpose: a character's loop never
+  takes less than .4 s (`least`), fireworks and fire run at half of it (no more than three flashes a second), the rope at two fifths,
+  and words that move stay up for about 3 s.
+- Halloween opens in dark unless the visitor has chosen a theme; the other holidays open in light.
 - Nothing ever covers or crosses words, numbers, faces, videos or form fields. Scenes stay in their room. Text keeps contrast
   of at least 4.5 to 1 (large text 3 to 1). Hover backgrounds stay see-through.
-- Buttons get their own material for the day and stay readable, with a small slow surprise on hover.
+- Buttons get their own material for the day and stay readable, with a small surprise on hover.
 - Special letters, words and numbers must be true. No invented facts, no em dashes, no names of people or clients.
 - It runs by itself every year: never write a year by hand, work it out from the date.
 - The page says "The red tip of each bar is the test": keep that tip red in every theme (`.rk-bar i`).

@@ -25,7 +25,7 @@ export function geez(n) {             // 2019 is ፳፻፲፱: twenty hundreds, 
 }
 
 export default function enkutatash(k) {
-  const { add, $, $$, still, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, each, canvas, onWidth, pic, load, follow, isDark, isPhone } = k;
+  const { add, $, $$, still, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, each, canvas, onWidth, pic, load, follow, isDark, isPhone, TEMPO } = k;
   const year = turn(new Date());
 
   // ---------- Tibeb: a band that weaves itself. A shuttle carries the thread across, there and back, and leaves the pattern behind ----------
@@ -35,7 +35,7 @@ export default function enkutatash(k) {
     const w = e.clientWidth;
     const h = e.clientHeight;
     const ms = clamp(w * 1.5, 1100, 2600);
-    const go = (el, f, o) => (s ? s.run(el, f, o) : el.animate(f, { duration: o.ms, easing: o.ease || 'linear', fill: 'both' }).finished.catch(() => {}));
+    const go = (el, f, o) => (s ? s.run(el, f, o) : el.animate(f, { duration: o.ms / TEMPO, easing: o.ease || 'linear', fill: 'both' }).finished.catch(() => {}));
     const thread = add(e, 'en-thread');
     const shuttle = add(e, 'en-shuttle');
     await go(thread, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { ms: ms * .8, ease: 'cubic-bezier(.4,0,.3,1)' });
@@ -177,7 +177,7 @@ export default function enkutatash(k) {
     draw(0);
     onWidth(() => { size(); draw(0); });
     if (still) return;
-    // the slow clock of the year: a list of things that happen, each from one second to another
+    // the clock of the year: a list of things that happen, each from one second to another
     let T = 0;
     const acts = [];
     const act = (at, dur, fn) => acts.push({ at, dur, fn });
@@ -207,12 +207,12 @@ export default function enkutatash(k) {
       const b = geez(year.to);
       let keep = 0;
       while (a[keep] === b[keep]) keep++;
-      gone.slice(keep).forEach((e, i) => e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(9px) rotate(8deg)' }], { duration: 1500, delay: i * 260, easing: 'ease-in', fill: 'forwards' }));
+      gone.slice(keep).forEach((e, i) => e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(9px) rotate(8deg)' }], { duration: 300, delay: i * 52, easing: 'ease-in', fill: 'forwards' }));
       setTimeout(() => {
         gone.forEach((e) => e.remove());
         numerals = letters(year.to);
-        numerals.slice(keep).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 2000, delay: i * 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
-      }, 1600 + gone.length * 260);
+        numerals.slice(keep).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: i * 84, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
+      }, 320 + gone.length * 52);
     });
     let idle = 0;
     each(cv, (dt) => {
@@ -238,7 +238,7 @@ export default function enkutatash(k) {
         if (p.life <= 0) falling.splice(i, 1);
       }
       draw(T);
-    });
+    }, TEMPO);
   })();
 
   // ---------- The garland under the top bar ----------
@@ -474,7 +474,7 @@ export default function enkutatash(k) {
     s.each((dt, t) => {
       c.clearRect(0, 0, s.w, s.h);
       all.forEach((r) => { r.on += clamp(r.to - r.on, -dt * .4, dt * .4); });
-      ribbons(c, all, t, u * g.f);
+      ribbons(c, all, t * .8, u * g.f);
     });
     pals.forEach((q) => { q.p.style.opacity = 0; });
     // the thin stream
@@ -597,7 +597,7 @@ export default function enkutatash(k) {
     const y = (v) => (g.B + v * g.H) / s.h;
     const bee = flier(s, 'bee', 30, s.phone ? [[.1, y(.3)], [.4, y(.26)], [.72, y(.32)], [.9, y(.25)]] : [[.14, y(.27)], [.28, y(.33)], [.42, y(.25)], [.64, y(.32)], [.78, y(.26)], [.88, y(.31)]], { first: 1 });
     if (still) { burn(0, 1); bus.style.transform = `translateX(${s.w * (s.phone ? .02 : .13)}px)`; weave(g.strip); return null; }
-    s.each(burn);
+    s.each((dt, t) => burn(dt * .5, t * .5));                        // a fire was already quick
     const L = BW * u;
     bus.style.transform = `translateX(${-L - 30}px)`;
     return async () => {

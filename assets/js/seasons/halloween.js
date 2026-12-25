@@ -1,6 +1,6 @@
 // Halloween: a moon in the mist, a film strip that bleeds one drop at a time, dust on the videos that wipes off, and four small stories
 export default function halloween(k) {
-  const { add, $, $$, still, fine, rnd, pick, clamp, lerp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, rest, follow, wear, isDark, isPhone } = k;
+  const { add, $, $$, still, fine, rnd, pick, clamp, lerp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, rest, follow, wear, isDark, isPhone, TEMPO } = k;
 
   const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
@@ -38,14 +38,14 @@ export default function halloween(k) {
     const ring = add(bg, 'hw-orbit');
     [[104, 258, 226, 34, 0, 1], [74, 246, 268, 43, .4, -1], [58, 266, 176, 51, .72, 1]].forEach(([w, rx, ry, sec, at, dir], n) => {
       const q = isPhone() ? .66 : 1;
-      const e = pic(ring, 'bat', { w: w * q, fps: 13, phase: at });
+      const e = pic(ring, 'bat', { w: w * q, fps: 13, least: .28, phase: at });
       const N = 32;
       const path = Array.from({ length: N + 1 }, (_, i) => {
         const a = dir * (i / N + at) * Math.PI * 2;
         const lift = Math.sin(a * 3 + n) * 16;
         return { transform: `translate(${(Math.cos(a) * rx * q - (w * q) / 2).toFixed(1)}px, ${(Math.sin(a) * ry * q + lift).toFixed(1)}px) rotate(${(-dir * Math.sin(a) * 9).toFixed(1)}deg) scale(${(.86 + .14 * Math.sin(a + 1)).toFixed(3)})` };
       });
-      moves.push(e.animate(path, { duration: sec * 1000, iterations: Infinity }));
+      moves.push(e.animate(path, { duration: (sec * 1000) / TEMPO, iterations: Infinity }));
     });
     new IntersectionObserver(([e]) => { bg.classList.toggle('sn-off', !e.isIntersecting); moves.forEach((a) => (e.isIntersecting ? a.play() : a.pause())); }).observe(bg);
   }
@@ -63,9 +63,9 @@ export default function halloween(k) {
   };
   const spider = (c, w, h, drop, t, me) => {
     if (still) return;
-    const p = ((t + me.i * 1.7) % 26) / 26;              // down slowly, a long look around, up again
+    const p = ((t + me.i * .34) % 5.2) / 5.2;            // down, a look around, up again
     const go = p < .3 ? p / .3 : p < .62 ? 1 : p < .86 ? 1 - (p - .62) / .24 : 0;
-    me.drop = 5 + 27 * go * go * (3 - 2 * go) + (go === 1 ? Math.sin(t * 1.1) * 1.4 : 0);
+    me.drop = 5 + 27 * go * go * (3 - 2 * go) + (go === 1 ? Math.sin(t * 5.5) * 1.4 : 0);
   };
   const thread = 'rgba(150, 128, 168, .75)';
   rope({
@@ -105,7 +105,7 @@ vec2 blood(vec2 p){
     float n = id + float(i); float a = ha(n), b = ha(n + 57.), c = ha(n + 113.);
     if (a > .2) {
       float px = (n + .5 + (b - .5) * .7) * C;
-      float ln = (8. + 80. * pow(c, 2.4) + (2. + 6. * c) * sin(T * .22 + b * 40.)) * SC;
+      float ln = (8. + 80. * pow(c, 2.4) + (2. + 6. * c) * sin(T * 1.1 + b * 40.)) * SC;
       float r = (3.4 + 3.6 * fract(a * 7.3)) * SC;
       float top = E.y + (px - E.x) * K;
       vec2 g = vec2(p.x - px, top + ln - p.y);
@@ -229,6 +229,7 @@ void main(){
     const tail = (len, r) => Math.max(1, Math.floor(len)) + clamp(r / 10, 0, .98);
     const smooth = (t) => { const q = clamp(t); return q * q * (3 - 2 * q); };
     const acts = [];
+    const GROW = 1.25;                                  // seconds a drop takes to gather and let go
     function drop(x, land) {
       const a = { t: 0, r: rnd(7, 9.6) * sc, top: edge(x), v: 0, bits: [-1, .3, 1.1].map((d) => [d * rnd(16, 30), rnd(40, 66), rnd(1, 1.7)]) };
       const L1 = 24 * sc;
@@ -236,9 +237,9 @@ void main(){
       a.go = (dt) => {
         a.t += dt;
         const t = a.t;
-        if (t < 5) {                                    // it gathers, gets heavy, and hangs by less and less
-          const s = smooth(t / 3.5);
-          const q = clamp((t - 3.3) / 1.7);
+        if (t < GROW) {                                 // it gathers, gets heavy, and hangs by less and less
+          const s = smooth(t / (GROW * .7));
+          const q = clamp((t - GROW * .64) / (GROW * .36));
           const len = lerp(3, L1, s) + (L2 - L1) * q * q;
           const r = lerp(2.6 * sc, a.r, s);
           const neck = lerp(lerp(2.4, 4 * sc, s), .5, q ** 1.5);
@@ -249,43 +250,43 @@ void main(){
           a.y = y;
           return true;
         }
-        const u = t - 5;
-        const back = clamp(u / 1.5);
+        const u = t - GROW;
+        const back = clamp(u / .4);
         if (back < 1) {                                 // the thread pulls back up
           const len = lerp(L2 * .62, 4, 1 - (1 - back) ** 3);
           P.push([x, a.top + len, lerp(.9, 3.4 * sc, back) * (1 - smooth((back - .6) / .4) * .4), tail(len, 1.6)]);
         }
-        if (!a.hit) {                                   // slower than real: you should see it coming
-          a.v += 460 * dt;
+        if (!a.hit) {                                   
+          a.v += 1500 * dt;
           a.y += a.v * dt;
           if (a.y < land - 3) {
-            P.push([x, a.y, a.r * .94, tail(1, a.r * .85)], [x, a.y - a.r * .6, a.r * .52, tail(a.r * 1.1 + Math.min(22, a.v * .045), .6)]);
+            P.push([x, a.y, a.r * .94, tail(1, a.r * .85)], [x, a.y - a.r * .6, a.r * .52, tail(a.r * 1.1 + Math.min(22, a.v * .026), .6)]);
             return true;
           }
           a.hit = t;
         }
         const s = t - a.hit;                            // a small splash that flattens and sinks away
         const wide = a.r * lerp(1, 2.7, 1 - Math.exp(-s * 9));
-        const flat = lerp(a.r * .8, 3.4 * sc, 1 - Math.exp(-s * 11)) * (1 - smooth((s - 2) / 5));
-        if (flat > .3) P.push([x, land - flat * .55, wide * (1 - .25 * smooth((s - 2) / 5)), -flat]);
+        const flat = lerp(a.r * .8, 3.4 * sc, 1 - Math.exp(-s * 11)) * (1 - smooth((s - .5) / 1.3));
+        if (flat > .3) P.push([x, land - flat * .55, wide * (1 - .25 * smooth((s - .5) / 1.3)), -flat]);
         for (const [vx, vy, r] of a.bits) {
           const y = -vy * s + 170 * s * s;
           if (y < 0) P.push([x + vx * s, land + y - 2, r * sc, tail(1, 1)]);
         }
-        return s < 7;
+        return s < 1.8;
       };
       acts.push(a);
     }
-    function run(x, land) {                             // in the empty margins one runs slowly down the wall instead
+    function run(x, land) {                             // in the empty margins one runs down the wall instead
       const a = { t: 0, r: rnd(5, 6.8) * sc, top: edge(x), y: 0 };
       const end = land - rnd(10, 90);
       a.y = a.top + 3;
       a.go = (dt) => {
         a.t += dt;
-        const s = smooth(a.t / 3);
-        if (a.t > 2.4 && a.y < end) a.y += dt * (14 + 46 * Math.max(0, Math.sin(a.t * .9)) ** 2 + 14 * Math.sin(a.t * 2.7 + x));
+        const s = smooth(a.t / .8);
+        if (a.t > .6 && a.y < end) a.y += dt * (70 + 230 * Math.max(0, Math.sin(a.t * 4.5)) ** 2 + 60 * Math.sin(a.t * 11 + x));
         else if (a.y >= end) a.done = (a.done || 0) + dt;
-        const dry = smooth(((a.done || 0) - 2) / 7);
+        const dry = smooth(((a.done || 0) - .5) / 1.6);
         const r = lerp(2.4, a.r, s) * (1 - dry);
         if (r < .5) return false;
         const y0 = lerp(a.top, a.y - 8, dry);
@@ -339,20 +340,21 @@ void main(){
       onWidth(() => { measure(); paint(); });
       return;
     }
-    let next = .6;
+    let next = .3;
     let n = 0;
     let lastX = 0;
     each(box, (dt, t) => {
+      const room = P.length < 12;                       // the card draws sixteen pieces at once: never start more than it can show
       P = [];
       next -= dt;
-      if (next <= 0) {
+      if (next <= 0 && room) {
         n++;
-        next = rnd(2.4, 3.8);
+        next = rnd(.55, .95);
         const wall = walls.length > 6 && (n % 4 === 2 || !spots.length);
         const from = wall ? walls : spots;
         let s;
         for (let i = 0; i < 8 && from.length; i++) { s = pick(from); if (Math.abs(s[0] - lastX) > W * .16) break; }
-        if (s && acts.length < 5) { lastX = s[0]; (wall ? run : drop)(...s); }
+        if (s) { lastX = s[0]; (wall ? run : drop)(...s); }
       }
       for (let i = acts.length - 1; i >= 0; i--) if (!acts[i].go(dt)) acts.splice(i, 1);
       draw(t % 6000);
@@ -458,7 +460,7 @@ void main(){
       gone = true;
       clearTimeout(timer);
       cv?.classList.add('gone');
-      setTimeout(() => { cv?.remove(); cv = null; }, 2000);
+      setTimeout(() => { cv?.remove(); cv = null; }, 450);
     };
     const wipe = (x, y) => {
       if (!c || !cv) return;
@@ -472,7 +474,7 @@ void main(){
       if (!still && !light && specks < 14 && Math.random() < .5) {          // a few motes come off and sink
         specks++;
         const m = add(host, 'hw-mote', `left:${cv.offsetLeft + x}px;top:${cv.offsetTop + y}px`);
-        m.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.6)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: `translate(${rnd(-34, 34)}px, ${rnd(50, 110)}px) scale(1)` }], { duration: rnd(1800, 3000), easing: 'cubic-bezier(.2, .3, .6, 1)' }).finished.then(() => { m.remove(); specks--; }, () => {});
+        m.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.6)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: `translate(${rnd(-34, 34)}px, ${rnd(50, 110)}px) scale(1)` }], { duration: rnd(500, 900), easing: 'cubic-bezier(.2, .3, .6, 1)' }).finished.then(() => { m.remove(); specks--; }, () => {});
       }
     };
     const soon = (ms) => { if (!timer && !gone) timer = setTimeout(clear, ms); };
@@ -480,7 +482,7 @@ void main(){
       if (gone || timer) return;
       timer = 1;
       if (still || !w) { clear(); return; }
-      const T = 1500;
+      const T = 600;
       const t0 = performance.now();
       await new Promise((ok) => {
         const go = (now) => {
@@ -496,7 +498,7 @@ void main(){
       if (gone || !cv || e.pointerType !== 'mouse') return;
       const b = cv.getBoundingClientRect();
       if (!still) wipe(e.clientX - b.left, e.clientY - b.top);
-      soon(still ? 0 : light ? 500 : 1300);
+      soon(still ? 0 : light ? 250 : 700);
     }, { passive: true });
     host.addEventListener('pointerleave', () => { at = null; });
     host.addEventListener('pointerdown', () => soon(120), { passive: true });
@@ -511,7 +513,7 @@ void main(){
       load('web').then((i) => { web = i; if (cv && !at) paint(); });
       onWidth(() => { if (cv) paint(); });
       if (!fine) {
-        const io = new IntersectionObserver(([v]) => { if (v.isIntersecting) { io.disconnect(); sleep(1300).then(sweep); } }, { threshold: .55 });
+        const io = new IntersectionObserver(([v]) => { if (v.isIntersecting) { io.disconnect(); sleep(500).then(sweep); } }, { threshold: .55 });
         io.observe(host);
       }
     }, { rootMargin: '260px 0px' });
@@ -531,7 +533,7 @@ void main(){
   const land = (s, id, up, cls = '', flip = '') => s.duo(id, { w: Math.max(s.w, 1500 * s.u) / s.u, cls: `hw-land ${cls}`, css: `transform:translateX(-50%)${flip};bottom:${up}px` });
   const fog = (s, css, cls = '') => s.add(`hw-fog ${cls}`, css);
 
-  // Crossing the sky on a broom: 24 seconds from one side to the other
+  // Crossing the sky on a broom
   function witch(s, w, y) {
     const e = s.add('', `left:0;top:${y}px;opacity:0`);
     const bob = add(e, 'hw-bob', 'position:static');
@@ -551,7 +553,7 @@ void main(){
     pic(s.add('hw-sky', `left:${X(-.2) - moon / 2}px;top:${Math.max(s.phone ? 16 : 34, moon * .21)}px`), 'moon', { w: moon / U });
     land(s, 'wood', .66 * m, 'hw-far');
     const fly = witch(s, (s.phone ? 1.9 : 2.5) * m, s.phone ? 8 : 12);
-    fog(s, `bottom:${.5 * m}px;--tall:${1.9 * m}px;--pace:150s`, 'back');
+    fog(s, `bottom:${.5 * m}px;--tall:${1.9 * m}px;--pace:30s`, 'back');
     const g = s.add('hw-ghost', `left:0;bottom:${1.35 * m}px;opacity:0`);
     const gp = pic(add(g, 'hw-bob', 'position:static'), 'ghost', { w: (1.15 * m) / U, fps: 9 });
     s.duo('yard', { w: (21 * m) / U, cls: 'hw-land', css: 'transform:translateX(-50%)' });
@@ -568,7 +570,7 @@ void main(){
         s.go(e, [{ opacity: .3 }, { opacity: .8 }, { opacity: .45 }, { opacity: .9 }, { opacity: .3 }], { ms: 4200 + i * 900, loop: Infinity });
       });
     }
-    fog(s, `bottom:0;--tall:${1.05 * m}px;--pace:100s`);
+    fog(s, `bottom:0;--tall:${1.05 * m}px;--pace:20s`);
     if (still) {
       hand.style.transform = 'translateY(4%)';
       g.style.cssText += `;opacity:.8;transform:translateX(${X(s.phone ? -2.9 : 3.9)}px)`;
@@ -608,7 +610,7 @@ void main(){
     const top = s.h - 1.0667 * cw - 20 * U;
     land(s, 'wood', 34 * U, 'hw-far hw-faint');
     land(s, 'earth', 0);
-    fog(s, `bottom:${34 * U}px;--tall:${170 * U}px;--pace:120s`, 'back');
+    fog(s, `bottom:${34 * U}px;--tall:${170 * U}px;--pace:24s`, 'back');
     const at = (x, y, w) => `left:${left + x * cw - w / 2}px;top:${top + y * cw - w / 2}px;width:${w}px;height:${w}px`;
     const PX = .54;                                     // the middle of the pot, and its mouth, in the picture
     const PY = .53;
@@ -620,7 +622,7 @@ void main(){
     pic(s.el, 'fire', { w: (cw * .56) / U, fps: 9, css: `left:${left + (PX - .28) * cw}px;top:${top + .728 * cw}px` });
     const front = s.add('', 'inset:0');
     pic(s.el, 'cat', { w: 118, fps: 7, css: `left:${mid - cw * .5 - (s.phone ? 104 : 140) * U}px;bottom:${36 * U}px` });
-    fog(s, `bottom:0;--tall:${84 * U}px;--pace:90s`);
+    fog(s, `bottom:0;--tall:${84 * U}px;--pace:18s`);
     const pw = .235 * cw;
     const phone = pic(inside, 'phone', { w: pw / U, css: `position:absolute;left:${left + PX * cw - pw / 2}px;top:${top + PY * cw - pw}px;opacity:0` });
     if (still) {
@@ -709,7 +711,7 @@ void main(){
     pic(s.add('hw-sky', `left:${left + hw * .03}px;top:${Math.max(30 * U, moon * .21)}px`), 'moon', { w: moon / U });
     land(s, 'wood', 26 * U, 'hw-far', ' scaleX(-1)');
     land(s, 'earth', 0);
-    fog(s, `bottom:${40 * U}px;--tall:${170 * U}px;--pace:140s`, 'back');
+    fog(s, `bottom:${40 * U}px;--tall:${170 * U}px;--pace:28s`, 'back');
     const home = s.add('hw-home', `left:${left}px;bottom:0;width:${hw}px;height:${hh}px`);
     duo(home, 'manor', { w: hw / U });
     const R = .17;                                     // a round piece of the lit picture for each window
@@ -720,13 +722,13 @@ void main(){
       return r;
     });
     const sky = s.add('', 'inset:0');
-    fog(s, `bottom:0;--tall:${92 * U}px;--pace:95s`);
+    fog(s, `bottom:0;--tall:${92 * U}px;--pace:19s`);
     if (still) { rooms.forEach((r) => r.classList.add('lit')); return null; }
     const leave = (i) => {
       const w = rnd(44, 78) * U;
       const x = left + hw * .69;
       const y = s.h - hh * .72;
-      const e = pic(sky, 'bat', { w: w / U, fps: 13, phase: Math.random(), css: `position:absolute;left:${x - w / 2}px;top:${y}px;opacity:0` });
+      const e = pic(sky, 'bat', { w: w / U, fps: 13, least: .28, phase: Math.random(), css: `position:absolute;left:${x - w / 2}px;top:${y}px;opacity:0` });
       const side = i % 3 === 1 ? -1 : 1;
       const far = side * (s.w / 2 + 90 * U);
       s.run(e, [{ opacity: 0, transform: 'scale(.15)' }, { opacity: 1, transform: `translate(${side * 40 * U}px, ${-24 * U}px) scale(.45)`, offset: .14 }, { transform: `translate(${far * .4}px, ${rnd(-70, -20) * U}px) scale(.85)`, offset: .5 }, { opacity: 1, transform: `translate(${far}px, ${rnd(-90, 10) * U}px) scale(1.1)` }], { ms: rnd(9000, 13000), ease: 'cubic-bezier(.4, .1, .7, .8)' }).then(() => e.remove());

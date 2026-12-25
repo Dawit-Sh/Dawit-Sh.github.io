@@ -283,14 +283,14 @@ export default function lunar(k) {
     s.each((dt, t) => {
       if (flying) d.x += 64 * u * dt * (1 + .2 * Math.sin(t * .5));
       if (isDark() && (next -= dt) < 0) {
-        next = rnd(3.6, 6.4);
+        next = rnd(2.6, 4.4);
         const n = s.phone ? 56 : 100;
         shells.push({ x: rnd(.06, .94) * w, y: rnd(.12, .34) * h, r: rnd(58, 104) * u, t: 0, c: pick(FIRE), v: Array.from({ length: n }, () => { const z = rnd(-1, 1); const a = rnd(0, 6.283); const f = Math.sqrt(1 - z * z); return [f * Math.cos(a), f * Math.sin(a)]; }) });
       }
       if (!flying && !shells.length && !dirty) return;
       c.clearRect(0, 0, w, h);
       dirty = flying || shells.length > 0;
-      if (shells.length) spark(dt);
+      if (shells.length) spark(dt / 2);
       if (flying) paint(t, dt);
     });
     return async () => {
@@ -324,7 +324,7 @@ export default function lunar(k) {
     const lion = s.add('ln-lion', `${at(cx, -10)};width:calc(var(--u)*${LW});height:calc(var(--u)*283)`);
     add(lion, 'ln-shade ln-abs', 'position:absolute;left:12%;right:16%;bottom:0');
     const film = {
-      walk: pic(lion, 'lion-walk', { w: LW, fps: 6 }),        // six frames a second at 50 a second: his feet do not slide
+      walk: pic(lion, 'lion-walk', { w: LW, fps: 6 }),        // six frames at 50 a second: his feet do not slide
       idle: pic(lion, 'lion-idle', { w: LW, fps: 6 }),
       rise: pic(lion, 'lion-rise', { w: LW, cls: 'ln-once' }),
       chew: pic(lion, 'lion-chew', { w: LW, fps: 7 }),
@@ -382,7 +382,7 @@ export default function lunar(k) {
       s.run(e, [{ transform: 'scale(.4)', opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${rnd(-90, 90)}deg)`, offset: .3, easing: 'cubic-bezier(.4,0,.7,1)' }, { transform: `translate(${x * 1.35}px,${(mouth[1] - FLOOR - rnd(-6, 20)) * u}px) rotate(${rnd(-160, 160)}deg)`, opacity: 1, offset: .86 }, { transform: `translate(${x * 1.35}px,${(mouth[1] - FLOOR) * u}px) rotate(0)`, opacity: 0 }], { ms: rnd(3800, 5200), delay: i * 60, ease: 'cubic-bezier(.1,.7,.4,1)' }).then(() => { e.style.visibility = 'hidden'; });
     });
 
-    // the firecrackers go off while the scroll is out: small slow sparks at the end of the string
+    // the firecrackers go off while the scroll is out: small sparks at the end of the string
     const cv = s.add('', `left:${pole.offsetLeft - 60 * u}px;bottom:0;width:${240 * u}px;height:${240 * u}px`, 'canvas');
     const c = canvas(cv, 240 * u, 240 * u, 1.5);
     const bits = [];
@@ -439,7 +439,7 @@ export default function lunar(k) {
         out(true);
         pop = 6;
         await roll(true, 3400);
-        await s.wait(9000);
+        await s.wait(14000);                                  // long enough to read it
         await roll(false, 2600);
         out(false);
         await stand(false);

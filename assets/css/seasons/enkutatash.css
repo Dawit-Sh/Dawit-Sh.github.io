@@ -67,7 +67,7 @@
     background: url('../../seasons/enkutatash/edge-v.webp') 0 0 / 100% auto;
     box-shadow: 0 0 9px var(--cloth-shade);
     pointer-events: none;
-    animation: en-side 3.2s cubic-bezier(.2, .7, .2, 1) both;
+    animation: en-side .64s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .en-side.r {
@@ -327,7 +327,7 @@
         repeating-linear-gradient(90deg, rgba(255, 246, 205, .22) 0 1px, transparent 1px 3px),
         linear-gradient(#ffd95f, #f6bd2b 48%, #e3a015);
     box-shadow: inset 0 1.5px 0 rgba(255, 249, 220, .85), inset 0 0 0 1px rgba(150, 92, 4, .35), 0 9px 16px -9px rgba(120, 78, 4, .75);
-    transition: transform .6s var(--ease), box-shadow .6s;
+    transition: transform .12s var(--ease), box-shadow .12s;
 }
 
 .btn:hover {
@@ -361,7 +361,7 @@
     height: 9px;
     background: url('../../seasons/enkutatash/hem.webp') 0 0 / auto 100% repeat-x;
     transform: translateX(-101%);
-    transition: transform 1.7s cubic-bezier(.4, .1, .2, 1);
+    transition: transform .34s cubic-bezier(.4, .1, .2, 1);
 }
 
 .btn:hover .en-hem::after,
@@ -379,7 +379,7 @@
 .en-bud > img {
     animation: none;
     transform: translateX(-58.3333%);
-    transition: transform 1.8s steps(4);
+    transition: transform .36s steps(4);
 }
 
 .btn:hover .en-bud > img,
@@ -428,7 +428,7 @@
     transform: translateX(-102%);
     opacity: 0;
     background: url('../../seasons/enkutatash/gauze.webp') 0 0 / auto 100%;
-    transition: transform 1.5s cubic-bezier(.5, 0, .5, 1), opacity .4s .9s;
+    transition: transform .3s cubic-bezier(.5, 0, .5, 1), opacity .12s .18s;
 }
 
 [data-theme="light"] .en-net i {
@@ -462,7 +462,7 @@
 .rk-row:focus-visible .en-net i {
     transform: none;
     opacity: 1;
-    transition: transform 2.1s cubic-bezier(.25, .6, .25, 1), opacity .3s;
+    transition: transform .42s cubic-bezier(.25, .6, .25, 1), opacity .12s;
 }
 
 .rk {
@@ -542,7 +542,7 @@
 .mark:hover .en-hoop {
     translate: none;
     rotate: 45deg;
-    transition: rotate 1.6s var(--ease);
+    transition: rotate .32s var(--ease);
 }
 
 .en-frame .about-photo {
@@ -646,7 +646,7 @@
 
 .en-flip {
     position: absolute;
-    transition: transform .5s ease;
+    transition: transform .12s ease;
 }
 
 .en-flip > .sn-pic {
@@ -728,7 +728,7 @@
 
 .en-body {
     position: relative;
-    animation: en-road 1.1s ease-in-out infinite alternate;
+    animation: en-road .26s ease-in-out infinite alternate;
 }
 
 @keyframes en-road {
@@ -742,7 +742,7 @@
 }
 
 .en-wheel > img {
-    animation: en-wheel 2.1s linear infinite;
+    animation: en-wheel .42s linear infinite;
 }
 
 @keyframes en-wheel {

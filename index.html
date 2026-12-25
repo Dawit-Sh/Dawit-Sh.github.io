@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dawit Sharon, video editor and creative strategist for UGC ads</title>
 
-    <!-- Light is the default; a visitor's own choice (the switch in the top bar) is remembered -->
+    <!-- Light is the default (dark on Halloween, see the holidays below); a visitor's own choice (the switch in the top bar) is remembered -->
     <script>
         try {
             const q = new URLSearchParams(location.search).get('theme');
@@ -101,7 +101,13 @@
                 day ||= (list.find(([, d, a, b]) => now >= d - a && now <= d + b) || [])[0];
             }
             if (!/^(christmas|newyear|lunar|enkutatash|halloween|blackfriday)$/.test(day || '')) return;
-            const v = '?v=20261225j';
+            // Halloween opens in the dark, unless the visitor has chosen a theme
+            if (day === 'halloween') {
+                let own = new URLSearchParams(location.search).get('theme');
+                try { own ||= localStorage.getItem('site-theme'); } catch (e) { /* storage blocked */ }
+                if (!/^(light|dark)$/.test(own || '')) document.documentElement.dataset.theme = 'dark';
+            }
+            const v = '?v=20261225k';
             document.documentElement.dataset.season = day;
             document.documentElement.dataset.sv = v;
             document.write(`<link rel="stylesheet" href="assets/css/seasons.css${v}"><link rel="stylesheet" href="assets/css/seasons/${day}.css${v}">`);
@@ -427,7 +433,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261225j"></script>
+    <script src="assets/js/main.js?v=20261225k"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

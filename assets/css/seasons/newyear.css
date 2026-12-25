@@ -258,7 +258,7 @@
     pointer-events: none;
     transform-origin: 0 0;
     background: url('../../seasons/newyear/fringe.webp') 0 0 / auto 100% repeat-x;
-    animation: ny-sway 7s ease-in-out infinite alternate;
+    animation: ny-sway 1.4s ease-in-out infinite alternate;
 }
 
 .ny-fringe::before {         /* a second row behind, moving the other way */
@@ -270,7 +270,7 @@
     filter: brightness(.82);
     transform: translateY(9px);
     transform-origin: 0 0;
-    animation: ny-sway-back 5.6s ease-in-out infinite alternate;
+    animation: ny-sway-back 1.12s ease-in-out infinite alternate;
 }
 
 @keyframes ny-sway {
@@ -301,7 +301,7 @@
     color: #1b1636;
     background: linear-gradient(#ffeab4, #f3c867 46%, #e3a83c);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .85), inset 0 -3px 7px rgba(150, 92, 8, .35), 0 0 0 1px #c98f2c, 0 10px 20px -10px rgba(150, 96, 10, .7);
-    transition: transform .5s var(--ease), box-shadow .5s;
+    transition: transform .12s var(--ease), box-shadow .12s;
 }
 
 [data-theme="dark"] .btn {
@@ -323,7 +323,7 @@
     height: 11px;
     background: radial-gradient(circle at 50% 30%, #fffdf5 56%, transparent 60%) 0 0 / 11px 11px;
     transform: translateY(-8px);
-    transition: transform .9s cubic-bezier(.3, 1.3, .5, 1);
+    transition: transform .18s cubic-bezier(.3, 1.3, .5, 1);
 }
 
 .btn::after {
@@ -343,7 +343,7 @@
 .btn:hover::after,
 .btn:focus-visible::after {
     opacity: 1;
-    animation: ny-fizz 6s linear infinite;
+    animation: ny-fizz 1.2s linear infinite;
 }
 
 @keyframes ny-fizz {
@@ -377,7 +377,7 @@
     background:
         radial-gradient(circle, var(--gold-line) 1.2px, transparent 2px) 6px 0 / 31px 30px,
         radial-gradient(circle, var(--gold-line) .8px, transparent 1.5px) 18px 12px / 23px 20px;
-    transition: opacity .7s;
+    transition: opacity .14s;
 }
 
 .btn.ghost:hover::after {
@@ -414,7 +414,7 @@
     --r: 0px;
     -webkit-mask: radial-gradient(circle at var(--x, 0) 50%, #000 var(--r), transparent calc(var(--r) + 60px));
     mask: radial-gradient(circle at var(--x, 0) 50%, #000 var(--r), transparent calc(var(--r) + 60px));
-    transition: opacity .8s ease, --r 0s .8s;
+    transition: opacity .16s ease, --r 0s .16s;
 }
 
 [data-theme="dark"] .ny-fizz {
@@ -434,12 +434,12 @@
 .rk-row:focus-visible .ny-fizz {
     opacity: 1;
     --r: 1300px;
-    transition: opacity .3s ease, --r 1.9s cubic-bezier(.3, .3, .3, 1);
+    transition: opacity .12s ease, --r .38s cubic-bezier(.3, .3, .3, 1);
 }
 
 .rk-row:hover .ny-fizz i,
 .rk-row:focus-visible .ny-fizz i {
-    animation: ny-fizz 7s linear infinite;
+    animation: ny-fizz 1.4s linear infinite;
 }
 
 .rk {
@@ -529,7 +529,7 @@
     position: relative;
     z-index: 1;
     transform-origin: 50% 170%;
-    animation: ny-float 6.5s ease-in-out var(--late, 0s) infinite alternate;
+    animation: ny-float 1.3s ease-in-out var(--late, 0s) infinite alternate;
 }
 
 @keyframes ny-float {

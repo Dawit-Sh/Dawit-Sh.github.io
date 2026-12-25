@@ -25,7 +25,7 @@ export default function christmas(k) {
   follow(rows);
   $$('.card, .hero-reel, .intro-vid, .brief').forEach((c, i) => add(c, 'xm-roof', `--at:${-i * 83}px`));
 
-  // ---------- Snow, slow, in three depths ----------
+  // ---------- Snow, in three depths ----------
   const flake = [dot(24, [[0, 'rgba(255,255,255,1)'], [.45, 'rgba(255,255,255,.95)'], [1, 'rgba(255,255,255,0)']]), dot(48, [[0, 'rgba(255,255,255,.75)'], [1, 'rgba(255,255,255,0)']])];
   let dim = 1;
   air({
@@ -91,7 +91,7 @@ export default function christmas(k) {
     };
     return async () => {
       for (;;) {
-        const speed = (s.phone ? 62 : 104);                       // pixels a second: a slow, easy ride
+        const speed = (s.phone ? 62 : 104);                       // pixels a second
         const from = -600 * u;
         const to = s.w + 80;
         const ms = ((to - from) / speed) * 1000;

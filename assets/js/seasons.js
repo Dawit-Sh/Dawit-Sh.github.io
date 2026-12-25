@@ -334,7 +334,7 @@ function halo(col) {
   const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, col);
   g.addColorStop(.25, `color-mix(in srgb, ${col} 55%, transparent)`);
-  g.addColorStop(1, 'transparent');
+  g.addColorStop(1, /^#\w{6}$/.test(col) ? col + '00' : 'transparent');       // plain transparent is black: a grey rim by day
   c.fillStyle = g;
   c.fillRect(0, 0, 64, 64);
   return (halos[col] = e);

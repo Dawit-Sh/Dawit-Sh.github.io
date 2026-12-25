@@ -1,0 +1,786 @@
+/* Lunar New Year: silk and rice paper with cinnabar and antique gold by day, dark lacquer and lantern light by night */
+:root[data-season][data-theme="light"] {
+    --bg: #fbf4e8;
+    --panel: #fffaf0;
+    --field: #fdf5e6;
+    --text: #5b453a;
+    --hi: #2c1511;
+    --dim: #755d4d;
+    --line: #e9d5b4;
+    --red: #b3131d;
+    --ok: #1c7f66;
+    --sticky: rgba(252, 241, 225, .84);
+    --sky: linear-gradient(#f7cfb4, #fbe5d0 560px, var(--bg) 1500px);
+    --gold-line: #c9973a;
+    --wire: .3;
+    --lit: .95;
+    --silk: rgba(206, 40, 34, .1);
+    --silk-edge: rgba(224, 66, 40, .17);
+    --flat: #f6e2c4;
+    --dusk: rgba(255, 196, 150, .42);
+    --lantern: rgba(255, 140, 60, .32);
+}
+
+:root[data-season][data-theme="dark"] {
+    --bg: #17070a;
+    --panel: #260d11;
+    --field: #1c090c;
+    --text: #dcc4b2;
+    --hi: #fff0d8;
+    --dim: #b8968a;
+    --line: #4d2225;
+    --red: #f2b950;
+    --ok: #62c7a4;
+    --sticky: rgba(35, 9, 13, .8);
+    --sky: linear-gradient(#54101a, #300b12 560px, var(--bg) 1500px);
+    --gold-line: #bb8736;
+    --wire: .16;
+    --lit: .8;
+    --silk: rgba(214, 36, 34, .17);
+    --silk-edge: rgba(255, 110, 60, .2);
+    --flat: #3a0d13;
+    --dusk: rgba(168, 34, 30, .36);
+    --lantern: rgba(255, 128, 52, .6);
+}
+
+#work {
+    --room: clamp(440px, 31.5vw, 620px);
+}
+
+#formats {
+    --room: 400px;
+}
+
+#contact {
+    --room: clamp(400px, 28.5vw, 550px);
+}
+
+#work,
+#formats,
+#contact {
+    border-top: 0;
+    --gap: 56px;
+}
+
+/* ---------- Behind the headline: clouds in gold wire that light up round the pointer, plum branches, far mountains ---------- */
+.hero {
+    padding-top: 114px;
+}
+
+.hero-bg {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    overflow: clip;
+}
+
+.hero-bg::before,
+.hero-bg::after {
+    background: url('../../seasons/lunar/clouds.webp') 50% 0 / 560px auto;
+}
+
+.hero-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: var(--wire);
+    -webkit-mask: linear-gradient(#000 45%, transparent 82%);
+    mask: linear-gradient(#000 45%, transparent 82%);
+}
+
+.hero-bg::after {
+    inset: 0;
+}
+
+.hero.lit .hero-bg::after {
+    opacity: var(--lit);
+}
+
+/* they grow with the free space beside the words, and leave when there is none */
+.ln-branch {
+    position: absolute;
+    top: 72px;
+    width: clamp(0px, calc((100vw - 1152px) * 1.14), 470px);
+}
+
+.ln-l {
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.ln-r {
+    right: 0;
+    transform-origin: 100% 0;
+}
+
+.hero h1 em {
+    color: var(--red);
+}
+
+[data-theme="dark"] .hero h1 em {
+    background: linear-gradient(100deg, #f2b950, #ffe2a0 45%, #eaa63c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: .06em;
+}
+
+.hero-reel figcaption {      /* the mountains stand behind it */
+    width: fit-content;
+    padding: 3px 11px;
+    margin-left: -11px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 76%, transparent);
+}
+
+.status {
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    border-color: var(--gold-line);
+}
+
+.mark img {
+    box-shadow: 0 0 0 1.5px var(--panel), 0 0 0 3px var(--gold-line);
+}
+
+/* ---------- The strip: red silk with a woven gold edge ---------- */
+.strip-wrap {
+    position: relative;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: 40px 0 72px;
+}
+
+.ln-far {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: calc(100% - 96px);
+    width: max(100%, 1100px);
+    transform: translateX(-50%);
+    opacity: .75;
+}
+
+[data-theme="dark"] .ln-far {
+    opacity: .6;
+}
+
+.strip {
+    background: linear-gradient(transparent 14%, rgba(139, 11, 21, .66) 32% 82%, transparent 94%), url('../../seasons/lunar/brocade.webp') 50% 0 / auto 190px #9b0f1a;
+    color: #ffefd2;
+    box-shadow: 0 22px 34px -22px rgba(70, 6, 10, .75);
+}
+
+.strip-in b {
+    color: #ffdc8f;
+}
+
+.strip-in b,
+.strip-in span {
+    text-shadow: 0 1px 2px rgba(80, 4, 10, .7);
+}
+
+.strip-in em {
+    color: #ffb93c;
+}
+
+.strip::before,
+.strip::after {
+    background: linear-gradient(#ffe5a3, #dc9f3a 60%, #a96d17);
+}
+
+.strip::before {
+    top: 16px;
+}
+
+.strip::after {
+    bottom: 16px;
+}
+
+.ln-trim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: url('../../seasons/lunar/trim.webp') 0 0 / auto 100% repeat-x;
+}
+
+.ln-trim .sn-glint {
+    opacity: .7;
+}
+
+.ln-trim.t {
+    top: 0;
+}
+
+.ln-trim.b {
+    bottom: 0;
+}
+
+/* ---------- Buttons: a red envelope. The flap opens and a coin rolls out ---------- */
+.btn {
+    position: relative;
+    isolation: isolate;
+    padding: 16px 24px 16px 50px;
+    border-radius: 9px;
+    color: #fff3da;
+    background: #6d0911;
+    box-shadow: 0 12px 20px -12px rgba(110, 10, 16, .8);
+    transition: transform .6s var(--ease), box-shadow .6s;
+}
+
+.btn:hover {
+    filter: none;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 26px -14px rgba(110, 10, 16, .8);
+}
+
+.btn-s {
+    padding: 9px 15px 9px 36px;
+    border-radius: 7px;
+}
+
+.ln-env {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    --f: 28px;
+    --s: 24px;
+    perspective: 420px;
+}
+
+.btn-s .ln-env {
+    --f: 19px;
+    --s: 17px;
+}
+
+.ln-env > * {
+    position: absolute;
+}
+
+.ln-face {
+    inset: 0;
+    border-radius: inherit;
+    border-radius: 9px;
+    background: linear-gradient(100deg, rgba(255, 190, 120, .2), transparent 34% 70%, rgba(80, 0, 8, .3)), linear-gradient(#c8161f, #a50f19);
+    box-shadow: inset 0 1px 0 rgba(255, 214, 160, .5), inset 0 0 0 1px rgba(255, 205, 120, .35), inset 0 -2px 5px rgba(80, 0, 8, .4);
+    -webkit-mask: radial-gradient(circle at -16px 50%, transparent 27px, #000 27.6px);
+    mask: radial-gradient(circle at -16px 50%, transparent 27px, #000 27.6px);
+}
+
+.btn-s .ln-face {
+    border-radius: 7px;
+    -webkit-mask-image: radial-gradient(circle at -14px 50%, transparent 21px, #000 21.6px);
+    mask-image: radial-gradient(circle at -14px 50%, transparent 21px, #000 21.6px);
+}
+
+.ln-coin {
+    left: 5px;
+    top: 50%;
+    width: calc(var(--s) + 4px);
+    height: auto;
+    margin-top: calc(var(--s) / -2 - 2px);
+    transform: translateX(7px);
+    transition: transform .7s cubic-bezier(.5, 0, .3, 1);
+}
+
+.ln-flap {
+    z-index: 2;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--f);
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(.5, .05, .3, 1), z-index 0s .5s;
+}
+
+.ln-flap::before,
+.ln-flap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9px 100% 100% 9px / 9px 50% 50% 9px;
+    backface-visibility: hidden;
+}
+
+.ln-flap::before {
+    background: linear-gradient(100deg, #a90f19, #d5222a 80%);
+    box-shadow: inset -1.5px 0 0 #f0bd5c, 3px 0 6px -2px rgba(60, 0, 6, .6);
+}
+
+.ln-flap::after {
+    background: linear-gradient(100deg, #f7d485, #d99b35);
+    transform: rotateY(180deg) scaleX(-1);
+}
+
+.ln-seal {
+    position: absolute;
+    left: calc(100% - var(--s) / 2 - 2px);
+    top: 50%;
+    width: var(--s);
+    height: var(--s);
+    margin-top: calc(var(--s) / -2);
+    transform: translateZ(.5px);
+    backface-visibility: hidden;
+    filter: drop-shadow(0 1px 1.5px rgba(60, 0, 6, .7));
+}
+
+@media (hover: hover) {
+    .btn:hover .ln-flap {
+        z-index: -1;
+        transform: rotateY(-152deg);
+    }
+
+    .btn:hover .ln-coin {
+        transform: translateX(-13px) rotate(-200deg);
+        transition: transform 1.3s cubic-bezier(.3, 1.2, .5, 1) .45s;
+    }
+}
+
+.btn:focus-visible .ln-flap {
+    z-index: -1;
+    transform: rotateY(-152deg);
+}
+
+.btn:focus-visible .ln-coin {
+    transform: translateX(-13px) rotate(-200deg);
+    transition: transform 1.3s cubic-bezier(.3, 1.2, .5, 1) .45s;
+}
+
+/* the quiet button: gold-edged paper that opens like a fan */
+.btn.ghost {
+    overflow: hidden;
+    padding: 16px 26px;
+    color: var(--hi);
+    background: url('../../seasons/lunar/paper.webp') 0 0 / 240px, color-mix(in srgb, var(--panel) 82%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--gold-line), inset 0 0 0 4px var(--panel), inset 0 0 0 5px color-mix(in srgb, var(--gold-line) 55%, transparent);
+}
+
+.btn.ghost::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 190%;
+    width: 340px;
+    aspect-ratio: 1;
+    margin: -170px 0 0 -170px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(201, 151, 58, .34) 0 4deg, rgba(201, 151, 58, .05) 4deg 8deg);
+    box-shadow: inset 0 0 0 2px var(--gold-line);
+    opacity: 0;
+    transform: rotate(-50deg) scale(.55);
+    transition: transform 1.2s cubic-bezier(.3, .7, .3, 1), opacity .6s;
+}
+
+.btn.ghost:hover {
+    box-shadow: inset 0 0 0 1.5px var(--gold-line), inset 0 0 0 4px var(--panel), inset 0 0 0 5px var(--gold-line);
+}
+
+.btn.ghost:hover::before,
+.btn.ghost:focus-visible::before {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- The ads: a length of see-through silk unrolls from under the pointer ---------- */
+.rk-row {
+    position: relative;
+    isolation: isolate;
+    margin: 0 -14px;
+    padding: 16px 14px;
+}
+
+.rk-row:hover {
+    background: none;
+}
+
+.ln-veil {
+    position: absolute;
+    z-index: -1;
+    top: 2px;
+    bottom: 2px;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .7s, visibility 0s .7s;
+}
+
+.ln-veil.l {
+    left: 0;
+    width: var(--at, 0px);
+}
+
+.ln-veil.r {
+    left: var(--at, 0px);
+    right: 0;
+}
+
+.ln-veil div {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.ln-veil i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent, var(--silk-edge)), var(--silk);
+    box-shadow: inset 0 1.5px 0 var(--gold-line), inset 0 -1.5px 0 var(--gold-line);
+}
+
+.ln-veil i::before {
+    content: "";
+    position: absolute;
+    inset: 2px 0;
+    background: url('../../seasons/lunar/clouds.webp') 0 62% / 380px auto;
+    opacity: .19;
+}
+
+.ln-veil.r i::before {
+    background-position-x: calc(var(--at, 0px) * -1);
+}
+
+.ln-veil.l div,
+.ln-veil.r i {
+    transform: translateX(100%);
+}
+
+.ln-veil.r div,
+.ln-veil.l i {
+    transform: translateX(-100%);
+}
+
+.rk-row:hover .ln-veil,
+.rk-row:focus-visible .ln-veil {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity .3s;
+}
+
+.rk-row:hover .ln-veil :is(div, i),
+.rk-row:focus-visible .ln-veil :is(div, i) {
+    transform: none;
+    transition: transform 1.5s cubic-bezier(.3, .6, .3, 1);
+}
+
+.rk {
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #f0554a, #c8161f 48%, #8c0b14);
+    box-shadow: inset 0 0 0 2px #f0c46c, 0 5px 10px -5px rgba(110, 10, 16, .8);
+}
+
+.rk::before {
+    border-left-color: #ffe9bd !important;
+}
+
+.rk-row:hover .rk {
+    background: radial-gradient(circle at 34% 26%, #ff7a5c, #da2028 48%, #a10e18);
+}
+
+.rk-bar i {
+    background: linear-gradient(90deg, #d8160f max(var(--t), 2px), #b98429 0);
+}
+
+[data-theme="dark"] .rk-bar i {
+    background: linear-gradient(90deg, #ff4a3a max(var(--t), 2px), #e2ac4c 0);
+}
+
+/* ---------- The year's animal on a coin, in the empty corner beside the results ---------- */
+.ln-year {
+    position: absolute;
+    right: 0;
+    top: 34px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--hi);
+    font: 400 italic 25px/1.05 'Instrument Serif', Georgia, serif;
+    perspective: 700px;
+    pointer-events: none;
+}
+
+.ln-year b {
+    display: block;
+    font-weight: 400;
+    font-size: 52px;
+    line-height: .95;
+    color: var(--red);
+}
+
+.ln-year .ln-pal {
+    margin-right: -12px;
+}
+
+.ln-gold {
+    position: relative;
+    filter: drop-shadow(0 12px 12px rgba(90, 44, 6, .35));
+}
+
+.ln-gold > .sn-pic {
+    transition: transform 2.6s cubic-bezier(.2, .9, .3, 1);
+}
+
+.sn-ready .ln-year:not(.sn-seen) .ln-gold > .sn-pic {
+    transform: rotateY(-88deg);
+}
+
+.ln-gold .ln-cash {
+    position: absolute;
+    left: 84%;
+    top: 72%;
+}
+
+.ln-gold .ln-cash + .ln-cash {
+    left: 64%;
+    top: 90%;
+    rotate: 20deg;
+}
+
+@media (max-width: 1130px) {
+    .ln-year .ln-pal {
+        display: none;
+    }
+}
+
+@media (max-width: 1000px) {
+    .ln-year {
+        position: relative;
+        top: 0;
+        width: max-content;
+        margin-bottom: 40px;
+    }
+
+    .ln-year .ln-pal {
+        display: block;
+    }
+}
+
+/* ---------- Cards and the form: rice paper with a fine double line ---------- */
+.card.more,
+.brief {
+    border: 0;
+    background: linear-gradient(color-mix(in srgb, var(--panel) 55%, transparent) 0 0), url('../../seasons/lunar/paper.webp') 0 0 / 360px, var(--panel);   /* faint, so the words stay easy to read */
+    box-shadow: inset 0 0 0 1px var(--gold-line), inset 0 0 0 6px var(--panel), inset 0 0 0 7px color-mix(in srgb, var(--gold-line) 50%, transparent), 0 24px 46px -34px rgba(110, 40, 10, .7);
+}
+
+.hero-reel video,
+.card video {
+    box-shadow: 0 0 0 1px var(--gold-line), 0 26px 60px -34px rgba(90, 20, 10, .6);
+}
+
+/* the photo sits in a moon gate */
+.about-photo {
+    border-radius: 50%;
+}
+
+/* ---------- Scenes ---------- */
+.sn-scene::before {      /* the glow of the town on the sky */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(56% 40% at 50% 60%, var(--dusk), transparent);
+}
+
+.ln-land {
+    left: 50%;
+    bottom: 0;
+    width: max(100%, calc(var(--u) * 1430));
+    transform: translateX(-50%);
+}
+
+.ln-fade {
+    -webkit-mask: linear-gradient(#000 80%, transparent 99%);
+    mask: linear-gradient(#000 80%, transparent 99%);
+}
+
+.ln-hills {
+    bottom: calc(var(--u) * 70);
+    opacity: .9;
+}
+
+[data-theme="dark"] .ln-hills {
+    opacity: .6;
+}
+
+.ln-canvas {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.ln-orb {
+    border-radius: 50%;
+    width: calc(var(--u) * var(--d));
+    aspect-ratio: 1;
+}
+
+[data-theme="light"] .ln-orb {
+    background: radial-gradient(circle at 50% 40%, #ffd9a8, #ff9d77 70%, #f4825f);
+    box-shadow: 0 0 calc(var(--u) * 42) calc(var(--u) * 6) rgba(255, 176, 120, .5);
+}
+
+[data-theme="dark"] .ln-orb {
+    background: radial-gradient(circle at 34% 40%, rgba(214, 164, 96, .5) 0 9%, transparent 12%), radial-gradient(circle at 62% 62%, rgba(214, 164, 96, .4) 0 13%, transparent 17%), radial-gradient(circle at 66% 28%, rgba(214, 164, 96, .35) 0 6%, transparent 9%), radial-gradient(circle at 42% 38%, #fff6dc, #ffe0a0 72%, #f1bf6c);
+    box-shadow: 0 0 calc(var(--u) * 46) calc(var(--u) * 8) rgba(255, 196, 110, .38);
+}
+
+.ln-mist {
+    left: -20%;
+    bottom: calc(var(--u) * 78);
+    width: 140%;
+    height: calc(var(--u) * 120);
+    background: radial-gradient(closest-side, var(--flat), transparent) 0 0 / 50% 100%, radial-gradient(closest-side, var(--flat), transparent) 60% 40% / 36% 70% no-repeat;
+    opacity: .7;
+}
+
+/* the lion's stage: a red carpet with a woven edge */
+.ln-stage {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 74);
+    background: linear-gradient(rgba(110, 8, 18, .75), rgba(190, 22, 32, .3) 60%), url('../../seasons/lunar/brocade.webp') 50% 0 / auto 180% #a5121c;
+    box-shadow: inset 0 calc(var(--u) * 2) 0 #e8b553;
+}
+
+[data-theme="dark"] .ln-stage {
+    background: linear-gradient(rgba(50, 3, 8, .82), rgba(110, 8, 16, .5) 60%), url('../../seasons/lunar/brocade.webp') 50% 0 / auto 180% #7d0c15;
+}
+
+.ln-stage::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 20);
+    background: url('../../seasons/lunar/trim.webp') 50% 0 / auto 100% repeat-x;
+}
+
+.ln-shade {
+    height: calc(var(--u) * 16);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(40, 0, 4, .55), transparent);
+}
+
+.ln-lion .sn-pic {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+}
+
+.ln-lion .sn-pic:not(.on) {
+    visibility: hidden;
+}
+
+.ln-lion .ln-once > img {
+    animation: none;
+}
+
+.ln-thread {
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 96%;
+    width: 2px;
+    height: calc(var(--u) * 52);
+    background: #b5141e;
+}
+
+.ln-scroll {
+    overflow: hidden;
+    --w: 66;
+    width: calc(var(--u) * var(--w));
+}
+
+.ln-scroll .sn-pic {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.ln-glow {
+    background: radial-gradient(closest-side, var(--lantern), transparent);
+}
+
+.ln-up .sn-pic,
+.ln-lift .sn-pic {
+    position: relative;
+}
+
+.ln-up .ln-glow,
+.ln-lift .ln-glow {
+    position: absolute;
+    inset: -45%;
+}
+
+.ln-mirror {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    transform: scaleY(-1);
+    opacity: .26;
+    -webkit-mask: linear-gradient(transparent 25%, #000);
+    mask: linear-gradient(transparent 25%, #000);
+}
+
+.ln-lotus > .ln-glow {
+    position: absolute;
+    inset: -50% -30%;
+}
+
+/* the moon on the water, in broken lines */
+.ln-streak {
+    --g: radial-gradient(closest-side, rgba(255, 224, 160, .95), transparent);
+    width: calc(var(--u) * 84);
+    background: var(--g) 50% 0 / 74% 7% no-repeat, var(--g) 40% 17% / 96% 6% no-repeat, var(--g) 66% 33% / 70% 6% no-repeat, var(--g) 36% 50% / 62% 7% no-repeat, var(--g) 62% 68% / 52% 5% no-repeat, var(--g) 46% 86% / 34% 5% no-repeat;
+    opacity: .7;
+}
+
+@media (max-width: 860px) {
+    .hero {
+        padding-top: 84px;
+    }
+
+    .hero-bg::before {
+        background-size: 420px auto;
+        opacity: calc(var(--wire) * .7);
+    }
+
+    .sn-photo {
+        margin: 12px 0 16px;
+    }
+
+    .ln-far {
+        width: 760px;
+        bottom: calc(100% - 60px);
+    }
+
+    .strip-wrap {
+        padding: 26px 0 40px;
+    }
+
+    #work {
+        --room: 300px;
+    }
+
+    #formats {
+        --room: 262px;
+    }
+
+    #contact {
+        --room: 272px;
+    }
+
+    .ln-year {
+        margin: 6px 0 34px;
+        gap: 12px;
+        font-size: 21px;
+        --u: .72px;
+    }
+
+    .ln-year b {
+        font-size: 42px;
+    }
+}

@@ -1,180 +1,506 @@
-// Lunar New Year: a dragon chases its pearl past the sections, plum blossom opens along the lines, lanterns go up at night
+// Lunar New Year: a dragon chases its pearl over the old town, a lion takes the green and brings up a scroll, lanterns go down the river
 export default function lunar(k) {
-  const { add, fit, gap, sky, garland, corner, run, grow, hangLine, underHat, hangers, hills, seeded, rnd, seg, soft, back, clamp, isDark, small, strip } = k;
-  add(document.body, 'sn-mood');
-  const now = new Date();
-  const year = now.getFullYear() + (now.getMonth() >= 6 ? 1 : 0);
-  const [sign, animal] = [['鼠', 'Rat'], ['牛', 'Ox'], ['虎', 'Tiger'], ['兔', 'Rabbit'], ['龙', 'Dragon'], ['蛇', 'Snake'], ['马', 'Horse'], ['羊', 'Goat'], ['猴', 'Monkey'], ['鸡', 'Rooster'], ['狗', 'Dog'], ['猪', 'Pig']][(year - 4) % 12];
+  const { add, $, $$, still, rnd, pick, clamp, lerp, scene, rope, air, wrap, dot, pic, duo, load, canvas, seen, glint, wear, url, art, isDark, isPhone } = k;
 
-  // ---------- Lanterns ----------
-  const lantern = (i = 0, s = 1) => `<g transform="scale(${s})"><circle class="sn-glow" cy="15" r="22" fill="#ff5a2e" style="animation-delay:${(-(i * 1.31) % 3.2).toFixed(2)}s"/><rect x="-5" y="1" width="10" height="4" rx="1" fill="var(--gold)"/><ellipse cy="15" rx="14" ry="11" fill="#d9230c"/><ellipse cy="15" rx="8.500" ry="11" fill="#ef4526"/><ellipse cy="15" rx="3" ry="11" fill="#ff7350"/><rect x="-5" y="25" width="10" height="3.500" rx="1" fill="var(--gold)"/><path d="M0 28v5M-2 33v10M0 33v12M2 33v10" stroke="var(--gold)" stroke-width="1.400" stroke-linecap="round"/><circle cy="32" r="2" fill="#d9230c"/></g>`;
-  const card = (text, s = 1) => `<g transform="scale(${s})"><path d="M0 0 17 17 0 34-17 17Z" fill="#d9230c" stroke="var(--gold)" stroke-width="2"/><text class="sn-han" y="24" font-size="19" text-anchor="middle" fill="var(--gold)">${text}</text></g>`;
-  const petals = (s, c = '#ff9db4', d = '#f0708f') => `<g transform="scale(${s})">${[0, 72, 144, 216, 288].map((a) => `<path d="M0-1C-6-4-6-12 0-13 6-12 6-4 0-1Z" transform="rotate(${a})" fill="${c}" stroke="${d}" stroke-width=".7"/>`).join('')}${[36, 108, 180, 252, 324].map((a) => `<path d="M0 0v-6" transform="rotate(${a})" stroke="var(--gold)" stroke-width="1"/>`).join('')}<circle r="2.200" fill="var(--gold)"/></g>`;
-  garland((i) => lantern(i, small.matches ? 0.78 : 0.95), { per: 3, span: 230, sag: 17, h: 76 });
-  hangers([[lantern(1, 1.25), 0.36], [card('福', 1.05), 0], [lantern(4, 0.95), 0.66], [card('春', 0.8), 0.24]]);
+  // Whose year it is: the one that comes next, or the one that began in the last few days. The browser knows the Chinese calendar.
+  const moonYear = (d) => {
+    try {
+      const y = new Intl.DateTimeFormat('en-u-ca-chinese', { year: 'numeric' }).formatToParts(d).find((p) => p.type === 'relatedYear');
+      if (y) return Number(y.value);
+    } catch { /* a browser without that calendar: early February is close enough */ }
+    return d.getFullYear() - (d.getMonth() < 1 || (d.getMonth() === 1 && d.getDate() < 5) ? 1 : 0);
+  };
+  const year = moonYear(new Date(Date.now() - 4 * 864e5)) + 1;        // four days back: some browsers are a day out
+  const animal = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'][(year - 4) % 12];
+  const pal = art[animal.toLowerCase()] && animal.toLowerCase();       // the goat has a body of its own; the others have their coin
 
-  // a sprig of blossom on the corner of the two photos
-  const sprig = (r) => `<svg viewBox="0 0 120 120"><path d="M2 60C22 52 30 30 60 26c16-2 30-8 44-20M34 42c6 14 4 24-2 36M66 25c10 6 16 14 18 26" stroke="var(--bark)" stroke-width="${r}" stroke-linecap="round" fill="none"/>${[[14, 55, 1.1], [38, 36, 1.35], [62, 25, 1.2], [84, 18, 0.95], [102, 7, 1.1], [32, 74, 1], [84, 50, 1.05], [36, 58, 0.75]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) rotate(${x * 3})">${petals(s)}</g>`).join('')}</svg>`;
-  k.wear(`<svg viewBox="-14 -14 28 28">${petals(1)}</svg>`, sprig(4), { w: 56, x: -16, y: -17 });
-  corner('.intro-vid', 'sn-sprig', sprig(3.4)).forEach((el) => { el.style.cssText = 'width:120px;right:-14px;top:-34px;transform:scaleX(-1);z-index:1'; });
+  // a soft light that keeps its colour right to its edge
+  const lights = {};
+  const halo = (col) => lights[col] || (lights[col] = dot(96, [[0, col], [.22, `${col}8c`], [.55, `${col}2e`], [1, `${col}00`]]));
 
-  // ---------- Firecrackers hang from under the film strip ----------
-  fit(add(strip, 'sn-streamers'), (w) => {
-    const r = seeded(29);
-    let out = '';
-    const every = small.matches ? 74 : 104;
-    for (let x = every * 0.4; x < w; x += every) {
-      const n = 3 + Math.floor(r() * 3);
-      let one = `<path d="M0 0v${6 + n * 9}" stroke="var(--gold-2)" stroke-width="1.500"/>`;
-      for (let i = 0; i < n; i += 1) one += [-1, 1].map((d) => `<g transform="translate(${d * 1.5} ${7 + i * 9}) rotate(${d * -38})"><rect x="-2.800" width="5.600" height="13" rx="1.400" fill="#c21a08"/><rect x="-2.800" y="1.500" width="5.600" height="2.400" fill="var(--gold)"/><rect x="-2.800" y="9.500" width="5.600" height="1.800" fill="var(--gold)"/></g>`).join('');
-      one += `<g class="sn-flicker" style="animation-delay:${(-r() * 2.8).toFixed(2)}s" transform="translate(0 ${12 + n * 9})">${[0, 45, 90, 135].map((a) => `<path d="M0-6V6" transform="rotate(${a})" stroke="var(--gold)" stroke-width="1.600" stroke-linecap="round"/>`).join('')}</g>`;
-      out += `<g transform="translate(${x.toFixed(1)} 0)"><g class="sn-swing" style="animation-delay:${(-r() * 4).toFixed(2)}s">${one}</g></g>`;
+  // ---------- Silk lanterns from edge to edge ----------
+  const swag = 400;
+  const even = () => {              // a gap that leaves the last lantern as close to the right edge as the first is to the left
+    const f = isPhone() ? .6 : 1;
+    const swags = Math.max(1, Math.round(innerWidth / swag / (isPhone() ? .55 : 1)));
+    const n = swags * Math.round((innerWidth + 40) / swags / 14);
+    let best = 7;
+    let least = 99;
+    for (let g = isPhone() ? 5 : 7; g <= (isPhone() ? 7 : 9); g++) {
+      const a = Math.round(g / 2);
+      const off = Math.abs(n - a - (a + g * Math.floor((n - 2 - a) / g)));
+      if (off < least) { least = off; best = g; }
     }
-    return `<svg width="${w}" height="66">${out}</svg>`;
+    return (best * 14) / f;
+  };
+  const under = (c, w, h, drop) => {
+    const r = w * 1.45;
+    c.globalAlpha = isDark() ? .6 : .3;
+    c.drawImage(halo('#ff7a35'), -r, drop + h * .34 - r, r * 2, r * 2);
+    c.globalAlpha = 1;
+  };
+  rope({
+    strip: 'cord', thick: 7, sag: 22, y: 4, swag,
+    get every() { return even(); },
+    hang: [{ id: 'lantern-a', w: 38, under }, { id: 'lantern-c', w: 21, under }, { id: 'lantern-b', w: 35, under }, { id: 'lantern-c', w: 21, under }],
   });
 
-  // ---------- The dragon, facing right, chasing the pearl ----------
-  const parts = 21;
-  const wave = (i, art) => `<g class="sn-wave" style="animation-delay:${(-3 - i * 0.16).toFixed(2)}s">${art}</g>`;
-  let body = '';
-  for (let i = 0; i < parts; i += 1) {
-    const x = 18 + i * 13.5;
-    const r = i < 5 ? 4 + i * 2.1 : i > parts - 4 ? 12 : 14 - Math.abs(i - 11) * 0.12;
-    const legs = i === 7 || i === 15 ? `<path d="M0 ${r - 2}c-3 6-1 9 4 11M4 ${r + 9}l5-2M4 ${r + 9}l5 2M4 ${r + 9}l2 4" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" fill="none"/>` : '';
-    const tail = i ? '' : '<path d="M2 0C-10-10-16-8-20-14c0 8 4 10 2 14 2 4-2 6-2 14 4-6 10-4 22-14Z" fill="var(--gold)"/>';
-    body += wave(parts - i, `<g transform="translate(${x} 52)">${tail}${legs}<path d="M${-r * 0.7} ${-r * 0.6}Q${-r * 0.5} ${-r * 1.75} ${-r * 0.9} ${-r * 1.95} ${r * 0.5} ${-r * 1.7} ${r * 0.7} ${-r * 0.6}Z" fill="var(--gold)"/><circle r="${r}" fill="${i % 2 ? '#d9230c' : '#c21a08'}"/><path d="M${-r * 0.75} ${-r * 0.1}a${r * 0.8} ${r * 0.8} 0 0 1 ${r * 1.5} 0" stroke="#ff7a55" stroke-width="1.600" fill="none"/><path d="M${-r * 0.8} ${r * 0.55}Q0 ${r * 1.35} ${r * 0.8} ${r * 0.55} 0 ${r * 0.85} ${-r * 0.8} ${r * 0.55}Z" fill="#ffd98a"/></g>`);
+  // ---------- The hero, the strip, the photos ----------
+  const back = $('.hero-bg');
+  pic(back, 'branch-l', { cls: 'ln-branch ln-l' });
+  pic(back, 'branch-r', { cls: 'ln-branch ln-r' });
+  duo(null, 'hills', { cls: 'ln-far' }).forEach((e) => $('.strip-wrap').prepend(e));
+  const strip = $('.strip');
+  ['t', 'b'].forEach((n) => glint(add(strip, `ln-trim ${n}`), 'trim'));
+  wear('moongate', null, { w: 336, css: 'left:calc(-28px * var(--k, 1));top:calc(-28px * var(--k, 1))' });
+
+  // plum petals let go one at a time, only beside the page
+  load('petal').then((im) => {
+    const n = art.petal.n;
+    const s = art.petal.w;
+    air({
+      aside: true,
+      count: () => 9,
+      make: (w, h, first) => ({ x: rnd(0, w), y: first ? rnd(-20, h) : -20, z: rnd(.1, .4), s: rnd(13, 21), v: rnd(15, 26), f: rnd(0, n), w: rnd(2.2, 4.2), r: rnd(0, 6), b: rnd(0, 6) }),
+      move: (p, dt, t, w, h) => { p.f += p.w * dt; p.r += .22 * dt; p.y += p.v * dt * (1 + .4 * Math.sin(t * .8 + p.b)); p.x += Math.sin(t * .5 + p.b) * 15 * dt; wrap(p, w, h); },
+      draw: (c, p) => {
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(p.r);
+        c.globalAlpha = .9;
+        c.drawImage(im, (Math.floor(p.f) % n) * s, 0, s, s, -p.s / 2, -p.s / 2, p.s, p.s);
+        c.restore();
+      },
+    });
+  });
+
+  // ---------- Red envelopes ----------
+  $$('.btn:not(.ghost)').forEach((b) => {
+    const e = add(null, 'ln-env', '', 'span');
+    const img = (id, cls) => { const i = add(null, cls, '', 'img'); i.alt = ''; i.src = url(id); return i; };
+    e.append(img('coin-cash', 'ln-coin'), add(null, 'ln-face', '', 'span'));
+    add(e, 'ln-flap', '', 'span').append(img('seal', 'ln-seal'));
+    b.prepend(e);
+  });
+
+  // ---------- Silk that unrolls over an ad, from where the pointer came in ----------
+  const rows = $$('.rk-row');
+  rows.forEach((r) => {
+    ['l', 'r'].forEach((n) => add(add(add(r, `ln-veil ${n}`)), '', '', 'i'));
+    r.addEventListener('pointerenter', (e) => r.style.setProperty('--at', `${Math.round(e.clientX - r.getBoundingClientRect().left)}px`));
+  });
+
+  // ---------- The coin of the year ----------
+  const res = $('#results .head');
+  if (res) {
+    const z = add(null, 'ln-year');
+    res.before(z);
+    if (pal) pic(z, pal, { w: 96, fps: 6, cls: 'ln-pal' });
+    const gold = add(z, 'ln-gold');
+    pic(gold, `coin-${animal.toLowerCase()}`, { w: 124 });
+    pic(gold, 'coin-cash', { w: 34, cls: 'ln-cash' });
+    pic(gold, 'coin-cash', { w: 27, cls: 'ln-cash' });
+    const words = add(z, '', '', 'span');
+    words.append('Year of the');
+    add(words, '', '', 'b').textContent = animal;
+    seen([z], .6);
+    k.rest(z);
   }
-  const head = `<g transform="translate(304 48)"><path d="M-6-14c-12-6-22-4-30-12 4 10 2 14-6 16 8 4 8 8 2 14 10-2 18 2 34 2Z" fill="var(--gold)"/><path d="M-2-14C-6-26-14-30-20-40M-10-26c-6-1-10-2-14-1M8-14C6-26 0-32-2-44M4-30c-6-3-8-5-14-5" stroke="var(--gold-2)" stroke-width="3.600" stroke-linecap="round" fill="none"/>
-    <path d="M-14-8C-10-20 8-22 18-15c8 1 16 1 22 5 5 3 4 9-1 10-10 1-18 2-24 5 7 2 14 3 20 3 4 1 3 6-1 7-14 4-34 5-44-3-6-5-7-13-4-20Z" fill="#d9230c"/><path d="M12 5c7 2 14 3 20 3l-2 5C20 15 8 13 4 9Z" fill="#7d0f04"/><path d="m18 5 2 4 3-3M26 4l1 4 3-3" fill="#fff"/><circle cx="37" cy="-8" r="2" fill="#7d0f04"/><circle cx="12" cy="-12" r="5" fill="#fff"/><circle cx="13.500" cy="-12" r="2.400" fill="#1c120c"/><path d="M5-18c5-4 10-3 13 0" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <path class="sn-sway" d="M36-4C48-8 52-2 60-8" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" fill="none" style="transform-origin:36px -4px"/><path d="M8 14c-2 6-6 8-6 14 4-2 5-3 6-6 1 3 3 5 6 6-1-6-1-9 1-13Z" fill="var(--gold)"/></g>`;
-  const pearl = '<g transform="translate(384 44)"><g class="sn-bob"><circle r="17" fill="var(--gold)" opacity=".28" class="sn-flicker"/><circle r="9.500" fill="var(--gold)"/><circle cx="-3" cy="-3" r="3" fill="#fff" opacity=".85"/><path d="M-10 6c-6 1-8 5-14 4M-11 0c-6-1-8 1-13-1" stroke="#ff7a3c" stroke-width="2.400" stroke-linecap="round" fill="none"/></g></g>';
-  const dragon = `<svg viewBox="0 0 402 100">${body}${wave(0, head)}${pearl}</svg>`;
-  run(dragon, { ratio: 100 / 402, w: 350, phone: 215, feet: 0.82, sink: 2, ms: 12500 });
 
-  // ---------- The scenes ----------
-  const coin = '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="var(--gold)" stroke="var(--gold-2)" stroke-width="1.500"/><circle cx="17" cy="17" r="12.500" fill="none" stroke="var(--gold-2)"/><path d="M12.500 12.500h9v9h-9Z" fill="var(--bg)" stroke="var(--gold-2)" stroke-width="1.500"/><path d="M17 5v4M17 25v4M5 17h4M25 17h4" stroke="var(--gold-2)" stroke-width="2"/></svg>';
-  // Results to Work: the dragon
-  gap(0, (g) => {
-    g.ride(dragon, { w: 380, y: (t) => 14 + Math.sin(t * 7) * 10, tilt: (t) => -Math.cos(t * 7) * 3 });
-  });
+  // ---------- The dragon ----------
+  const FIRE = [['#ffe9b0', '#ffb63e'], ['#ffd0b0', '#ff5a36'], ['#d8ffe6', '#4fc79a'], ['#ffe0ea', '#ff86a8']];
+  scene('#work', (s) => {
+    const { w, h, u } = s;
+    s.add('ln-orb', `--d:${s.phone ? 120 : 132};left:${s.phone ? 12 : 21}%;top:12%`);
+    s.duo('hills', { cls: 'ln-land ln-hills' });
+    const mist = s.add('ln-mist');
+    const cv = s.add('ln-canvas', '', 'canvas');
+    s.duo('town', { cls: 'ln-land ln-fade' });
+    if (!still) s.go(mist, [{ transform: 'translateX(-9%)' }, { transform: 'translateX(9%)' }], { ms: 46000, ease: 'ease-in-out', loop: Infinity, alt: true });
 
-  // Work to How I work: whose year it is, cut out of paper, and lucky coins rolling in
-  gap(1, (g) => {
-    const mid = g.L + (g.R - g.L) * (g.s < 1 ? 0.24 : 0.5);
-    const cut = `<svg viewBox="-60 -60 120 120"><g class="sn-rim">${Array.from({ length: 16 }, (_, i) => `<path d="M0-58C-8-54-9-46 0-42 9-46 8-54 0-58Z" transform="rotate(${i * 22.5})" fill="#d9230c"/>`).join('')}<circle r="46" fill="#d9230c"/><circle r="41" fill="none" stroke="var(--gold)" stroke-width="1.500" stroke-dasharray="2 4"/>${Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45}) translate(0 -35) scale(.42)">${petals(1, '#ffd98a', '#e0a020')}</g>`).join('')}</g><text class="sn-han" y="19" font-size="54" text-anchor="middle" fill="var(--gold)">${sign}</text></svg>`;
-    const seal = g.put(cut, { x: mid - 47 * g.s, y: 4, w: 94 });
-    const rim = seal.querySelector('.sn-rim');
-    g.on((p) => {
-      seal.style.opacity = soft(seg(p, 0.04, 0.16));
-      seal.style.transform = `scale(${back(seg(p, 0.04, 0.32)).toFixed(3)})`;
-      rim.setAttribute('transform', `rotate(${(p * 160).toFixed(1)})`);
-    });
-    const label = g.put(`<svg viewBox="0 0 170 24"><text x="0" y="17" font-size="15" font-weight="600" fill="var(--hi)">Year of the ${animal}</text></svg>`, { x: mid + 62 * g.s, y: 38, w: g.s < 1 ? 220 : 170 });
-    g.on((p) => { label.style.opacity = soft(seg(p, 0.26, 0.42)); });
-    const xs = g.s < 1 ? [0.62, 0.76, 0.9] : [0.04, 0.12, 0.2, 0.8, 0.88, 0.96];
-    xs.forEach((q, i) => {
-      const x = g.L + (g.R - g.L) * q - 13 * g.s;
-      const it = g.put(coin, { x, w: 26 + (i % 2) * 6 });
-      const from = q < 0.5 ? -x - 60 : g.W - x + 30;
-      g.on((p) => { const t = 1 - soft(seg(p, 0.06 + i * 0.02, 0.4 + i * 0.02)); it.style.transform = `translateX(${(from * t).toFixed(1)}px) rotate(${(from * t * 3.6).toFixed(0)}deg)`; });
-    });
-  });
-
-  // How I work to What I make: a branch grows along the line from each side, then its flowers open
-  gap(2, (g) => {
-    const len = g.s < 1 ? 250 : 430;
-    [1, -1].forEach((d) => {
-      if (g.s < 1 && d < 0) return;
-      const r = seeded(d > 0 ? 41 : 67);
-      let main = 'M0 82';
-      const twigs = [];
-      const spots = [];
-      let x = 0;
-      let y = 82;
-      while (x < len - 40) {
-        const nx = x + 34 + r() * 26;
-        const ny = clamp(y - 9 + r() * 13, 40, 88);
-        main += `Q${(x + 16).toFixed(1)} ${(y + 6 - r() * 12).toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
-        const up = r() < 0.72 ? -1 : 1;
-        const tx = nx + 14 + r() * 22;
-        const ty = ny + up * (16 + r() * 22);
-        twigs.push([`M${nx.toFixed(1)} ${ny.toFixed(1)}Q${(nx + 4).toFixed(1)} ${(ny + up * 14).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`, nx / len]);
-        spots.push([nx, ny, 0.8 + r() * 0.5, nx / len], [tx, ty, 0.9 + r() * 0.6, tx / len], [(nx + tx) / 2 + 2, (ny + ty) / 2, 0.55 + r() * 0.4, tx / len]);
-        x = nx; y = ny;
-      }
-      const it = g.put(`<svg viewBox="0 0 ${len} 120" ${d < 0 ? 'style="transform:scaleX(-1)"' : ''} fill="none" stroke="var(--bark)" stroke-linecap="round"><path pathLength="1" class="sn-w" data-a="0" d="${main}" stroke-width="5"/>${twigs.map(([q, a]) => `<path pathLength="1" class="sn-w" data-a="${a.toFixed(2)}" d="${q}" stroke-width="2.600"/>`).join('')}${spots.map(([a, b, s, t]) => `<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) rotate(${(a * 7) % 72})"><g class="sn-f" data-a="${t.toFixed(2)}" stroke="none">${petals(s)}</g></g>`).join('')}</svg>`, { x: d > 0 ? 0 : g.W - len * g.s, y: -42, w: len });
-      const wood = [...it.querySelectorAll('.sn-w')];
-      const buds = [...it.querySelectorAll('.sn-f')];
-      wood.forEach((q) => { q.style.strokeDasharray = '1 1.1'; });
-      g.on((p) => {
-        wood.forEach((q, i) => { const a = +q.dataset.a; q.style.strokeDashoffset = (1.02 - 1.02 * (i ? soft(seg(p, 0.06 + a * 0.3, 0.14 + a * 0.3)) : seg(p, 0.02, 0.36))).toFixed(3); });
-        buds.forEach((q) => { const a = +q.dataset.a; q.setAttribute('transform', `scale(${back(seg(p, 0.14 + a * 0.3, 0.26 + a * 0.32)).toFixed(3)})`); });
+    const c = canvas(cv, w, h, 1.5);
+    const S = (s.phone ? 60 : 58) * u;                    // pixels in one unit of the model
+    const LEN = 12.6 * S;
+    const STEP = 4.5 * u;
+    const N = Math.round(LEN / STEP);
+    let part;                                             // the pictures, once they are here
+    let cut;                                              // which piece of the skin goes on which slice, and how thick it is there
+    const ready = Promise.all(['dragon-head', 'dragon-body', 'dragon-leg', 'dragon-tail', 'pearl'].map(load)).then(([head, body, leg, tail, pearl]) => {
+      const shade = document.createElement('canvas');     // the legs on the far side are darker
+      shade.width = leg.width;
+      shade.height = leg.height;
+      const g = shade.getContext('2d');
+      g.drawImage(leg, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(80,0,16,.36)';
+      g.fillRect(0, 0, leg.width, leg.height);
+      part = { head, body, leg, shade, tail, pearl };
+      const one = body.width / 2.4;
+      let at = 0;
+      cut = Array.from({ length: N }, (_, i) => {
+        const q = i / N;
+        const fat = q < .1 ? lerp(.84, 1, q / .1) : 1 - .7 * clamp((q - .22) / .78) ** 1.35;
+        const len = (STEP / (S * fat)) * one;
+        at = (at + len) % body.width;
+        const wide = len * 1.6;
+        return { fat, wide, x: clamp(body.width - at, 0, body.width - wide) };
       });
     });
-  });
 
-  // What I make to About
-  gap(3, (g) => hangLine(g, (i) => (i % 2 ? card(['福', '春', '吉', '喜'][(i >> 1) % 4], 0.86 * g.s) : lantern(i, 0.92 * g.s)), { span: g.s < 1 ? 342 : 290, sag: 12, h: 76, skip: underHat(g) }));
-
-  // About to Contact: the dragon on its way back
-  gap(4, (g) => g.ride(dragon, { w: 380, dir: -1, y: (t) => 6 + Math.sin(t * 8) * 9, tilt: (t) => Math.cos(t * 8) * 3 }));
-
-  // Above the footer: hills, a pagoda and lanterns
-  gap(5, (g) => {
-    const wide = g.R - g.L;
-    const W = wide / g.s;
-    const land = g.put(`<svg viewBox="0 0 ${W.toFixed(0)} 110"><path d="${hills(3, W, 110, 40, 92, 104)}" fill="var(--hill)"/><path d="${hills(17, W, 110, 14, 52, 82)}" fill="var(--hill-2)"/></svg>`, { x: g.L, w: W });
-    land.style.transformOrigin = '50% 100%';
-    g.on((p) => { land.style.transform = `scaleY(${soft(seg(p, 0, 0.35)).toFixed(3)})`; });
-    const tier = (y, w) => `<path d="M${50 - w / 2 + 7} ${y}h${w - 14}v17h-${w - 14}Z" fill="#8f1d10"/><path d="M${50 - w * 0.12} ${y + 4}h${w * 0.24}v13h-${w * 0.24}Z" fill="#ffcf6b" class="sn-flicker"/><path d="M${50 - w / 2 - 7} ${y + 2}Q${50 - w / 2 + 4} ${y - 2} ${50 - w * 0.3} ${y - 11}h${w * 0.6}Q${50 + w / 2 - 4} ${y - 2} ${50 + w / 2 + 7} ${y + 2}Z" fill="#d9230c"/><path d="M${50 - w / 2 - 7} ${y + 2}h${w + 14}" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>`;
-    const pagoda = `<svg viewBox="0 0 100 130"><path d="M50 18V2" stroke="var(--gold)" stroke-width="2.500" stroke-linecap="round"/><circle cx="50" cy="8" r="3.500" fill="var(--gold)"/>${tier(108, 78)}${tier(80, 64)}${tier(54, 50)}${tier(30, 36)}<path d="M8 124h84v6H8Z" fill="var(--bark)"/></svg>`;
-    grow(g, pagoda, { x: g.L + wide * (g.s < 1 ? 0.56 : 0.24), w: g.s < 1 ? 74 : 100 }, 0.1, 0.4);
-    if (g.s === 1) grow(g, pagoda, { x: g.L + wide * 0.87, w: 62 }, 0.16, 0.46);
-    (g.s < 1 ? [0.1, 0.28, 0.42] : [0.05, 0.13, 0.4, 0.62, 0.72, 0.8]).forEach((q, i) => grow(g, `<svg viewBox="-20 -2 40 62"><path d="M-14 0H4M0 0v4M-14 0v60" stroke="var(--bark)" stroke-width="3" stroke-linecap="round" fill="none"/><g transform="translate(0 4)">${lantern(i, 0.95)}</g></svg>`, { x: g.L + wide * q, w: 32 }, 0.2 + i * 0.03, 0.46 + i * 0.03));
-  });
-
-  // ---------- The sky: plum petals by day, and paper lanterns rising at night ----------
-  sky((s) => {
-    const drop = (y) => ({ x: rnd(0, s.w), y, r: rnd(3, 6.5), v: rnd(20, 46), sway: rnd(16, 44), ph: rnd(0, 6.3), a: rnd(0, 6.3), sp: rnd(-1.4, 1.4), px: 0, see: undefined });
-    const flakes = Array.from({ length: small.matches ? 16 : 34 }, () => drop(rnd(-40, s.h)));
-    const lamp = (y) => { const z = rnd(0.4, 1); return { x: rnd(0, s.w), y, z, v: 12 + z * 22, ph: rnd(0, 6.3), see: undefined }; };
-    const lamps = Array.from({ length: small.matches ? 7 : 15 }, () => lamp(rnd(0, s.h)));
-    let top = scrollY;
-    return (dt) => {
-      const { c } = s;
-      const dark = isDark();
-      const slid = clamp(s.top - top, -200, 200);
-      top = s.top;
-      if (dark) {
-        for (const l of lamps) {
-          l.y -= l.v * dt + slid * l.z * 0.2;
-          if (l.y < -50) Object.assign(l, lamp(s.h + 40)); else if (l.y > s.h + 60) Object.assign(l, lamp(-40));
-          const x = l.x + Math.sin(s.t * 0.4 + l.ph) * 16;
-          const see = s.see(l, x, l.y, dt);
-          const u = 11 * l.z;
-          const gl = c.createRadialGradient(x, l.y, 0, x, l.y, u * 3.4);
-          gl.addColorStop(0, 'rgba(255,150,60,.5)'); gl.addColorStop(1, 'rgba(255,120,40,0)');
-          c.globalAlpha = see * (0.75 + Math.sin(s.t * 3 + l.ph) * 0.15); c.fillStyle = gl;
-          c.fillRect(x - u * 3.4, l.y - u * 3.4, u * 6.8, u * 6.8);
-          c.globalAlpha = see * 0.95; c.fillStyle = '#ff9a45';
-          c.beginPath(); c.moveTo(x - u * 0.62, l.y + u); c.quadraticCurveTo(x - u * 1.25, l.y - u * 0.7, x - u * 0.5, l.y - u * 1.1); c.quadraticCurveTo(x, l.y - u * 1.35, x + u * 0.5, l.y - u * 1.1); c.quadraticCurveTo(x + u * 1.25, l.y - u * 0.7, x + u * 0.62, l.y + u); c.fill();
-          c.fillStyle = '#ffe2a6'; c.beginPath(); c.ellipse(x, l.y + u * 0.55, u * 0.42, u * 0.5, 0, 0, 6.3); c.fill();
-        }
+    const d = { x: -200 * u, way: 1, f: 1.2 };
+    const track = (x) => h * (s.phone ? .4 : .37) + Math.sin(x / (92 * u) + d.f) * h * .082 + Math.sin(x / (260 * u) + 2 * d.f) * h * .066;
+    const slope = (x) => (track(x + 2) - track(x - 2)) / 4;
+    const beard = [[.968, .5], [.93, .665]].map((a) => ({ a, p: Array.from({ length: 16 }, (_, i) => ({ x: d.x - i * 12 * u, y: h * .4 })) }));
+    const stamp = (im, x, y, a, wide, ax, ay, sx = 0, sw = im.width) => {
+      const tall = (wide * im.height) / sw;
+      c.save();
+      c.translate(x, y);
+      c.rotate(a);
+      c.drawImage(im, sx, 0, sw, im.height, -ax * wide, -ay * tall, wide, tall);
+      c.restore();
+    };
+    const paint = (t, dt) => {
+      if (!part) return;
+      c.save();
+      if (d.way < 0) { c.translate(w, 0); c.scale(-1, 1); }
+      // the pearl teases: it hangs back, then darts on
+      const px = d.x + (176 + 24 * Math.sin(t * .55)) * u;
+      const py = Math.max(44 * u, track(px) + Math.sin(t * .9) * 15 * u - 8 * u);
+      const r = (72 + 7 * Math.sin(t * 1.7)) * u;
+      c.globalAlpha = isDark() ? .75 : .6;
+      c.drawImage(halo(isDark() ? '#ffb452' : '#ffe08a'), px - r, py - r, r * 2, r * 2);
+      c.globalAlpha = 1;
+      stamp(part.pearl, px, py, slope(px) * .5, 58 * u, .63, .55);
+      // walk back from the neck along the path it has flown
+      const P = [];
+      let x = d.x;
+      for (let i = 0; i < N; i++) {
+        const a = Math.atan(slope(x));
+        P.push([x, track(x) + Math.sin(t * 1.25 - i * .055) * 3.2 * u * Math.min(1, i / 20), a]);
+        x -= Math.cos(a) * STEP;
       }
-      c.fillStyle = dark ? '#ff8aa6' : '#ff9db4';
-      const n = dark ? flakes.length / 3 : flakes.length;
-      for (let i = 0; i < n; i += 1) {
-        const f = flakes[i];
-        f.y += f.v * dt - slid * (0.1 + f.r * 0.04);
-        f.a += f.sp * dt;
-        const x = f.x + Math.sin(s.t * 0.7 + f.ph) * f.sway + f.px;
-        const dx = x - s.mx;
-        const d = Math.hypot(dx, f.y - s.my);
-        f.px += ((d < 130 ? (1 - d / 130) * Math.sign(dx || 1) * 80 : 0) - f.px) * Math.min(1, dt * 3);
-        if (f.y > s.h + 12) Object.assign(f, drop(-12)); else if (f.y < -60) Object.assign(f, drop(s.h + 8));
-        c.globalAlpha = s.see(f, x, f.y, dt) * 0.85;
-        c.save(); c.translate(x, f.y); c.rotate(f.a); c.scale(1, 0.55 + 0.4 * Math.cos(f.a * 1.6));
-        c.beginPath(); c.moveTo(0, -f.r); c.bezierCurveTo(f.r * 1.1, -f.r * 0.6, f.r * 0.7, f.r, 0, f.r); c.bezierCurveTo(-f.r * 0.7, f.r, -f.r * 1.1, -f.r * 0.6, 0, -f.r); c.fill(); c.restore();
+      const leg = (im, at, ph, dx) => {
+        const i = Math.round(at * N);
+        const [lx, ly, a] = P[i];
+        const f = cut[i].fat;
+        stamp(im, lx + dx * u, ly + .12 * S * f, a + .16 * Math.sin(t * 1.05 + ph) + .05, 1.95 * S * f, .41, .2);
+      };
+      leg(part.shade, .53, 2.6, 16);
+      leg(part.shade, .17, .8, 18);
+      const end = P[N - 1];
+      stamp(part.tail, end[0] + 5 * u, end[1], end[2] + .16 * Math.sin(t * 1.3), 1.75 * S, .95, .52);
+      const { body } = part;
+      const unit = (S * 2.4) / body.width;
+      for (let i = N - 1; i >= 0; i--) {
+        const { fat, wide, x: sx } = cut[i];
+        const [bx, by, a] = P[i];
+        const tall = body.height * unit * fat;
+        c.save();
+        c.translate(bx, by);
+        c.rotate(a);
+        c.drawImage(body, sx, 0, wide, body.height, -STEP * .8, -.596 * tall, STEP * 1.6, tall);
+        c.restore();
+      }
+      leg(part.leg, .56, 0, 0);
+      leg(part.leg, .2, 3.4, 0);
+      const a = P[0][2] * .75 + .05 * Math.sin(t * .9);
+      const n = art['dragon-head'].n;
+      const fw = part.head.width / n;
+      const hw = 3.35 * S;
+      const hh = (hw * part.head.height) / fw;
+      const [hx, hy] = [P[0][0] + 5 * u, P[0][1] - 2 * u];
+      const hold = (fx, fy) => { const ox = (fx - .375) * hw; const oy = (fy - .57) * hh; return [hx + ox * Math.cos(a) - oy * Math.sin(a), hy + ox * Math.sin(a) + oy * Math.cos(a)]; };
+      stamp(part.head, hx, hy, a, hw, .375, .57, (Math.floor(t * 7) % n) * fw, fw);
+      // two long whiskers trail behind
+      beard.forEach((b, j) => {
+        [b.p[0].x, b.p[0].y] = hold(...b.a);
+        const L = (j ? 6.6 : 9.4) * u;
+        for (let i = 1; i < b.p.length; i++) {
+          const [p, q] = [b.p[i], b.p[i - 1]];
+          const turn = (i / b.p.length) ** .8;         // out from the lip first, then back in a long curl
+          const way = (j ? lerp(.75, 3.35, turn) : lerp(-.85, -3.5, turn)) + .3 * Math.sin(t * 1.5 - i * .55 + j * 2);
+          p.x += (64 + 170 * Math.cos(way)) * u * dt;
+          p.y += 170 * Math.sin(way) * u * dt;
+          const gap = Math.hypot(p.x - q.x, p.y - q.y) || 1;
+          p.x = q.x + ((p.x - q.x) / gap) * L;
+          p.y = q.y + ((p.y - q.y) / gap) * L;
+        }
+        c.lineCap = 'round';
+        [['#9a5a10', 1.2], ['#ffd377', 0]].forEach(([col, more]) => {
+          c.strokeStyle = col;
+          const mid = (i) => [(b.p[i - 1].x + b.p[i].x) / 2, (b.p[i - 1].y + b.p[i].y) / 2];
+          for (let i = 1; i < b.p.length - 1; i++) {
+            c.lineWidth = (3.5 * (1 - i / b.p.length) + .5 + more) * u;
+            c.beginPath();
+            c.moveTo(...(i > 1 ? mid(i) : [b.p[0].x, b.p[0].y]));
+            c.quadraticCurveTo(b.p[i].x, b.p[i].y, ...mid(i + 1));
+            c.stroke();
+          }
+        });
+      });
+      c.restore();
+    };
+
+    if (still) {
+      d.x = w * .66;
+      ready.then(() => { beard.forEach((b) => b.p.forEach((p, i) => { p.x = d.x - i * 12 * u; p.y = track(d.x) + 20 * u; })); for (let i = 0; i < 90; i++) paint(1, .05); c.clearRect(0, 0, w, h); paint(1, .05); });
+      return null;
+    }
+
+    // soft fireworks far away, only at night
+    const shells = [];
+    const spark = (dt) => {
+      c.globalCompositeOperation = 'lighter';
+      c.lineCap = 'round';
+      for (let i = shells.length - 1; i >= 0; i--) {
+        const e = shells[i];
+        e.t += dt;
+        const q = e.t / 3.7;
+        if (q >= 1) { shells.splice(i, 1); continue; }
+        if (q < .22) { c.globalAlpha = .3 * (1 - q / .22); c.drawImage(halo(e.c[1]), e.x - e.r * 1.2, e.y - e.r * 1.2, e.r * 2.4, e.r * 2.4); }
+        const go = (v, t) => { const f = 1 - Math.exp(-2.1 * t); return [e.x + v[0] * e.r * f, e.y + v[1] * e.r * f + 6 * u * t * t]; };
+        c.globalAlpha = clamp((1 - q) * 1.5) * .85;
+        [0, 1].forEach((m) => {
+          c.strokeStyle = e.c[m];
+          c.lineWidth = (m ? 2.6 : 1.9) * u * (1 - q * .45);
+          c.beginPath();
+          e.v.forEach((v, j) => {
+            if (j % 2 !== m) return;
+            const a = go(v, e.t);
+            const b = go(v, Math.max(0, e.t - .16 - .3 * q));
+            c.moveTo(a[0] + .01, a[1]);
+            c.lineTo(...b);
+          });
+          c.stroke();
+        });
+      }
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'source-over';
+    };
+    let flying = false;
+    let dirty = false;
+    let next = 2;
+    s.each((dt, t) => {
+      if (flying) d.x += 64 * u * dt * (1 + .2 * Math.sin(t * .5));
+      if (isDark() && (next -= dt) < 0) {
+        next = rnd(3.6, 6.4);
+        const n = s.phone ? 56 : 100;
+        shells.push({ x: rnd(.06, .94) * w, y: rnd(.12, .34) * h, r: rnd(58, 104) * u, t: 0, c: pick(FIRE), v: Array.from({ length: n }, () => { const z = rnd(-1, 1); const a = rnd(0, 6.283); const f = Math.sqrt(1 - z * z); return [f * Math.cos(a), f * Math.sin(a)]; }) });
+      }
+      if (!flying && !shells.length && !dirty) return;
+      c.clearRect(0, 0, w, h);
+      dirty = flying || shells.length > 0;
+      if (shells.length) spark(dt);
+      if (flying) paint(t, dt);
+    });
+    return async () => {
+      await ready;
+      for (;;) {
+        d.x = -210 * u;
+        d.f = rnd(0, 6);
+        beard.forEach((b) => b.p.forEach((p, i) => { p.x = d.x - i * 12 * u; p.y = track(d.x); }));
+        flying = true;
+        while (d.x < w + LEN + 110 * u) await s.wait(500);
+        flying = false;
+        await s.wait(7000);
+        d.way *= -1;
+      }
+    };
+  });
+
+  // ---------- The lion takes the green ----------
+  scene('#formats', (s) => {
+    const { u, w } = s;
+    const FLOOR = 40;
+    const LW = 300;
+    const MOUTH = { x: 243, y: 174 };                      // where it is when he stands up, in units from his corner
+    const cx = w * (s.phone ? .1 : .4);                    // his left corner on his spot
+    const at = (x, y = 0) => `left:${x}px;bottom:calc(var(--u)*${FLOOR + y})`;
+    s.duo('hills', { cls: 'ln-land ln-hills' });
+    s.add('ln-stage');
+    s.pic('drum', { w: s.phone ? 84 : 118 }).style.cssText += at(w * (s.phone ? .02 : .15), 2);
+    const pole = s.pic('crackers', { w: s.phone ? 74 : 92 });
+    pole.style.cssText += at(w * (s.phone ? .78 : .77), 2);
+    const lion = s.add('ln-lion', `${at(cx, -10)};width:calc(var(--u)*${LW});height:calc(var(--u)*283)`);
+    add(lion, 'ln-shade ln-abs', 'position:absolute;left:12%;right:16%;bottom:0');
+    const film = {
+      walk: pic(lion, 'lion-walk', { w: LW, fps: 6 }),        // six frames a second at 50 a second: his feet do not slide
+      idle: pic(lion, 'lion-idle', { w: LW, fps: 6 }),
+      rise: pic(lion, 'lion-rise', { w: LW, cls: 'ln-once' }),
+      chew: pic(lion, 'lion-chew', { w: LW, fps: 7 }),
+    };
+    const show = (n) => Object.entries(film).forEach(([m, e]) => e.classList.toggle('on', m === n));
+    const n = art['lion-rise'].n;
+    const end = `translateX(${(-100 * (n - 1)) / n}%)`;
+    const reel = film.rise.firstChild;
+    const stand = (up) => { show('rise'); return s.run(reel, [{ transform: up ? 'none' : end }, { transform: up ? end : 'none' }], { ms: 2100, ease: `steps(${n - 1})` }); };
+
+    const SW = 62;
+    const SH = (SW * art.scroll.h) / art.scroll.w;
+    const paper = s.add('ln-scroll', `left:${cx + (MOUTH.x - SW / 2) * u}px;bottom:calc(var(--u)*${FLOOR - 10 + MOUTH.y} - var(--u)*${SH.toFixed(1)});height:calc(var(--u)*${SH.toFixed(1)});transform:translateY(0)`);
+    const sheet = pic(paper, 'scroll', { w: SW });
+    const rod = s.pic('rod', { w: SW, css: `left:${cx + (MOUTH.x - SW / 2) * u}px;bottom:calc(var(--u)*${FLOOR - 10 + MOUTH.y} - var(--u)*${(SH + 6).toFixed(1)})` });
+    if (still) {
+      reel.style.transform = end;
+      show('rise');
+      return null;
+    }
+    const roll = (open, ms) => {
+      const y = SH * .93 * u;
+      const o = { ms, ease: 'cubic-bezier(.45,.05,.3,1)' };
+      const f = (a, b) => [{ transform: `translateY(${open ? a : b}px)` }, { transform: `translateY(${open ? b : a}px)` }];
+      s.go(sheet, f(y, 0), o);
+      s.go(rod, f(-y, 0), o);
+      return s.run(paper, f(-y, 0), o);
+    };
+    const out = (on) => [paper, rod].forEach((e) => { e.style.visibility = on ? '' : 'hidden'; });
+    out(false);
+
+    const GW = 82;
+    const GH = (GW * art.cabbage.h) / art.cabbage.w;
+    const green = s.add('', `left:${cx + (MOUTH.x - GW * .42) * u}px;bottom:calc(var(--u)*${(FLOOR - 10 + MOUTH.y - GH * .52).toFixed(1)});visibility:hidden`);
+    pic(green, 'cabbage', { w: GW });
+    // a sky lantern brings it, and flies off when it is gone
+    const lift = s.add('ln-lift', `left:${cx + (MOUTH.x - 17) * u}px;bottom:calc(var(--u)*${(FLOOR - 10 + MOUTH.y + GH * .42 + 28).toFixed(1)});visibility:hidden`);
+    add(lift, 'ln-glow');
+    pic(lift, 'skylantern', { w: 46 });
+    add(lift, 'ln-thread');
+    const far = w - cx - MOUTH.x * u + 70 * u;
+    const hang = (y) => `translate(${26 * u}px,${(y - 42) * u}px)`;       // where it waits, just out of reach
+    const both = (f, o) => Promise.all([green, lift].map((e) => s.run(e, f, o)));
+    const mouth = [cx + MOUTH.x * u, FLOOR - 10 + MOUTH.y];
+    const leaves = Array.from({ length: s.phone ? 7 : 11 }, (_, i) => {
+      const e = s.pic('leaf', { w: rnd(22, 32), fps: 7, phase: i * .13 });
+      e.style.cssText += `left:${mouth[0] - 14 * u}px;bottom:calc(var(--u)*${mouth[1] - 14});visibility:hidden`;
+      return e;
+    });
+    const toss = () => leaves.forEach((e, i) => {
+      const a = -2.9 + (i / (leaves.length - 1)) * 2.7;
+      const x = Math.cos(a) * rnd(70, 170) * u;
+      const y = Math.sin(a) * rnd(40, 88) * u;
+      e.style.visibility = '';
+      s.run(e, [{ transform: 'scale(.4)', opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${rnd(-90, 90)}deg)`, offset: .3, easing: 'cubic-bezier(.4,0,.7,1)' }, { transform: `translate(${x * 1.35}px,${(mouth[1] - FLOOR - rnd(-6, 20)) * u}px) rotate(${rnd(-160, 160)}deg)`, opacity: 1, offset: .86 }, { transform: `translate(${x * 1.35}px,${(mouth[1] - FLOOR) * u}px) rotate(0)`, opacity: 0 }], { ms: rnd(3800, 5200), delay: i * 60, ease: 'cubic-bezier(.1,.7,.4,1)' }).then(() => { e.style.visibility = 'hidden'; });
+    });
+
+    // the firecrackers go off while the scroll is out: small slow sparks at the end of the string
+    const cv = s.add('', `left:${pole.offsetLeft - 60 * u}px;bottom:0;width:${240 * u}px;height:${240 * u}px`, 'canvas');
+    const c = canvas(cv, 240 * u, 240 * u, 1.5);
+    const bits = [];
+    let pop = 0;
+    let dirty = false;
+    s.each((dt) => {
+      if (pop <= 0 && !bits.length && !dirty) return;
+      c.clearRect(0, 0, 240 * u, 240 * u);
+      dirty = bits.length > 0;
+      if ((pop -= dt) > 0 && Math.random() < dt * 5) {
+        const x = (60 + (s.phone ? 74 : 92) * .76 + rnd(-6, 6)) * u;
+        const y = rnd(112, 178) * u;
+        for (let i = 0; i < 13; i++) { const a = rnd(0, 6.283); const v = rnd(14, 60) * u; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 14 * u, t: 0, l: rnd(.8, 1.7), c: pick(['#ffd66e', '#ff8a3c', '#fff1c4', '#e8331f']) }); }
+        bits.push({ x, y, vx: 0, vy: 0, t: 0, l: .5, c: '#ffd27a', halo: 34 * u });
+      }
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i];
+        b.t += dt;
+        const q = b.t / b.l;
+        if (q >= 1) { bits.splice(i, 1); continue; }
+        c.globalAlpha = 1 - q;
+        if (b.halo) { c.drawImage(halo(b.c), b.x - b.halo, b.y - b.halo, b.halo * 2, b.halo * 2); continue; }
+        b.vx *= 1 - 1.4 * dt;
+        b.vy += 34 * u * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        c.fillStyle = b.c;
+        c.beginPath();
+        c.arc(b.x, b.y, 1.9 * u * (1 - q * .5), 0, 7);
+        c.fill();
+      }
+    });
+
+    const from = -cx - (LW + 20) * u;
+    const go = (a, b) => { show('walk'); return s.run(lion, [{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { ms: (Math.abs(b - a) / (50 * u)) * 1000 }); };
+    show('walk');
+    lion.style.transform = `translateX(${from}px)`;
+    return async () => {
+      for (;;) {
+        await go(from, 0);
+        show('idle');
+        await s.wait(1600);
+        [green, lift].forEach((e) => { e.style.visibility = ''; });
+        await both([{ transform: `translate(${far}px,${-46 * u}px)` }, { transform: `translate(${far * .66}px,${-22 * u}px)`, offset: .3 }, { transform: `translate(${far * .3}px,${-44 * u}px)`, offset: .64 }, { transform: hang(0) }], { ms: Math.max(8000, (far / (66 * u)) * 1000), ease: 'cubic-bezier(.3,.3,.4,1)' });
+        await both([{ transform: hang(0) }, { transform: hang(-7) }, { transform: hang(0) }], { ms: 2600, ease: 'ease-in-out' });
+        both([{ transform: hang(0) }, { transform: 'none' }], { ms: 2100, ease: 'ease-in-out' });
+        await stand(true);
+        toss();
+        green.style.visibility = 'hidden';
+        s.run(lift, [{ transform: 'none', opacity: 1 }, { transform: `translate(${50 * u}px,${-30 * u}px) rotate(4deg)`, opacity: 1, offset: .45 }, { transform: `translate(${150 * u}px,${-52 * u}px) rotate(-3deg)`, opacity: 0 }], { ms: 7000, ease: 'ease-in' });
+        show('chew');
+        await s.wait(4200);
+        show('rise');
+        out(true);
+        pop = 6;
+        await roll(true, 3400);
+        await s.wait(9000);
+        await roll(false, 2600);
+        out(false);
+        await stand(false);
+        show('idle');
+        await s.wait(2400);
+        await go(0, w - cx + 30 * u);
+        await s.wait(5000);
+      }
+    };
+  });
+
+  // ---------- Lanterns on the river ----------
+  scene('#contact', (s) => {
+    const { u, w, h } = s;
+    const wide = Math.max(w, 1430 * u);
+    const tall = (wide * art['river-day'].h) / art['river-day'].w;   // how much of the scene the river picture fills
+    const mx = s.phone ? .16 : .3;
+    s.add('ln-orb', `--d:${s.phone ? 96 : 92};left:calc(${mx * 100}% - var(--u)*46);top:14%`);
+    // sky lanterns go up behind the roofs
+    const ups = (s.phone ? [.36, .62, .86] : [.09, .42, .5, .64, .83, .93]).map((x, i) => {
+      const e = s.add('ln-up', `left:${x * 100}%;bottom:${Math.round(tall * .5)}px`);
+      add(e, 'ln-glow');
+      pic(e, 'skylantern', { w: [34, 22, 40, 27, 36, 24][i] });
+      return e;
+    });
+    const river = s.add('ln-land ln-fade', `aspect-ratio:${art['river-day'].w}/${art['river-day'].h}`);
+    duo(river, 'river', { css: 'width:100%' });
+    s.add('ln-streak', `left:calc(${mx * 100}% - var(--u)*42);bottom:${Math.round(tall * .1)}px;height:${Math.round(tall * .27)}px`);
+    const float = (id, wd, x, y, light) => {
+      const e = s.add(light ? 'ln-lotus' : 'ln-boat', `left:${x}px;bottom:${Math.round(tall * y)}px;width:calc(var(--u)*${wd})`);
+      if (light) add(e, 'ln-glow');
+      const bob = add(e);
+      pic(bob, id, { w: wd });
+      pic(e, id, { w: wd, cls: 'ln-mirror', css: `margin-top:${light ? -7 : -5}%` });
+      return { e, bob };
+    };
+    const BW = s.phone ? 190 : 216;
+    const ship = float('boat', BW, w * (still ? .42 : 0), .24);
+    if (pal) ship.bob.prepend(pic(null, pal, { w: BW * .3, fps: 6, css: `position:absolute;left:47%;bottom:31%` }));
+    const lots = (s.phone ? [[.1, .13, 46], [.52, .19, 34], [.82, .11, 50]] : [[.07, .17, 46], [.2, .1, 60], [.44, .15, 48], [.66, .1, 58], [.8, .19, 40], [.93, .12, 54]]).map(([x, y, wd]) => float('lotus', wd, x * w, y, true));
+    if (still) {
+      ups.forEach((e, i) => { e.style.transform = `translateY(${-tall * [.42, .3, .5, .36, .46, .28][i]}px)`; });
+      return null;
+    }
+    ups.forEach((e, i) => {
+      const y = h - tall * .5 - 56 * u;
+      const sway = rnd(10, 26) * (i % 2 ? 1 : -1) * u;
+      const a = s.go(e, [{ transform: 'none', opacity: 0 }, { transform: `translate(${sway}px,${-y * .22}px) rotate(2deg)`, opacity: 1, offset: .2 }, { transform: `translate(${-sway * .4}px,${-y * .6}px) rotate(-2deg)`, opacity: 1, offset: .6 }, { transform: `translate(${sway * 1.3}px,${-y}px) rotate(1deg)`, opacity: 0 }], { ms: 42000 + i * 3700, loop: Infinity });
+      a.currentTime = 42000 * ((i * .37 + .22) % 1);
+    });
+    lots.forEach(({ e, bob }, i) => {
+      s.go(e, [{ transform: `translateX(${-26 * u}px)` }, { transform: `translateX(${26 * u}px)` }], { ms: 17000 + i * 1900, ease: 'ease-in-out', loop: Infinity, alt: true });
+      s.go(bob, [{ transform: 'rotate(-1.6deg)' }, { transform: `translateY(${-2.4 * u}px) rotate(1.6deg)` }], { ms: 3600 + i * 300, ease: 'ease-in-out', loop: Infinity, alt: true });
+    });
+    s.go(ship.bob, [{ transform: 'rotate(-.9deg)' }, { transform: `translateY(${-2 * u}px) rotate(1.1deg)` }], { ms: 4200, ease: 'ease-in-out', loop: Infinity, alt: true });
+    ship.e.style.visibility = 'hidden';
+    return async () => {
+      for (;;) {
+        ship.e.style.visibility = '';
+        await s.run(ship.e, [{ transform: `translateX(${-(BW + 30) * u}px)` }, { transform: `translateX(${w + 30 * u}px)` }], { ms: ((w + BW * u) / (34 * u)) * 1000 });
+        await s.wait(5000);
       }
     };
   });

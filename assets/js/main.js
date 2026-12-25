@@ -441,3 +441,23 @@ if (strip && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-m
     io.observe(strip);
   });
 }
+
+// ---------- Holidays: the homepage dresses up on these days, by the visitor's own date, and undresses by itself ----------
+// Month-day, first and last day included; a range may run over the New Year. The drawing is in seasons.js and
+// seasons.css, which load only on these days. To see one at any time: ?season=christmas, newyear or halloween.
+const HOLIDAYS = {
+  christmas: ['12-10', '12-30'],
+  newyear: ['12-31', '01-02'],
+  halloween: ['10-24', '10-31'],
+};
+function holidayOn(date) {
+  const day = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return Object.keys(HOLIDAYS).find((name) => {
+    const [from, to] = HOLIDAYS[name];
+    return from <= to ? day >= from && day <= to : day >= from || day <= to;
+  });
+}
+const holiday = new URLSearchParams(location.search).get('season') || holidayOn(new Date());
+if (Object.hasOwn(HOLIDAYS, holiday || '')) {
+  import('./seasons.js?v=20261225d').then((m) => m.default(holiday)).catch(() => { /* no decorations, no harm */ });
+}

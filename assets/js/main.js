@@ -443,21 +443,32 @@ if (strip && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-m
 }
 
 // ---------- Holidays: the homepage dresses up on these days, by the visitor's own date, and undresses by itself ----------
-// Month-day, first and last day included; a range may run over the New Year. The drawing is in seasons.js and
-// seasons.css, which load only on these days. To see one at any time: ?season=christmas, newyear or halloween.
-const HOLIDAYS = {
-  christmas: ['12-10', '12-30'],
-  newyear: ['12-31', '01-02'],
-  halloween: ['10-24', '10-31'],
-};
+// Each comes on 3 days before and goes 2 days after (Black Friday: its whole week, to Cyber Monday). The drawing is in
+// seasons.js, seasons.css and seasons/, which load only on these days. To see one at any time, add ?season=christmas,
+// newyear, lunar, enkutatash, halloween or blackfriday to the address; ?season=off shows the page without any.
+const LUNAR = ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31', '2034-02-19', '2035-02-08', '2036-01-28'];
+const dayNo = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+const leap = (y) => new Date(Date.UTC(y, 1, 29)).getUTCMonth() === 1;
+function holidaysOf(y) {   // [name, the day itself, days before, days after]
+  const list = [
+    ['newyear', dayNo(y, 1, 1), 3, 2],
+    ['enkutatash', dayNo(y, 9, leap(y + 1) ? 12 : 11), 3, 2],   // Ethiopian New Year
+    ['halloween', dayNo(y, 10, 31), 3, 2],
+    ['christmas', dayNo(y, 12, 25), 3, 2],
+  ];
+  const moon = LUNAR.find((d) => d.startsWith(`${y}-`));
+  if (moon) list.push(['lunar', dayNo(...moon.split('-').map(Number)), 3, 2]);
+  const nov1 = new Date(Date.UTC(y, 10, 1)).getUTCDay();         // the day after the fourth Thursday of November
+  list.push(['blackfriday', dayNo(y, 11, 1 + ((4 - nov1 + 7) % 7) + 21) + 1, 4, 3]);
+  return list;
+}
 function holidayOn(date) {
-  const day = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  return Object.keys(HOLIDAYS).find((name) => {
-    const [from, to] = HOLIDAYS[name];
-    return from <= to ? day >= from && day <= to : day >= from || day <= to;
-  });
+  const y = date.getFullYear();
+  const today = dayNo(y, date.getMonth() + 1, date.getDate());
+  const hit = [...holidaysOf(y), ...holidaysOf(y + 1)].find(([, day, before, after]) => today >= day - before && today <= day + after);
+  return hit && hit[0];
 }
 const holiday = new URLSearchParams(location.search).get('season') || holidayOn(new Date());
-if (Object.hasOwn(HOLIDAYS, holiday || '')) {
-  import('./seasons.js?v=20261225d').then((m) => m.default(holiday)).catch(() => { /* no decorations, no harm */ });
+if (/^(christmas|newyear|lunar|enkutatash|halloween|blackfriday)$/.test(holiday || '')) {
+  import('./seasons.js?v=20261225h').then((m) => m.default(holiday)).catch(() => { /* no decorations, no harm */ });
 }

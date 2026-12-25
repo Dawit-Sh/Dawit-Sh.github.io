@@ -178,11 +178,63 @@ function rope(o) {
       }
     }
     for (let i = 1; i < P.length; i++) R.push(Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y));
+    const reach = (from, to, by) => {                  // how much rope there is from each point to the nail on either side
+      for (let i = from, nail = null, len = 0; i !== to; i += by) {
+        if (nail) len += R[by > 0 ? i - 1 : i];
+        if (P[i].pin) { nail = P[i]; len = 0; } else if (nail) (P[i].nails ||= []).push([nail, len]);
+      }
+    };
+    reach(0, P.length, 1);
+    reach(P.length - 1, -1, -1);
+    for (let n = 0; n < 160; n++) {                    // let it hang to rest first: nobody sees it fall, and where it ends is known
+      for (const p of P) if (!p.pin) { const vy = (p.y - p.py) * .95; p.py = p.y; p.y += vy + .25; }
+      tighten();
+    }
+    for (const p of P) { p.px = p.x; p.py = p.y; }
+    dress();
+  }
+  function dress() {                                   // hangs the things on it, and keeps every one of them off the reel and the words
     hangs = [];
     const list = o.hang || [];
-    if (list.length) {
-      const gap = Math.round(((o.every || 150) * (isPhone() ? .6 : 1)) / STEP);
-      for (let i = Math.round(gap / 2), j = 0; i < P.length - 2; i += gap, j++) hangs.push({ i, a: rnd(-.08, .08), v: 0, lx: P[i].x, ...list[j % list.length] });
+    if (!list.length) return;
+    const b = hero.getBoundingClientRect();            // not the box: that slides in from above
+    const top = b.top + box.offsetTop;
+    const left = b.left + box.offsetLeft;
+    const keep = $$('.hero-reel video, .hero .status').map((e) => e.getBoundingClientRect());
+    const tall = (h) => (art[h.id] ? (h.w * k * art[h.id].h) / art[h.id].w : h.w * k) + (h.dy || 0) + 8;
+    const gap = Math.round(((o.every || 150) * (isPhone() ? .6 : 1)) / STEP);
+    for (let i = Math.round(gap / 2), j = 0; i < P.length - 2; i += gap, j++) {
+      let h = list[j % list.length];
+      const p = P[i];
+      const room = Math.min(...keep.map((v) => (p.x > v.left - left - h.w * k * .5 - 10 && p.x < v.right - left + h.w * k * .5 + 10 ? v.top - top - p.y : 1e4)));
+      if (tall(h) + (h.drop || 0) * k > room) {
+        h = tall(h) <= room ? h : [...list].sort((q, r) => tall(r) - tall(q)).find((q) => tall(q) <= room);
+        if (!h) continue;
+        h = { ...h, drop: Math.min(h.drop || 0, (room - tall(h)) / k) };
+      }
+      hangs.push({ i, a: rnd(-.08, .08), v: 0, lx: p.x, ...h });
+    }
+  }
+  function tighten() {
+    for (let n = 0; n < 6; n++) {
+      for (let i = 1; i < P.length; i++) {
+        const a = P[i - 1];
+        const b = P[i];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = (d - R[i - 1]) / d / ((a.pin ? 0 : 1) + (b.pin ? 0 : 1) || 1);
+        if (!a.pin) { a.x += dx * f; a.y += dy * f; }
+        if (!b.pin) { b.x -= dx * f; b.y -= dy * f; }
+      }
+      for (const q of P) {                             // it cannot stretch, so it hangs the same at any frame rate
+        for (const [nail, len] of q.nails || []) {
+          const dx = q.x - nail.x;
+          const dy = q.y - nail.y;
+          const d = Math.hypot(dx, dy);
+          if (d > len) { q.x = nail.x + (dx * len) / d; q.y = nail.y + (dy * len) / d; }
+        }
+      }
     }
   }
   function draw(t) {
@@ -292,18 +344,7 @@ function rope(o) {
       p.y += vy + g - gust * .35;
     }
     mvx *= .8;
-    for (let n = 0; n < 10; n++) {
-      for (let i = 1; i < P.length; i++) {
-        const a = P[i - 1];
-        const b = P[i];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const f = (d - R[i - 1]) / d / ((a.pin ? 0 : 1) + (b.pin ? 0 : 1) || 1);
-        if (!a.pin) { a.x += dx * f; a.y += dy * f; }
-        if (!b.pin) { b.x -= dx * f; b.y -= dy * f; }
-      }
-    }
+    tighten();
     for (const h of hangs) {
       const p = P[h.i];
       const ax = clamp((p.x - h.lx) / dt, -300, 300);
@@ -323,6 +364,14 @@ function rope(o) {
     if (!still) each(box, step);
   });
   onWidth(() => { build(); draw(0); });
+  // the words and the reel move a little while the page settles (letters, pictures): look again when they have
+  const place = () => $$('.hero-reel video, .hero .status').map((e) => Math.round(e.getBoundingClientRect().top - hero.getBoundingClientRect().top)).join();
+  let last = place();
+  const again = () => { const now = place(); if (now !== last) { last = now; dress(); draw(0); } };
+  const eye = new ResizeObserver(again);
+  [hero, ...$$('.hero-copy, .hero-reel, .hero h1')].forEach((e) => eye.observe(e));
+  document.fonts?.ready.then(again);
+  addEventListener('load', again);
 }
 
 const halos = {};

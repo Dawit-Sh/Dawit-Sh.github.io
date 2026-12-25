@@ -1,0 +1,644 @@
+/* Christmas: winter light, ice you can see through, snow lying on everything */
+:root[data-season][data-theme="light"] {
+    --bg: #e9f2fa;
+    --panel: #f8fcff;
+    --field: #f3f9fe;
+    --text: #3f5163;
+    --hi: #0c2238;
+    --dim: #566b80;
+    --line: #c3d6e8;
+    --red: #c4142a;
+    --ok: #0f8a5b;
+    --sticky: rgba(226, 238, 249, .8);
+    --sky: linear-gradient(#c3dcf2, #dcebf8 620px, var(--bg) 1500px);
+    --ice-edge: rgba(255, 255, 255, .95);
+    --ice-shade: rgba(74, 134, 190, .35);
+    --ice-fill: rgba(214, 235, 252, .38);
+    --frost: .95;
+}
+
+:root[data-season][data-theme="dark"] {
+    --bg: #071427;
+    --panel: #0e2138;
+    --field: #0a1a2f;
+    --text: #a9bfd6;
+    --hi: #f0f7ff;
+    --dim: #7e97b2;
+    --line: #1d3553;
+    --red: #ff5257;
+    --ok: #48d39a;
+    --sticky: rgba(7, 20, 39, .78);
+    --sky: linear-gradient(#0a1f42, #0a1b36 620px, var(--bg) 1500px);
+    --ice-edge: rgba(190, 224, 255, .5);
+    --ice-shade: rgba(3, 10, 22, .6);
+    --ice-fill: rgba(130, 185, 235, .12);
+    --frost: .5;
+}
+
+:root {
+    --ice-img: url('../../seasons/christmas/cubes.webp');
+    --snow-img: url('../../seasons/christmas/snowcap.webp');
+}
+
+/* rooms for the scenes */
+#work {
+    --room: 400px;
+}
+
+#formats,
+#contact {
+    --room: 330px;
+}
+
+#work,
+#formats,
+#contact {
+    border-top: 0;
+    --gap: 56px;
+}
+
+/* ---------- Behind the headline: the sky, frost in the corners, a fir forest in the mist ---------- */
+.hero {
+    padding-top: 86px;
+}
+
+.hero-bg {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    overflow: clip;
+}
+
+.hero-bg::after {
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .55), transparent 260px);
+    -webkit-mask: none;
+    mask: none;
+}
+
+[data-theme="dark"] .hero-bg::after {
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(130, 190, 255, .16), transparent 300px);
+}
+
+/* northern lights, dark theme only: three soft curtains that slide past each other */
+.xm-aurora {
+    position: absolute;
+    inset: -10% -10% 30%;
+    opacity: 0;
+    filter: blur(46px);
+    -webkit-mask: linear-gradient(#000, transparent);
+    mask: linear-gradient(#000, transparent);
+}
+
+[data-theme="dark"] .xm-aurora {
+    opacity: .75;
+}
+
+.xm-aurora i {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(97deg, transparent 0 9%, rgba(56, 226, 164, .34) 13%, rgba(68, 180, 255, .25) 17%, transparent 24% 31%);
+    animation: xm-aurora 46s ease-in-out infinite alternate;
+}
+
+.xm-aurora i + i {
+    background: repeating-linear-gradient(84deg, transparent 0 14%, rgba(140, 110, 255, .28) 19%, rgba(56, 226, 164, .2) 25%, transparent 33% 41%);
+    animation-duration: 61s;
+    animation-direction: alternate-reverse;
+}
+
+@keyframes xm-aurora {
+    from {
+        transform: translateX(-7%) skewX(-6deg);
+    }
+
+    to {
+        transform: translateX(7%) skewX(7deg);
+    }
+}
+
+.xm-frost {
+    position: absolute;
+    top: 0;
+    width: min(46vw, 700px);
+    aspect-ratio: 760 / 620;
+    background: url('../../seasons/christmas/frost.webp') 0 0 / 100% 100%;
+    opacity: var(--frost);
+    -webkit-mask: radial-gradient(circle at 0 0, #000 0, #000 var(--grow), transparent calc(var(--grow) + 14%));
+    mask: radial-gradient(circle at 0 0, #000 0, #000 var(--grow), transparent calc(var(--grow) + 14%));
+    --grow: 100%;
+    animation: xm-grow 7s cubic-bezier(.2, .6, .3, 1) both;
+}
+
+@property --grow {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 100%;
+}
+
+@keyframes xm-grow {
+    from {
+        --grow: 0%;
+    }
+}
+
+[data-theme="light"] .xm-frost {
+    filter: drop-shadow(0 1px 0 rgba(58, 116, 172, .55));
+}
+
+.xm-frost.r {
+    right: 0;
+    scale: -1 1;
+    width: min(38vw, 560px);
+}
+
+.xm-forest {
+    position: absolute;
+    left: 50%;
+    bottom: 246px;
+    height: 170px;
+    aspect-ratio: 2400 / 512;
+    translate: -50% 0;
+    -webkit-mask: linear-gradient(transparent, #000 60%);
+    mask: linear-gradient(transparent, #000 60%);
+    opacity: .7;
+}
+
+.xm-forest img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-reel figcaption {
+    width: fit-content;
+    padding: 3px 11px;
+    margin-left: -11px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+/* ---------- The film strip: a bough-green ribbon under snow, with icicles ---------- */
+.strip-wrap {
+    padding: 64px 0 96px;
+}
+
+.strip {
+    background: linear-gradient(#12674a, #0c4f3a 55%, #0a4231);
+    color: #f3fbf5;
+    box-shadow: 0 18px 30px -14px rgba(4, 30, 40, .55);
+}
+
+.strip-in em {
+    color: #ffd277;
+}
+
+.strip::before,
+.strip::after {
+    background: #e9f2fa;
+    opacity: .9;
+}
+
+[data-theme="dark"] .strip::before,
+[data-theme="dark"] .strip::after {
+    background: #071427;
+}
+
+.xm-cap,
+.xm-ice {
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+}
+
+.xm-cap {
+    top: -19px;
+    height: 34px;
+    background: var(--snow-img) 0 0 / auto 100% repeat-x;
+}
+
+.xm-ice {
+    z-index: -1;
+    top: calc(100% - 7px);
+    height: 74px;
+    background: url('../../seasons/christmas/icicles.webp') 0 0 / auto 100% repeat-x;
+    transform-origin: 0 0;
+    animation: xm-ice 5s cubic-bezier(.2, .7, .2, 1) .6s both;
+}
+
+.xm-ice::after {        /* light runs along the ice now and then */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, .95) 50%, transparent 58%) 0 0 / 300% 100%;
+    -webkit-mask: url('../../seasons/christmas/icicles.webp') 0 0 / auto 100% repeat-x;
+    mask: url('../../seasons/christmas/icicles.webp') 0 0 / auto 100% repeat-x;
+    animation: xm-shine 11s linear infinite;
+}
+
+@keyframes xm-ice {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes xm-shine {
+    from {
+        background-position: 130% 0;
+    }
+
+    45%,
+    to {
+        background-position: -30% 0;
+    }
+}
+
+/* ---------- Buttons: a boiled sweet with snow on it, and a block of ice ---------- */
+.btn {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(#e8344a, #c4142a 48%, #9d0b1f);
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .55), inset 0 -3px 6px rgba(80, 0, 12, .45), 0 8px 18px -8px rgba(150, 10, 30, .7);
+    transition: transform .5s var(--ease), box-shadow .5s;
+}
+
+[data-theme="dark"] .btn {
+    color: #fff;
+}
+
+/* candy-cane stripes turn slowly inside it under the pointer */
+.btn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .24) 0 11px, transparent 11px 26px) 0 0 / 200% 100%;
+    opacity: 0;
+    transition: opacity .6s;
+}
+
+.btn:hover::after,
+.btn:focus-visible::after {
+    opacity: 1;
+    animation: xm-candy 9s linear infinite;
+}
+
+@keyframes xm-candy {
+    to {
+        background-position: -286.8px 0;
+    }
+}
+
+.btn:hover {
+    filter: none;
+    transform: translateY(-2px);
+}
+
+.btn:not(.ghost)::before {
+    content: "";
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    top: -7px;
+    height: 13px;
+    background: var(--snow-img) 30% 0 / 230px 100%;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+    transition: translate .7s cubic-bezier(.5, 0, .7, .4), opacity .5s .25s;
+}
+
+.btn:not(.ghost):active::before {
+    translate: 0 26px;
+    opacity: 0;
+}
+
+.btn.ghost {
+    color: var(--hi);
+    background: linear-gradient(160deg, var(--ice-edge), var(--ice-fill) 30% 70%, var(--ice-edge) 130%);
+    box-shadow: inset 0 0 0 1px var(--ice-edge), inset 0 -7px 12px -6px var(--ice-shade), 0 8px 16px -10px var(--ice-shade);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.btn.ghost:hover {
+    box-shadow: inset 0 0 0 1px var(--ice-edge), inset 0 -9px 16px -6px var(--ice-shade), 0 12px 20px -10px var(--ice-shade);
+}
+
+.btn.ghost::after {
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .75) 50%, transparent 60%) 0 0 / 300% 100%;
+}
+
+/* ---------- The ads: a row of ice cubes freezes over the row under the pointer, and you see right through it ---------- */
+.rk-row {
+    position: relative;
+    isolation: isolate;
+    margin: 0 -14px;
+    padding: 16px 14px;
+}
+
+.rk-row:hover {
+    background: none;
+}
+
+.xm-cubes {
+    position: absolute;
+    z-index: -1;
+    inset: 1px 0;
+    background: var(--ice-img) 0 0 / auto 100% round;
+    background-repeat: round no-repeat;
+    opacity: 0;
+    --r: 0px;
+    -webkit-mask: radial-gradient(circle at var(--x, 0) 50%, #000 var(--r), transparent calc(var(--r) + 90px));
+    mask: radial-gradient(circle at var(--x, 0) 50%, #000 var(--r), transparent calc(var(--r) + 90px));
+    transition: opacity .7s ease, --r 0s .7s;
+}
+
+@property --r {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.rk-row:hover .xm-cubes,
+.rk-row:focus-visible .xm-cubes {
+    opacity: 1;
+    --r: 1300px;
+    transition: opacity .3s ease, --r 1.9s cubic-bezier(.3, .3, .3, 1);
+}
+
+[data-theme="dark"] .xm-cubes {
+    filter: brightness(1.5);
+}
+
+.rk {
+    border-radius: 11px;
+    border: 0;
+    background: var(--ice-img) 75% 0 / auto 100%;
+    box-shadow: 0 5px 10px -5px var(--ice-shade), inset 0 0 0 1px var(--ice-edge);
+    transition: rotate .8s var(--ease), background-color .5s;
+}
+
+[data-theme="dark"] .rk {
+    background-color: rgba(120, 180, 235, .22);
+}
+
+.rk-row:hover .rk {
+    background-color: rgba(196, 20, 42, .85);
+    rotate: -8deg;
+}
+
+.rk-row:hover .rk::before {
+    border-left-color: #fff;
+}
+
+.rk-bar {
+    box-shadow: inset 0 1px 2px var(--ice-shade);
+}
+
+.rk-bar i {
+    background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .5) 0 5px, transparent 5px 12px) 0 0 / max(var(--t), 2px) 100% no-repeat, linear-gradient(90deg, var(--red) 0 max(var(--t), 2px), #12674a 0);
+}
+
+[data-theme="dark"] .rk-bar i {
+    background-color: transparent;
+    background-image: linear-gradient(90deg, var(--red) 0 max(var(--t), 2px), #46c997 0);
+    background-size: 100% 100%;
+}
+
+/* ---------- Videos, cards and the form: snow on top, frosted glass ---------- */
+.xm-roof {
+    position: absolute;
+    z-index: 1;
+    left: 8px;
+    right: 8px;
+    top: -11px;
+    height: 18px;
+    background: var(--snow-img) var(--at, 0) 0 / 330px 100%;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+    pointer-events: none;
+}
+
+.card,
+.hero-reel,
+.intro-vid,
+.brief {
+    position: relative;
+}
+
+.card.more,
+.brief {
+    background: linear-gradient(150deg, var(--ice-edge), var(--ice-fill) 26% 76%, var(--ice-edge) 135%), var(--panel);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--ice-edge), inset 0 -14px 26px -18px var(--ice-shade), 0 20px 40px -30px var(--ice-shade);
+}
+
+[data-theme="dark"] .card.more,
+[data-theme="dark"] .brief {
+    background: linear-gradient(150deg, rgba(170, 215, 255, .2), transparent 30% 76%, rgba(170, 215, 255, .14) 130%), var(--panel);
+}
+
+/* ---------- Scenes ---------- */
+.xm-moon {
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #fff, #fdf6df 45%, #f2e3b8 80%);
+    box-shadow: 0 0 40px 12px rgba(255, 244, 205, .45), 0 0 80px 24px rgba(255, 244, 205, .2);
+}
+
+[data-theme="light"] .xm-moon {
+    background: radial-gradient(circle at 38% 36%, #fff, #fffdf4 55%, #fdf1cf);
+    box-shadow: 0 0 30px 10px rgba(255, 255, 255, .8), 0 0 80px 24px rgba(255, 250, 230, .5);
+}
+
+.xm-village {
+    left: 50%;
+    bottom: 0;
+    height: calc(var(--u) * 300);
+    aspect-ratio: 2600 / 488;
+    min-width: 100%;
+    transform: translateX(-50%);
+}
+
+.xm-village .sn-pic,
+.xm-village img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.xm-house {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent);
+    opacity: 0;
+    transition: opacity 1.6s ease;
+}
+
+.xm-house.lit {
+    opacity: 1;
+    animation: xm-warm 6s ease-in-out 1.6s infinite alternate;
+}
+
+@keyframes xm-warm {
+    50% {
+        opacity: .86;
+    }
+}
+
+.xm-sled {
+    left: 0;
+    width: calc(var(--u) * 560);
+    height: calc(var(--u) * 170);
+}
+
+.xm-sled > *,
+.xm-bob > * {
+    position: absolute;
+}
+
+.xm-bob {
+    inset: 0;
+    animation: xm-bob 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes xm-bob {
+    from {
+        transform: translateY(5px) rotate(-1.6deg);
+    }
+
+    to {
+        transform: translateY(-6px) rotate(1.4deg);
+    }
+}
+
+.xm-puff {
+    width: calc(var(--u) * 15);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff, #dcebfa);
+}
+
+.xm-smoke {
+    width: calc(var(--u) * 26);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff, rgba(214, 228, 242, .9) 60%, rgba(200, 218, 236, .6));
+}
+
+[data-theme="dark"] .xm-smoke {
+    background: radial-gradient(circle at 40% 35%, #cfe0f2, rgba(120, 150, 185, .8) 60%, rgba(96, 126, 164, .5));
+}
+
+.xm-ground {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 74);
+    background: linear-gradient(#fbfdff, #f1f7fd 40%, var(--bg));
+    border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+}
+
+[data-theme="dark"] .xm-ground {
+    background: linear-gradient(#6c93c6, #3b5f93 34%, var(--bg));
+}
+
+.xm-pond {
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 40% 30%, #f4fbff, #bfe0f8 55%, #96c6ea);
+    box-shadow: inset 0 3px 6px rgba(40, 100, 160, .4), 0 1px 0 #fff;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .xm-pond {
+    background: radial-gradient(ellipse at 40% 30%, #bfe0ff, #5b95cf 55%, #2f629d);
+}
+
+.xm-shadow {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20, 50, 90, .42), transparent);
+}
+
+.xm-rail {
+    left: 0;
+    right: 0;
+    height: calc(var(--u) * 13);
+    background:
+        linear-gradient(#93a5b8, #5f7288) 0 0 / 100% calc(var(--u) * 3) no-repeat,
+        repeating-linear-gradient(90deg, #7a5236 0 calc(var(--u) * 11), transparent 0 calc(var(--u) * 30)) 0 calc(var(--u) * 4) / 100% calc(var(--u) * 6) no-repeat;
+}
+
+.xm-train > * {
+    position: absolute;
+}
+
+.xm-wheel {
+    animation: xm-turn 3.4s linear infinite;
+}
+
+@keyframes xm-turn {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+.foot {
+    position: relative;
+}
+
+@media (max-width: 860px) {
+    #work {
+        --room: 250px;
+    }
+
+    #formats,
+    #contact {
+        --room: 210px;
+    }
+
+    .hero {
+        padding-top: 78px;
+    }
+
+    .sn-rope {
+        --rope: 120px;
+    }
+
+    .xm-forest {
+        height: 190px;
+    }
+
+    .strip-wrap {
+        padding: 60px 0 70px;
+    }
+
+    .xm-ice {
+        height: 50px;
+    }
+
+    .xm-frost {
+        width: 52vw;
+    }
+
+    .xm-frost.r {
+        width: 44vw;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xm-aurora i,
+    .xm-frost,
+    .xm-ice,
+    .xm-ice::after,
+    .xm-bob,
+    .xm-house.lit,
+    .xm-wheel,
+    .btn::after {
+        animation: none !important;
+    }
+}

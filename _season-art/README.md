@@ -1,0 +1,45 @@
+# Holidays: how they are made
+
+On a holiday the homepage changes its whole look by itself (colours, materials, scenes) and keeps its layout.
+`index.html` picks the day in the head and links two files before the first paint: `assets/css/seasons.css` (shared) and
+`assets/css/seasons/<name>.css` (that day). `main.js` then loads `assets/js/seasons.js` (the kit) and
+`assets/js/seasons/<name>.js` (the scenes). Pictures are in `assets/seasons/<name>/`. To see one: `?season=<name>&theme=light|dark`.
+Names: `christmas newyear lunar enkutatash halloween blackfriday`. Christmas is the model to follow.
+
+## The art (Blender, no downloads)
+Everything is modelled in code and rendered as soft, toy-like 3D with real light, on a see-through background.
+1. Write `_season-art/<name>.py`: start with the same lines as `christmas.py`, build things with the helpers in `lib.py`
+   (`ball tube lathe slab box text blend rough_up pine ground mat snowy ...`), one `if wanted('thing'):` block per picture.
+   Coordinates: x right, y away from the camera, z up. Things face right. A character is a loop of 8 to 16 frames.
+2. `sh _season-art/r.sh <name> "thing other" [columns] [width]` renders and makes `$SEASON_OUT/look-<name>.png` with the
+   frames on light and on dark. Look at it. `Q=1` in front is a fast rough look, `K=1` shows every frame.
+3. `_season-art/<name>.json` sets each picture's size on the site (`w` in pixels, about 2x how big it is shown; `q` quality).
+4. `python _season-art/pack.py <name> [things]` writes the `.webp` files and `art.json`. Aim: 1.5 MB per holiday that one
+   visitor loads, 2.5 MB at most. Wide land that differs in light and dark comes as `x-day` and `x-night` (one visitor loads one).
+
+## The scenes (`assets/js/seasons/<name>.js`)
+`export default function <name>(k) { ... }`. The kit `k` (read `assets/js/seasons.js`, it is short):
+- `pic(parent, id, {w, fps, cls, css, phase})` a picture `w` units wide (1 unit = 1 px, .6 px on a phone); a sheet plays by itself.
+- `duo(parent, 'x', {...})` places `x-day` and `x-night`.
+- `scene('#section', (s) => { build; return async () => { the story }; })` fills the room above that section. In the CSS give the
+  room: `#section { --room: 330px; --gap: 56px; border-top: 0 }` (less on a phone). `s.run(el, keyframes, {ms, ease, delay, loop})`
+  returns a promise; `s.go` returns the animation; `s.wait(ms)`; `s.pic`, `s.duo`, `s.add(cls, css)`; `s.w s.h s.u s.phone s.still`.
+  Scenes start when scrolled to, stop off screen, and loop with rests. With less motion (`s.still`) build the finished picture
+  and return null.
+- `rope({...})` the thing hanging under the top bar: a rope with physics (`strip` a picture that repeats along it, or `cord`;
+  `hang` a list of `{id, w, drop}`; `glow` colours for lights).
+- `air({count, make, move, draw})` things drifting behind the words. `wear(id, small, big)` puts something on the photos.
+- `follow(els)` gives `--x --y` of the pointer to CSS; `seen(els)` adds `.sn-seen`; `each(el, fn)` a loop for a canvas.
+
+## What the owner asked for (do not break these)
+- The whole theme changes: background, panels, lines, accent, film strip, buttons, hover, hero backdrop (never the plain dotted
+  grid). Same layout. Every holiday has its own colours, and works in light and in dark.
+- Beautiful, 3D, detailed, creative and a little funny. Nothing flat, cheap or clip-art.
+- Slow. A walk across the screen takes 15 to 30 s; a small move 1 to 4 s; long rests. Nothing jumpy.
+- Nothing ever covers or crosses words, numbers, faces, videos or form fields. Scenes stay in their room. Text keeps contrast
+  of at least 4.5 to 1 (large text 3 to 1). Hover backgrounds stay see-through.
+- Buttons get their own material for the day and stay readable, with a small slow surprise on hover.
+- Special letters, words and numbers must be true. No invented facts, no em dashes, no names of people or clients.
+- It runs by itself every year: never write a year by hand, work it out from the date.
+- Light on the page: animate only `transform` and `opacity` (or a small canvas), pictures load when near, everything pauses off
+  screen, and there is a still version for `prefers-reduced-motion`.

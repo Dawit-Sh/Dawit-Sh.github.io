@@ -1,394 +1,428 @@
-// Holiday decorations for the homepage. main.js loads this only on the days it's needed (its holidaysOf has the
-// dates), and this loads the one holiday's drawing from seasons/. The rest of the year the page never asks for any of it.
-//
-// Where things may go, so they never sit on the words, the numbers or the videos:
-//   the wire      under the top bar
-//   the strip     along the edges of the film strip
-//   the gaps      the empty band around each dividing line (they play as you scroll past)
-//   the margin    beside the content on wide screens (moves with how far down the page you are)
-//   the sky       behind everything, and faint behind words
-// All of it is decoration: hidden from screen readers, never clickable, and it takes up no space.
-// With reduced motion nothing moves; every scene just stands there, half way through.
-
+// The holidays, shared part. index.html picks the day and links the holiday's colours before the first paint; main.js then
+// loads this file, and this file loads seasons/<name>.js, which builds the scenes with the kit below.
+// How it stays light: pictures come as you scroll near them, a scene only runs while it is on screen, characters are
+// film strips moved by the compositor, and nothing moves for people who ask for less motion.
 const root = document.documentElement;
-const hero = document.querySelector('.hero');
-const strip = document.querySelector('.strip');
-const reel = document.querySelector('.hero-reel');
-const mark = document.querySelector('.mark');
-const photo = document.querySelector('.about-photo');
-const lines = [...document.querySelectorAll('.sec + .sec'), document.querySelector('.foot')].filter(Boolean);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = matchMedia('(max-width: 860px)');
+const media = (q) => window.matchMedia(q).matches;
+const still = media('(prefers-reduced-motion: reduce)');
+const fine = media('(hover: hover) and (pointer: fine)');
+const isPhone = () => innerWidth <= 860;
 const isDark = () => root.dataset.theme === 'dark';
 const rnd = (a, b) => a + Math.random() * (b - a);
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
-const seg = (p, a, b) => clamp((p - a) / (b - a));           // how far p is on its way from a to b, 0 to 1
-const soft = (t) => t * t * (3 - 2 * t);
-const back = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);   // pops a little past the end
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const $ = (sel, from = document) => from.querySelector(sel);
+const $$ = (sel, from = document) => [...from.querySelectorAll(sel)];
 
-// The same "random" shape on every visit, so edges don't jump on resize
-const seeded = (n) => () => { n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; };
-
-// Whatever is off the screen rests, so only what you see costs anything
-const rest = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
-  e.target.classList.toggle('away', !e.isIntersecting);
-}), { rootMargin: '250px' }) : null;
-
-function add(parent, cls, html = '') {
-  const el = document.createElement('span');
-  el.className = `sn ${cls}`;
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = html;
-  parent.append(el);
-  rest?.observe(el);
-  return el;
+function add(parent, cls = '', css = '', tag = 'div') {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) e.style.cssText = css;
+  e.setAttribute('aria-hidden', 'true');
+  parent?.append(e);
+  return e;
 }
 
-// Draws make(width) into an element, and again whenever its width changes
-function fit(el, make) {
-  let was = 0;
-  new ResizeObserver(() => {
-    const w = Math.round(el.offsetWidth);
-    if (!w || w === was) return;
-    was = w;
-    const out = make(w);
-    if (typeof out === 'string') el.innerHTML = out;
-  }).observe(el);
+// ---------- One clock for everything drawn by hand; each drawing stops while its element is off screen ----------
+const loops = new Set();
+let ticking = 0;
+let last = 0;
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || .016);
+  last = now;
+  let busy = false;
+  for (const l of loops) if (l.on) { busy = true; l.fn(dt, now / 1000); }
+  ticking = busy ? requestAnimationFrame(tick) : 0;
+}
+const wake = () => { if (!ticking && !still) { last = performance.now(); ticking = requestAnimationFrame(tick); } };
+function each(el, fn) {              // fn(seconds since the last frame, seconds) while el is on screen
+  const l = { fn, on: false };
+  loops.add(l);
+  new IntersectionObserver(([e]) => { l.on = e.isIntersecting; if (l.on) wake(); }).observe(el);
+  return l;
 }
 
-// ---------- Scroll: scenes get p, 0 when they come in at the bottom of the screen and 1 when they leave at the top ----------
-// The page's position is followed softly, so a wheel's jumps turn into movement.
-const scenes = [];
-let at = scrollY;
-let frame = 0;
-let stamp = 0;
-function follow(now) {
-  const dt = Math.min(0.05, (now - stamp) / 1000 || 0.016);
-  stamp = now;
-  const gap = scrollY - at;
-  at = Math.abs(gap) < 0.4 || Math.abs(gap) > innerHeight * 2 ? scrollY : at + gap * (1 - Math.exp(-9 * dt));
-  const off = scrollY - at;
-  const moving = at !== scrollY;
-  scenes.forEach((s) => s(off, moving));
-  frame = moving ? requestAnimationFrame(follow) : 0;
+function canvas(el, w, h, cap = 2) {  // a canvas sized for the screen's sharpness, drawn in CSS pixels
+  const d = Math.min(devicePixelRatio || 1, cap);
+  el.width = Math.round(w * d);
+  el.height = Math.round(h * d);
+  const c = el.getContext('2d');
+  c.setTransform(d, 0, 0, d, 0, 0);
+  return c;
 }
-const wake = () => { if (!frame) { stamp = performance.now(); frame = requestAnimationFrame(follow); } };
-if (!calm) addEventListener('scroll', wake, { passive: true });
-addEventListener('resize', wake);
+function onWidth(fn) {                // the window got wider or narrower (a phone's address bar only changes the height)
+  let w = innerWidth;
+  let t;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; fn(); } }, 200); });
+}
 
-// ---------- The gaps: a drawing on dividing line i. y is counted up from the line, sizes shrink on a phone ----------
-function gap(i, build) {
-  const host = lines[i];
+// ---------- Pictures: assets/seasons/<name>/, made in _season-art ----------
+let base = '';
+let art = {};
+let v = '';
+const url = (id) => `${base}${id}.webp${v}`;
+const images = {};
+function load(id) {                   // for canvases
+  return images[id] ||= new Promise((ok) => {
+    const i = new Image();
+    i.src = url(id);
+    i.decode().then(() => ok(i), () => ok(null));
+  });
+}
+// A picture, w units wide (a unit is one pixel, less on a phone). Several frames become a film strip played by CSS.
+function pic(parent, id, { w, fps = 12, cls = '', css = '', phase = 0 } = {}) {
+  const a = art[id];
+  const e = add(parent, `sn-pic ${cls}`, `--w:${w || a.w};aspect-ratio:${a.w}/${a.h};${css}`);
+  const i = new Image();
+  i.loading = 'lazy';
+  i.alt = '';
+  i.src = url(id);
+  if (a.n) {
+    e.classList.add('sn-film');
+    e.style.setProperty('--n', a.n);
+    e.style.setProperty('--sec', `${(a.n / fps).toFixed(3)}s`);
+    e.style.setProperty('--late', `${(-phase * a.n / fps).toFixed(3)}s`);
+  }
+  e.append(i);
+  return e;
+}
+const duo = (parent, id, o = {}) => [pic(parent, `${id}-day`, { ...o, cls: `sn-day ${o.cls || ''}` }), pic(parent, `${id}-night`, { ...o, cls: `sn-night ${o.cls || ''}` })];
+
+// ---------- A scene: it stands in the room the holiday's CSS keeps above a section (--room), and has its own slow clock ----------
+class Scene {
+  constructor(el) {
+    this.el = el;
+    this.live = false;
+    this.moves = new Set();
+    this.still = still;
+  }
+  get w() { return this.el.clientWidth; }
+  get h() { return this.el.clientHeight; }
+  get u() { return parseFloat(getComputedStyle(this.el).getPropertyValue('--px')) || 1; }
+  get phone() { return isPhone(); }
+  // moves an element; waits with the rest of the scene while it is off screen
+  go(el, frames, { ms = 1000, delay = 0, ease = 'linear', loop = 1, alt = false, fill = 'both' } = {}) {
+    const a = el.animate(frames, { duration: ms, delay, easing: ease, iterations: loop, direction: alt ? 'alternate' : 'normal', fill });
+    if (still) { if (loop === Infinity) a.cancel(); else a.finish(); return a; }
+    this.moves.add(a);
+    if (!this.live) a.pause();
+    const done = () => this.moves.delete(a);
+    a.finished.then(done, done);
+    return a;
+  }
+  run(...a) { return this.go(...a).finished.catch(() => {}); }
+  wait(ms) { return still ? Promise.resolve() : this.run(this.el, [], { ms, fill: 'none' }); }
+  each(fn) { return still ? null : each(this.el, fn); }
+  pic(id, o) { return pic(o?.in || this.el, id, o); }
+  duo(id, o) { return duo(o?.in || this.el, id, o); }
+  add(cls, css, tag) { return add(this.el, cls, css, tag); }
+  set(on) {
+    if (this.live === on) return;
+    this.live = on;
+    this.el.classList.toggle('sn-off', !on);
+    for (const a of this.moves) { if (on) a.play(); else a.pause(); }
+  }
+}
+function scene(sel, build, { start = .35, cls = '' } = {}) {
+  const host = $(sel);
   if (!host) return;
-  const el = add(host, 'sn-gap');
-  const g = { el, W: 0, p: 0 };
-  let steps = [];
-  const paint = (p) => { g.p = p; steps.forEach((f) => f(p)); };
-  g.on = (f) => steps.push(f);
-  g.put = (html, { x = 0, y = 0, w = 80, cls = '' } = {}) => {
-    const it = document.createElement('span');
-    it.className = `sn-it ${cls}`;
-    it.style.cssText = `left:${x.toFixed(1)}px;bottom:${(y * g.s).toFixed(1)}px;width:${(w * g.s).toFixed(1)}px`;
-    it.innerHTML = html;
-    el.append(it);
-    return it;
-  };
-  // Something that crosses the page as you scroll by. The art faces right.
-  g.ride = (html, { w, dir = 1, y = () => 0, tilt = () => 0, from = 0.1, to = 0.92, cls = '', x } = {}) => {
-    const it = g.put(html, { w, cls: `sn-ride ${cls}` });
-    const wide = w * g.s;
-    g.on((p) => {
-      const t = seg(p, from, to);
-      const px = x ? x(t) : dir > 0 ? lerp(-wide - 20, g.W + 20, t) : lerp(g.W + 20, -wide - 20, t);
-      it.style.transform = `translate3d(${px.toFixed(1)}px, ${(-y(t) * g.s).toFixed(1)}px, 0) rotate(${tilt(t).toFixed(2)}deg)${dir < 0 ? ' scaleX(-1)' : ''}`;
-    });
-    return it;
-  };
-  fit(el, (w) => {
-    steps = [];
-    el.textContent = '';
-    g.W = w;
-    g.s = w < 861 ? 0.66 : 1;
-    g.L = Math.max(24, (w - 1152) / 2);
-    g.R = w - g.L;
-    build(g);
-    if (calm) paint(0.5); else wake();
-  });
-  if (calm) return;
-  scenes.push((off, moving) => {
-    if (!g.W) return;
-    const top = el.getBoundingClientRect().top + off;
-    let p = 1 - top / innerHeight;
-    const end = p + (root.scrollHeight - innerHeight - scrollY + off) / innerHeight;   // p at the very bottom of the page
-    if (end < 0.6) p = (p + 0.12) / (end + 0.12);
-    const near = p > -0.35 && p < 1.35;
-    el.classList.toggle('go', near && moving);
-    el.classList.toggle('off', !near);
-    if (near) paint(p);
-  });
-}
-
-// ---------- Someone who comes by on the first screen, along the top edge of the film strip. The art faces right, he goes left ----------
-// ratio: height / width of the art. feet: how far down it the feet are.
-// fly: 1 comes down from the sky, 0 climbs up from behind the strip beside the showreel (so nobody walks through its caption).
-function run(art, { w = 262, phone = 170, ratio, feet = 0.94, sink = 5, ms = 10500, rest = 9000, first = 1600, fly = 1, cls = '' }) {
-  if (calm) return;
-  const lane = add(hero, `sn-lane ${cls}`);
-  const it = document.createElement('span');
-  it.innerHTML = art;
-  lane.append(it);
-  let anim = null;
-  let timer = 0;
-  const go = () => {
-    const H = hero.getBoundingClientRect();
-    const film = strip.getBoundingClientRect();
-    const wide = root.clientWidth;
-    const mini = small.matches;
-    const W = mini ? phone : w;
-    const h = W * ratio;
-    // the strip is tilted: its top edge runs from its box's top right corner down to the left
-    const slope = Math.tan(((mini ? 3 : 2) * Math.PI) / 180);
-    const ground = (x) => film.top - H.top + (film.right - x - W / 2) * slope - h * feet + (mini ? sink * 0.8 : sink);
-    const left = reel.getBoundingClientRect().left;
-    const land = mini || !fly ? Infinity : Math.min(left - W * 0.9, wide * 0.66);
-    const start = mini || fly ? wide + 30 : left - W - 14;
-    const N = 70;
-    const pts = Array.from({ length: N + 1 }, (_, i) => {
-      const x = lerp(start, -W - 60, i / N);
-      const u = x > land ? seg(x, land, wide + 30) : 0;
-      const climb = mini || fly ? 0 : (1 - back(seg(i, 0, 5))) * h;
-      return [x, ground(x) + climb - fly * (u ** 1.35 * H.height * 0.5 + Math.sin(u * Math.PI) * 26)];
-    });
-    const frames = pts.map(([x, y], i) => {
-      const [x1, y1] = pts[Math.min(N, i + 1)];
-      const [x0, y0] = pts[Math.max(0, i - 1)];
-      const a = !fly && i < 7 ? -2 : (Math.atan2(y1 - y0, x0 - x1) * 180) / Math.PI;
-      return { transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(-a).toFixed(2)}deg) scaleX(-1)`, opacity: 1 };
-    });
-    it.style.width = `${W}px`;
-    anim?.cancel();
-    anim = it.animate(frames, { duration: mini ? ms * 0.67 : ms, easing: 'linear' });
-    anim.onfinish = () => { timer = setTimeout(go, rest); };
-  };
-  let before = first;
-  new IntersectionObserver(([e]) => {
-    clearTimeout(timer);
-    if (!e.isIntersecting) { anim?.pause(); return; }
-    if (anim?.playState === 'paused') { anim.play(); return; }
-    timer = setTimeout(go, before);
-    before = 3000;
-  }).observe(strip);
-}
-
-// Things grow out of a line as it comes up the screen
-const grow = (g, html, o, from = 0.08, to = 0.36) => {
-  const it = g.put(html, o);
-  it.style.transformOrigin = '50% 100%';
-  g.on((p) => { it.style.transform = `scale(${back(seg(p, from, to)).toFixed(3)})`; });
-  return it;
-};
-
-// Something hanging from the line all the way across, let down as you scroll
-function hangLine(g, hang, opts, from = 0.04, to = 0.3) {
-  const w = g.R - g.L;
-  const it = g.put(wire(w, hang, opts), { x: g.L, y: 0, w: w / g.s });
-  it.style.transformOrigin = '50% 0';
-  g.on((p) => { it.style.transform = `translateY(100%) scaleY(${soft(seg(p, from, to)).toFixed(3)})`; });
-  return it;
-}
-// On that line, is this place under the About photo's hat?
-const underHat = (g) => (x) => g.s === 1 && x > g.R - g.L - 292;
-
-// ---------- The margin: something beside the content that travels down with you (only where there's room) ----------
-function margin(build) {
-  const el = add(document.body, 'sn-side');
-  let step = null;
-  const run = (off = 0) => {
-    if (!step) return;
-    const room = root.scrollHeight - innerHeight;
-    step(clamp((scrollY - off) / Math.max(1, room)));
-  };
+  let s;
   const make = () => {
-    const w = Math.max(0, (root.clientWidth - 1152) / 2);
-    el.textContent = '';
-    step = null;
-    el.hidden = w < 92;
-    if (el.hidden) return;
-    el.style.width = `${w}px`;
-    step = build(el, w, innerHeight - 60);
-    run();
+    s?.set(false);
+    s?.el.remove();
+    s = new Scene(add(null, `sn-scene sn-off ${cls}`));
+    host.prepend(s.el);
+    const play = build(s) || (() => {});
+    let begun = false;
+    new IntersectionObserver(([e]) => {
+      s.set(e.isIntersecting && (begun || e.intersectionRatio >= start));
+      if (s.live && !begun) { begun = true; play(); }
+    }, { threshold: [0, start] }).observe(s.el);
+    if (still) { begun = true; play(); }
   };
-  make();
-  addEventListener('resize', make);
-  scenes.push(run);
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); make(); onWidth(make); } }, { rootMargin: '700px 0px' });
+  near.observe(host);
 }
 
-// ---------- The sky: a canvas behind the whole page ----------
-const WORDS = '.status, h1, .lede, .cta .btn, .head > *, .ranks-head > *, .rk-row, .card figcaption, .note, .steps li, .fm li, .tools li, .film-top, .intro-label, .reach li, .foot p, .foot a';
-function sky(scene) {
-  if (calm) return;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'sn sn-sky';
-  canvas.setAttribute('aria-hidden', 'true');
-  document.body.append(canvas);
-  const c = canvas.getContext('2d');
-  const s = { c, w: 0, h: 0, mx: -999, my: -999, t: 0, top: 0 };
-  let all = [];
-  let words = [];
-  let seen = -1;
-  const measure = () => {
-    all = [...document.querySelectorAll(WORDS)].map((el) => {
-      const b = el.getBoundingClientRect();
-      return { l: b.left - 8, r: b.right + 8, t: b.top + scrollY - 4, b: b.bottom + scrollY + 4 };
-    });
-    seen = -1;
-  };
-  // 1 in the open, less behind words, so they stay easy to read
-  s.clear = (x, y) => (words.some((r) => x > r.l && x < r.r && y + s.top > r.t && y + s.top < r.b) ? 0.22 : 1);
-  s.see = (o, x, y, dt) => { o.see = (o.see ?? 1) + (s.clear(x, y) - (o.see ?? 1)) * Math.min(1, dt * 4); return o.see; };   // glides, never blinks
-  const size = () => {
-    const d = Math.min(1.75, devicePixelRatio || 1);
-    s.w = canvas.offsetWidth;
-    s.h = canvas.offsetHeight;
-    canvas.width = Math.round(s.w * d);
-    canvas.height = Math.round(s.h * d);
-    c.setTransform(d, 0, 0, d, 0, 0);
-    measure();
-  };
-  size();
-  new ResizeObserver(size).observe(canvas);
-  new ResizeObserver(measure).observe(document.body);
-  const draw = scene(s);
-  let last = performance.now();
-  const loop = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    s.t += dt;
-    s.top = scrollY;
-    if (s.top !== seen) { seen = s.top; words = all.filter((r) => r.b > seen && r.t < seen + s.h); }
-    c.save();
-    c.setTransform(1, 0, 0, 1, 0, 0);   // in whole pixels, or the last part-pixel column is never wiped and smears
-    c.clearRect(0, 0, canvas.width, canvas.height);
-    c.restore();
-    draw(dt);
-    c.globalAlpha = 1;
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-  addEventListener('pointermove', (e) => { s.mx = e.clientX; s.my = e.clientY; }, { passive: true });
-  root.addEventListener('pointerleave', () => { s.mx = -999; s.my = -999; });
-}
-
-// ---------- The wire under the top bar. hang(i) returns the drawing for place i, around 0,0 with its top at the wire ----------
-function wire(w, hang, { span = 190, sag = 20, per = 5, h = 64, skip = () => false } = {}) {
-  const n = Math.max(2, Math.round(w / span));
-  const step = w / n;
-  let cord = 'M0 0';
-  let out = '';
-  let i = 0;
-  for (let k = 0; k < n; k += 1) {
-    const x0 = k * step;
-    const dip = sag * (k % 2 ? 0.8 : 1);
-    cord += `Q${(x0 + step / 2).toFixed(1)} ${(dip * 2).toFixed(1)} ${(x0 + step).toFixed(1)} 0`;
-    for (let j = 0; j < per; j += 1) {
-      const t = (j + 0.5) / per;
-      const lean = Math.atan2(4 * dip * (1 - 2 * t), step) * 57.3;
-      if (!skip(x0 + step * t)) out += `<g transform="translate(${(x0 + step * t).toFixed(1)} ${(4 * dip * t * (1 - t)).toFixed(1)}) rotate(${lean.toFixed(1)})"><g class="sn-swing" style="animation-delay:${(-(i * 0.37) % 4).toFixed(2)}s">${hang(i)}</g></g>`;
-      i += 1;
+// ---------- A rope hung under the top bar, with things on it. It swings: nudged by the mouse, by scrolling and by a light breeze ----------
+// o: pins (how many swags), sag, strip (a picture that repeats along the rope) and thick, cord (a colour), hang [{id, w, drop, dy}],
+//    every (one hanger each so many pixels), glow [colours], top (a drawing under the hangers)
+function rope(o) {
+  const hero = $('.hero');
+  if (!hero) return;
+  const box = add(hero, 'sn-rope');
+  const cv = add(box, '', '', 'canvas');
+  let c, W, H, P, R, hangs, k;
+  const pics = {};
+  const ids = [o.strip, ...(o.hang || []).map((h) => h.id)].filter(Boolean);
+  const STEP = 14;
+  function build() {
+    W = box.clientWidth;
+    H = box.clientHeight;
+    k = isPhone() ? .62 : 1;
+    c = canvas(cv, W, H);
+    const swags = Math.max(1, Math.round(W / (o.swag || 380) / (isPhone() ? .55 : 1)));
+    P = [];
+    R = [];
+    const sag = (o.sag || 60) * k;
+    for (let s = 0; s < swags; s++) {
+      const x0 = -20 + ((W + 40) * s) / swags;
+      const x1 = -20 + ((W + 40) * (s + 1)) / swags;
+      const n = Math.round((x1 - x0) / STEP);
+      for (let i = s ? 1 : 0; i <= n; i++) {
+        const t = i / n;
+        const x = lerp(x0, x1, t);
+        const y = (o.y ?? 4) + 4 * sag * t * (1 - t) * (s % 2 ? .82 : 1);
+        P.push({ x, y, px: x, py: y, pin: i === 0 || i === n });
+      }
+    }
+    for (let i = 1; i < P.length; i++) R.push(Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y));
+    hangs = [];
+    const list = o.hang || [];
+    if (list.length) {
+      const gap = Math.round(((o.every || 150) * (isPhone() ? .6 : 1)) / STEP);
+      for (let i = Math.round(gap / 2), j = 0; i < P.length - 2; i += gap, j++) hangs.push({ i, a: rnd(-.08, .08), v: 0, lx: P[i].x, ...list[j % list.length] });
     }
   }
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path class="sn-cord" d="${cord}"/>${out}</svg>`;
-}
-const garland = (hang, opts) => fit(add(hero, 'sn-wire'), (w) => wire(w, hang, opts));
-
-const bulb = (color, i, s = 1) => `<g transform="scale(${s})"><circle class="sn-glow" cy="11" r="15" fill="${color}" style="animation-delay:${(-(i * 1.31) % 3.2).toFixed(2)}s"/>`
-  + '<rect class="sn-cap" x="-2.6" y="-1" width="5.2" height="5" rx="1"/>'
-  + `<path d="M-3.4 4C-6 8-5 14 0 17 5 14 6 8 3.4 4Z" fill="${color}"/><path d="M-1.9 6.6C-3 9-2.6 11.4-1.4 12.8" stroke="#fff" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round" fill="none"/></g>`;
-
-// ---------- Things on threads from the top bar, in the open space between the headline and the showreel ----------
-// Each is [drawing with its top at 0,0, how far down: 0 the top of the headline, 1 its last line]. As many as fit.
-function hangers(list) {
-  const h1 = hero.querySelector('h1');
-  const el = add(hero, 'sn-drape');
-  const draw = () => {
-    if (small.matches || !h1) { el.innerHTML = ''; return; }
-    const H = hero.getBoundingClientRect();
-    const range = document.createRange();
-    range.selectNodeContents(h1);
-    const from = Math.max(...[...range.getClientRects()].map((r) => r.right)) - H.left + 34;
-    const to = reel.getBoundingClientRect().left - H.left - 26;
-    const n = Math.min(list.length, Math.floor((to - from) / 44) + 1);
-    const b = h1.getBoundingClientRect();
-    el.innerHTML = n < 1 || to < from ? '' : `<svg width="1" height="1">${list.slice(0, n).map(([art, down], i) => {
-      const x = n === 1 ? (from + to) / 2 : lerp(from, to, i / (n - 1));
-      const y = b.top - H.top + b.height * down;
-      return `<g class="sn-grow" style="animation-delay:${0.4 + i * 0.2}s"><g transform="translate(${x.toFixed(1)} -2)"><g class="sn-swing slow" style="animation-delay:${-i * 1.7}s"><path class="sn-cord" d="M0 0V${y.toFixed(1)}" style="stroke-width:1"/><g transform="translate(0 ${y.toFixed(1)})">${art}</g></g></g></g>`;
-    }).join('')}</svg>`;
-  };
-  draw();
-  if (h1) new ResizeObserver(draw).observe(h1);
-  addEventListener('resize', draw);
-  document.fonts?.ready.then(draw);
-}
-
-// ---------- What the two photos wear: a small one by the name, a bigger one on the About photo ----------
-// The big one is placed in hundredths of the photo's width: { w, x, y } with x, y its top left corner
-function wear(tiny, big, place) {
-  const img = mark?.querySelector('img');
-  if (img && tiny) {
-    const holder = document.createElement('span');
-    holder.className = 'sn-head';
-    img.replaceWith(holder);
-    holder.append(img);
-    add(holder, 'sn-hat', tiny);
+  function draw(t) {
+    c.clearRect(0, 0, W, H);
+    if (o.cord) {
+      c.strokeStyle = typeof o.cord === 'function' ? o.cord(isDark()) : o.cord;
+      c.lineWidth = o.cordWidth || 2;
+      c.beginPath();
+      P.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p.x, p.y));
+      c.stroke();
+    }
+    const im = pics[o.strip];
+    if (im) {
+      const th = o.thick * k;
+      const tile = (th * im.width) / im.height;
+      let s = 0;
+      for (let i = 1; i < P.length; i++) {
+        const a = P[i - 1];
+        const b = P[i];
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        const from = (s % tile) / tile;
+        s += R[i - 1];
+        const cut = Math.min(len + 1.5, (1 - from) * tile);
+        c.save();
+        c.translate(a.x, a.y);
+        c.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+        c.drawImage(im, from * im.width, 0, (cut / tile) * im.width, im.height, 0, -th / 2, cut, th);
+        if (cut < len + 1.5) c.drawImage(im, 0, 0, ((len + 1.5 - cut) / tile) * im.width, im.height, cut, -th / 2, len + 1.5 - cut, th);
+        c.restore();
+      }
+    }
+    if (o.glow) {
+      for (let i = 2, j = 0; i < P.length; i += o.glowEvery || 4, j++) {
+        const p = P[i];
+        const col = o.glow[j % o.glow.length];
+        const lum = still ? .8 : .55 + .45 * Math.sin(t * .9 + j * 2.1);
+        const y = p.y + (o.glowY || 0) * k + Math.sin(j * 5) * 4;
+        c.globalAlpha = lum * (isDark() ? .6 : .38);
+        c.drawImage(halo(col), p.x - 20 * k, y - 20 * k, 40 * k, 40 * k);
+        c.globalAlpha = 1;
+        c.fillStyle = col;
+        c.beginPath();
+        c.ellipse(p.x, y, 3.4 * k, 4.4 * k, 0, 0, 7);
+        c.fill();
+        c.fillStyle = `rgba(255,255,255,${.35 + lum * .5})`;
+        c.beginPath();
+        c.arc(p.x - 1 * k, y - 1.4 * k, 1.3 * k, 0, 7);
+        c.fill();
+      }
+    }
+    for (const h of hangs) {
+      const p = P[h.i];
+      const im2 = pics[h.id];
+      if (!im2) continue;
+      const w = h.w * k;
+      const hh = (w * im2.height) / (im2.width / (art[h.id].n || 1));
+      const drop = (h.drop || 0) * k;
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(h.a);
+      if (drop) {
+        c.strokeStyle = h.cord || o.thread || 'rgba(190,150,70,.9)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(0, drop + 4);
+        c.stroke();
+      }
+      h.under?.(c, w, hh, drop, t, h);
+      c.drawImage(im2, 0, 0, im2.width / (art[h.id].n || 1), im2.height, -w / 2, drop + (h.dy || 0), w, hh);
+      c.restore();
+    }
   }
-  if (!photo || !big) return;
-  photo.parentElement.classList.add('sn-rel');
-  const el = add(photo.parentElement, 'sn-bighat', big);
-  const put = () => {
-    const w = photo.offsetWidth;
-    el.style.cssText = `width:${(w * place.w) / 100}px;left:${photo.offsetLeft + (w * place.x) / 100}px;top:${photo.offsetTop + (w * place.y) / 100}px`;
-  };
-  new ResizeObserver(put).observe(photo.parentElement);
-}
-
-// A line of hills w wide on a floor at y = floor, as a path: heights between lo and hi, a hill every step
-function hills(seed, w, floor, lo, hi, step) {
-  const r = seeded(seed);
-  const n = Math.max(2, Math.round(w / step));
-  const pts = Array.from({ length: n + 1 }, (_, i) => [(i / n) * w, floor - (i === 0 || i === n ? 2 : lo + r() * (hi - lo))]);
-  return `M0 ${floor}L0 ${pts[0][1]}${pts.slice(1).map(([x, y], i) => {
-    const m = (pts[i][0] + x) / 2;
-    return `C${m.toFixed(1)} ${pts[i][1].toFixed(1)} ${m.toFixed(1)} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
-  }).join('')}L${w.toFixed(1)} ${floor}Z`;
-}
-
-// Marks blocks so corners can be drawn on them
-const corner = (sel, cls, html) => [...document.querySelectorAll(sel)].map((el) => { el.classList.add('sn-rel'); return add(el, cls, html); });
-
-// Adds .in to things the first time they scroll into view
-const seenOnce = 'IntersectionObserver' in window && !calm ? new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting) { e.target.classList.add('in'); seenOnce.unobserve(e.target); }
-}), { threshold: 0.35 }) : null;
-const reveal = (els) => els.forEach((el) => { if (seenOnce) seenOnce.observe(el); else el.classList.add('in'); });
-
-const kit = {
-  root, hero, strip, reel, photo, lines, calm, small, isDark, rnd, clamp, lerp, seg, soft, back, seeded,
-  add, fit, gap, margin, sky, wire, garland, bulb, wear, corner, reveal, scenes, wake, run, grow, hangLine, underHat, hangers, hills,
-};
-
-export default function decorate(name) {
-  if (!hero || !strip || !reel) return;
-  const v = new URL(import.meta.url).search;
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = new URL(`../css/seasons.css${v}`, import.meta.url).href;
-  const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = no; });
-  document.head.append(css);
-  return Promise.all([import(`./seasons/${name}.js${v}`), styled]).then(([m]) => {
-    root.dataset.season = name;
-    m.default(kit);
-    wake();
+  let mx = -999;
+  let my = 0;
+  let mvx = 0;
+  let sy = scrollY;
+  let gust = 0;
+  if (fine && !still) {
+    hero.addEventListener('pointermove', (e) => {
+      const b = box.getBoundingClientRect();
+      const x = e.clientX - b.left;
+      mvx = clamp(x - mx, -30, 30) * (mx > -900);
+      mx = x;
+      my = e.clientY - b.top;
+    }, { passive: true });
+  }
+  function step(dt, t) {
+    const s = scrollY;
+    gust = lerp(gust, clamp((s - sy) * .02, -1, 1), .2);
+    sy = s;
+    const g = 900 * dt * dt;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      if (p.pin) continue;
+      const vx = (p.x - p.px) * .985;
+      const vy = (p.y - p.py) * .985;
+      p.px = p.x;
+      p.py = p.y;
+      const breeze = Math.sin(t * .7 + p.x * .004) * Math.sin(t * .23 + p.x * .001) * 26 * dt * dt;
+      let fx = 0;
+      if (mvx) {
+        const d = Math.hypot(p.x - mx, (p.y + 20 - my) * .8);
+        if (d < 90) fx = mvx * (1 - d / 90) * .035;
+      }
+      p.x += vx + breeze + fx;
+      p.y += vy + g - gust * .35;
+    }
+    mvx *= .8;
+    for (let n = 0; n < 10; n++) {
+      for (let i = 1; i < P.length; i++) {
+        const a = P[i - 1];
+        const b = P[i];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = (d - R[i - 1]) / d / ((a.pin ? 0 : 1) + (b.pin ? 0 : 1) || 1);
+        if (!a.pin) { a.x += dx * f; a.y += dy * f; }
+        if (!b.pin) { b.x -= dx * f; b.y -= dy * f; }
+      }
+    }
+    for (const h of hangs) {
+      const p = P[h.i];
+      const ax = clamp((p.x - h.lx) / dt, -300, 300);
+      h.lx = p.x;
+      let push = 0;
+      const d = Math.hypot(p.x - mx, p.y + (h.drop || 0) * k + h.w * .5 * k - my);
+      if (d < 60 && mvx) push = mvx * .35;
+      h.v += (-Math.sin(h.a) * 16 - h.v * .9 + ax * .012 - push + Math.sin(t * .8 + h.i) * .12) * dt;
+      h.a = clamp(h.a + h.v * dt, -1, 1);
+    }
+    draw(t);
+  }
+  build();
+  Promise.all(ids.map(async (id) => { pics[id] = await load(id); })).then(() => {
+    box.classList.add('sn-in');
+    draw(0);
+    if (!still) each(box, step);
   });
+  onWidth(() => { build(); draw(0); });
+}
+
+const halos = {};
+function halo(col) {
+  if (halos[col]) return halos[col];
+  const e = document.createElement('canvas');
+  e.width = e.height = 64;
+  const c = e.getContext('2d');
+  const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, col);
+  g.addColorStop(.25, `color-mix(in srgb, ${col} 55%, transparent)`);
+  g.addColorStop(1, 'transparent');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 64, 64);
+  return (halos[col] = e);
+}
+
+// ---------- Things drifting in the air, behind every word on the page ----------
+// make(w, h, first) gives one thing {x, y, ...}; move(p, dt, t, w, h) moves it and says whether to keep it; draw(c, p, t) draws it
+function air({ count, make, move, draw, front = false }) {
+  if (still) return;
+  const cv = add(document.body, `sn-air${front ? ' sn-front' : ''}`, '', 'canvas');
+  let w, h, c, list;
+  const size = () => {
+    w = innerWidth;
+    h = innerHeight;
+    c = canvas(cv, w, h, 1.5);
+    list = Array.from({ length: Math.round(count(w, h)) }, () => make(w, h, true));
+  };
+  size();
+  onWidth(size);
+  let sy = scrollY;
+  each(cv, (dt, t) => {
+    const d = scrollY - sy;
+    sy = scrollY;
+    c.clearRect(0, 0, w, h);
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      p.y -= d * (p.z || .3);        // what is nearer moves more as the page scrolls
+      if (move(p, dt, t, w, h) === false) list[i] = make(w, h, false);
+      else draw(c, p, t, w, h);
+    }
+    c.globalAlpha = 1;
+  });
+}
+function wrap(p, w, h, m = 30) {      // out on one side, in on the other
+  if (p.y > h + m) p.y -= h + 2 * m;
+  else if (p.y < -m) p.y += h + 2 * m;
+  if (p.x > w + m) p.x -= w + 2 * m;
+  else if (p.x < -m) p.x += w + 2 * m;
+}
+function dot(size, stops) {           // a round soft picture to stamp
+  const e = document.createElement('canvas');
+  e.width = e.height = size;
+  const c = e.getContext('2d');
+  const g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  stops.forEach(([at, col]) => g.addColorStop(at, col));
+  c.fillStyle = g;
+  c.fillRect(0, 0, size, size);
+  return e;
+}
+
+// adds class sn-seen once an element has been scrolled to
+function seen(els, at = .3) {
+  const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('sn-seen'); io.unobserve(e.target); } }), { threshold: at });
+  els.forEach((e) => io.observe(e));
+}
+// where the pointer is over an element, for its CSS (--x and --y in pixels)
+function follow(els) {
+  if (!fine) return;
+  els.forEach((e) => ['pointerenter', 'pointermove'].forEach((n) => e.addEventListener(n, (ev) => {
+    const b = e.getBoundingClientRect();
+    e.style.setProperty('--x', `${ev.clientX - b.left}px`);
+    e.style.setProperty('--y', `${ev.clientY - b.top}px`);
+  }, { passive: true })));
+}
+// puts a hat (or anything) on the photo by the name and on the one in About
+function wear(id, small, big) {
+  const face = $('.mark img');
+  if (face && small) {
+    const s = add(null, 'sn-head', '', 'span');
+    face.replaceWith(s);
+    s.append(face);
+    pic(s, id, { w: small.w, cls: 'sn-hat', css: small.css });
+  }
+  const photo = $('.about-photo');
+  if (photo && big) {
+    const s = add(null, 'sn-photo', '', 'span');
+    s.removeAttribute('aria-hidden');
+    photo.replaceWith(s);
+    s.append(photo);
+    pic(s, id, { w: big.w, cls: 'sn-bighat', css: big.css });
+  }
+}
+
+export default async function decorate(name, version = '') {
+  v = version;
+  base = new URL(`../seasons/${name}/`, import.meta.url).href;
+  const [made, list] = await Promise.all([import(`./seasons/${name}.js${v}`), fetch(`${base}art.json${v}`).then((r) => r.json())]);
+  art = list;
+  root.classList.add('sn-ready');
+  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, follow, wear, root, get art() { return art; } });
 }

@@ -118,7 +118,7 @@ export default function newyear(k) {
         top.firstChild.textContent = next;
         shown = next;
         a.animate([{ transform: 'rotateX(0)', filter: 'brightness(1)' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.86)' }], { duration: ms * .5, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'both' });
-        await b.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(1.08)' }, { transform: 'rotateX(0)', offset: .62 }, { transform: 'rotateX(13deg)', offset: .78 }, { transform: 'rotateX(0)', filter: 'brightness(1)' }], { duration: ms * .85, delay: ms * .5, easing: 'ease-out', fill: 'both' }).finished;
+        await b.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(.94)' }, { transform: 'rotateX(0)', offset: .62 }, { transform: 'rotateX(13deg)', offset: .78 }, { transform: 'rotateX(0)', filter: 'brightness(1)' }], { duration: ms * .85, delay: ms * .5, easing: 'ease-out', fill: 'both' }).finished;
         low.firstChild.textContent = next;
         a.remove();
         b.remove();

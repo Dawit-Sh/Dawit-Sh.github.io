@@ -24,8 +24,12 @@ function add(parent, cls = '', css = '', tag = 'div') {
   return e;
 }
 
-// ---------- How fast the holidays run: the scenes are written in slow time, and all of it is played this many times quicker ----------
-const TEMPO = 5;
+// ---------- How fast the holidays run ----------
+// The scenes are written in slow time and played TEMPO times quicker: --tempo in seasons.css, one number for the styles and the scripts.
+// EASY is for what was quick to begin with (fire, fireworks, a swinging rope): it follows, but only half of the way.
+const speed = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || 1;
+const TEMPO = speed('--tempo');
+const EASY = Math.sqrt(TEMPO);
 
 // ---------- One clock for everything drawn by hand; each drawing stops while its element is off screen ----------
 const loops = new Set();
@@ -367,7 +371,7 @@ function rope(o) {
   Promise.all(ids.map(async (id) => { pics[id] = await load(id); })).then(() => {
     box.classList.add('sn-in');
     draw(0);
-    if (!still) each(box, (dt, t) => step(Math.min(.05, dt * 2), t));      // twice: a rope that swings five times too fast looks like wire
+    if (!still) each(box, (dt, t) => step(Math.min(.05, dt * EASY), t));
   });
   onWidth(() => { build(); draw(0); });
   // the words and the reel move a little while the page settles (letters, pictures): look again when they have
@@ -494,5 +498,5 @@ export default async function decorate(name, version = '') {
   art = list;
   root.classList.add('sn-ready');
   rest($('.hero-bg'));
-  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, glint, rest, follow, wear, root, TEMPO, get art() { return art; } });
+  made.default({ add, $, $$, still, fine, isPhone, isDark, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, halo, each, canvas, onWidth, pic, duo, load, url, seen, glint, rest, follow, wear, root, speed, TEMPO, EASY, get art() { return art; } });
 }

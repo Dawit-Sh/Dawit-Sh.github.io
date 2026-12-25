@@ -283,14 +283,14 @@ export default function lunar(k) {
     s.each((dt, t) => {
       if (flying) d.x += 64 * u * dt * (1 + .2 * Math.sin(t * .5));
       if (isDark() && (next -= dt) < 0) {
-        next = rnd(2.6, 4.4);
+        next = rnd(3.6, 6.4);
         const n = s.phone ? 56 : 100;
         shells.push({ x: rnd(.06, .94) * w, y: rnd(.12, .34) * h, r: rnd(58, 104) * u, t: 0, c: pick(FIRE), v: Array.from({ length: n }, () => { const z = rnd(-1, 1); const a = rnd(0, 6.283); const f = Math.sqrt(1 - z * z); return [f * Math.cos(a), f * Math.sin(a)]; }) });
       }
       if (!flying && !shells.length && !dirty) return;
       c.clearRect(0, 0, w, h);
       dirty = flying || shells.length > 0;
-      if (shells.length) spark(dt / 2);
+      if (shells.length) spark(dt / k.EASY);
       if (flying) paint(t, dt);
     });
     return async () => {
@@ -439,7 +439,7 @@ export default function lunar(k) {
         out(true);
         pop = 6;
         await roll(true, 3400);
-        await s.wait(14000);                                  // long enough to read it
+        await s.wait(Math.max(9000, 2800 * k.TEMPO));          // long enough to read it
         await roll(false, 2600);
         out(false);
         await stand(false);

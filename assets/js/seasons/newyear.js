@@ -1,6 +1,6 @@
 // New Year: the year flips over behind the headline and floats up as balloons above the city; fireworks; penguins, champagne, a dance floor
 export default function newyear(k) {
-  const { add, $, $$, still, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, wear, canvas, onWidth, isDark, isPhone, TEMPO } = k;
+  const { add, $, $$, still, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, wear, canvas, onWidth, isDark, isPhone, TEMPO, EASY } = k;
 
   // The year that is coming, or that has just begun
   const now = new Date();
@@ -140,13 +140,13 @@ export default function newyear(k) {
       for (let i = 0; i < n; i++) {
         const [x, y, r] = list[i % list.length];
         fire.launch(x, y * fire.h + rnd(-24, 24), { r: r * rnd(.8, 1), from: fire.h * .78, shape: i === 2 ? 'play' : pick(['ball', 'ball', 'ring']) });
-        await wait(rnd(1900, 2700));        // no more than three a second, or a sky full of them flashes
+        await wait(rnd(900, 1500) * EASY);  // no more than three a second, or a sky full of them flashes
       }
     };
     let on = true;
     new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(hero);
     const wait = (ms) => new Promise((ok) => { setTimeout(async () => { while (!on || document.hidden) await new Promise((r) => { setTimeout(r, 500); }); ok(); }, ms / TEMPO); });
-    k.each(back, (dt) => fire.draw(dt), TEMPO / 2);
+    k.each(back, (dt) => fire.draw(dt), EASY);
     (async () => {
       await wait(2300);
       await Promise.all(flaps.map(async (f, i) => { await wait(i * 420); return f.to(digits[i], i === 3 ? 2100 : 1300); }));   // the whole board turns, the new number last
@@ -223,7 +223,7 @@ export default function newyear(k) {
         const text = String(x).padStart(2, '0');
         if (cell[n].textContent === text) return;
         cell[n].textContent = text;
-        if (!still) cell[n].animate([{ transform: 'rotateX(80deg)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+        if (!still) cell[n].animate([{ transform: 'rotateX(80deg)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420 / EASY, easing: 'cubic-bezier(.2,1.2,.4,1)' });
       });
       return true;
     };
@@ -237,7 +237,7 @@ export default function newyear(k) {
       const e = s.add('ny-balloon', `left:calc(50% + var(--u)*${at.toFixed(1)});--w:${sizes[i].toFixed(1)}`);
       pic(e, `b${d}`, { w: (H * k.art[`b${d}`].w) / k.art[`b${d}`].h });
       add(e, 'ny-string');
-      e.style.setProperty('--late', `${-i * .34}s`);
+      e.style.setProperty('--late', `${-i * 1.7}s`);
       return e;
     };
     const places = sizes.map((w) => { const at = x; x += w - 18; return at; });
@@ -253,7 +253,7 @@ export default function newyear(k) {
     clock();
     if (still) return null;
     setInterval(() => { if (s.live) { fill(); clock(); } }, 1000);
-    s.each((dt) => fire.draw(dt / 2));
+    s.each((dt) => fire.draw(dt / EASY));
 
     const old = balloon(before[3], 3, places[3]);
     s.el.insertBefore(old, city);
@@ -263,7 +263,7 @@ export default function newyear(k) {
         const side = i % 2 ? rnd(.68, .93) : rnd(.07, .32);
         const y = rnd(.24, .46);
         fire.launch(s.w * (s.phone ? (i % 2 ? rnd(.8, .95) : rnd(.05, .2)) : side), s.h * y, { r: rnd(74, 128) * (s.phone ? .55 : 1), shape: i === 3 ? 'play' : i % 5 === 4 ? 'ring' : 'ball', long: i % 4 === 1 ? 1.35 : 1 });
-        await s.wait(rnd(1900, 2700));
+        await s.wait(rnd(800, 1500) * EASY);
       }
     };
     return async () => {
@@ -369,11 +369,12 @@ export default function newyear(k) {
       drops.push({ x: mouth.x + rnd(-2, 2) * u, y: mouth.y, vx: (to.x - mouth.x + rnd(-5, 5) * u) / life, vy: (to.y - mouth.y - .5 * g * life * life) / life, g, t: 0, life, r: rnd(2.2, 4.6) * u });
     };
     const spray = () => { const a = rnd(-2.2, -.95); const v = rnd(70, 190) * u; drops.push({ x: mouth.x + rnd(-6, 6) * u, y: mouth.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: g * .8, t: 0, life: rnd(.8, 1.7), r: rnd(3.5, 10) * u, soft: true }); };
+    const shakes = 2 * Math.round(Math.min(20, 48 / TEMPO));        // a screen can't show more than that in the time there is
     return async () => {
       for (;;) {
         await s.wait(3600);
         // the pressure builds
-        await s.run(bot, Array.from({ length: 21 }, (_, i) => { const a = (i / 20) ** 1.5 * 2.6 * (i % 2 ? 1 : -1); return { transform: `rotate(${i === 20 ? 0 : a}deg) translateX(${i === 20 ? 0 : a * .5 * u}px)` }; }), { ms: 3400 });
+        await s.run(bot, Array.from({ length: shakes + 1 }, (_, i) => { const a = (i / shakes) ** 1.5 * 2.6 * (i % 2 ? 1 : -1); return { transform: `rotate(${i === shakes ? 0 : a}deg) translateX(${i === shakes ? 0 : a * .5 * u}px)` }; }), { ms: 3400 });
         // pop
         for (let i = 0; i < 46; i++) spray();
         s.run(ride, [{ transform: 'none' }, { transform: `translateY(${-(mouth.y / u + 190) * u}px) rotate(26deg)` }], { ms: 1900, ease: 'cubic-bezier(.15,.6,.5,1)' });
@@ -416,7 +417,7 @@ export default function newyear(k) {
     const floor = s.add('ny-floor');
     const cols = s.phone ? 9 : 18;
     // all the tiles, dim; then five sheets of the same tiles, each with a few of them lit, that fade in and out by turns
-    const sheets = Array.from({ length: 6 }, (_, n) => add(floor, n ? 'on' : '', `--cols:${cols};--late:${-n * .54}s;--for:${1 + n * .26}s`));
+    const sheets = Array.from({ length: 6 }, (_, n) => add(floor, n ? 'on' : '', `--cols:${cols};--late:${-n * 2.7}s;--for:${5 + n * 1.3}s`));
     for (let i = 0; i < cols * 4; i++) {
       const css = `grid-area:${Math.floor(i / cols) + 1}/${(i % cols) + 1};--c:${['#f2b84a', '#e06a8a', '#5d7be0', '#fff2cf'][(i * 7 + (i >> 2)) % 4]}`;
       add(sheets[0], '', css, 'i');

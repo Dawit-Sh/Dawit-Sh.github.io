@@ -1,6 +1,12 @@
 /* The holidays, shared part: how scenes, characters and hanging things are laid out. index.html links this file and
    seasons/<name>.css (that day's colours and materials) only on a holiday. The script is in assets/js/seasons.js. */
 
+/* ---------- How fast the holidays move: this one number, for every scene, loop and hover ----------
+   All times in these files and in the scripts are written for 1, which was too slow; 5 was too fast. The script reads it too. */
+:root {
+    --tempo: 2.25;
+}
+
 /* ---------- The page stays the page: same layout, a new light ---------- */
 [data-season] body {
     background: var(--sky, var(--bg)) no-repeat var(--bg);
@@ -105,7 +111,7 @@
     pointer-events: none;
     opacity: 0;
     transform: translateY(-40px);
-    transition: opacity .18s ease, transform .28s cubic-bezier(.2, 1.3, .4, 1);
+    transition: opacity calc(.9s / var(--tempo)) ease, transform calc(1.4s / var(--tempo)) cubic-bezier(.2, 1.3, .4, 1);
 }
 
 .sn-rope.sn-in {
@@ -136,7 +142,7 @@
     width: 34%;
     background: linear-gradient(100deg, transparent, rgba(255, 252, 236, .9) 50%, transparent);
     transform: translateX(-110%);
-    animation: sn-glint 2.6s linear infinite;
+    animation: sn-glint calc(13s / var(--tempo)) linear infinite;
 }
 
 @keyframes sn-glint {
@@ -175,7 +181,7 @@
 .sn-hat {
     position: absolute;
     transform-origin: 40% 90%;
-    transition: rotate .12s cubic-bezier(.3, 1.6, .5, 1), translate .12s cubic-bezier(.3, 1.6, .5, 1);
+    transition: rotate calc(.5s / var(--tempo)) cubic-bezier(.3, 1.6, .5, 1), translate calc(.5s / var(--tempo)) cubic-bezier(.3, 1.6, .5, 1);
 }
 
 .mark .sn-hat img {            /* the photo is round, its hat is not */

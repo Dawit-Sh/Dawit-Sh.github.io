@@ -225,7 +225,7 @@
     color: #fff3da;
     background: #6d0911;
     box-shadow: 0 12px 20px -12px rgba(110, 10, 16, .8);
-    transition: transform .12s var(--ease), box-shadow .12s;
+    transition: transform calc(.6s / var(--tempo)) var(--ease), box-shadow calc(.6s / var(--tempo));
 }
 
 .btn:hover {
@@ -280,7 +280,7 @@
     height: auto;
     margin-top: calc(var(--s) / -2 - 2px);
     transform: translateX(7px);
-    transition: transform .14s cubic-bezier(.5, 0, .3, 1);
+    transition: transform calc(.7s / var(--tempo)) cubic-bezier(.5, 0, .3, 1);
 }
 
 .ln-flap {
@@ -291,7 +291,7 @@
     width: var(--f);
     transform-origin: 0 50%;
     transform-style: preserve-3d;
-    transition: transform .2s cubic-bezier(.5, .05, .3, 1), z-index 0s .12s;
+    transition: transform calc(1s / var(--tempo)) cubic-bezier(.5, .05, .3, 1), z-index 0s calc(.5s / var(--tempo));
 }
 
 .ln-flap::before,
@@ -333,7 +333,7 @@
 
     .btn:hover .ln-coin {
         transform: translateX(-13px) rotate(-200deg);
-        transition: transform .26s cubic-bezier(.3, 1.2, .5, 1) .12s;
+        transition: transform calc(1.3s / var(--tempo)) cubic-bezier(.3, 1.2, .5, 1) calc(.45s / var(--tempo));
     }
 }
 
@@ -344,7 +344,7 @@
 
 .btn:focus-visible .ln-coin {
     transform: translateX(-13px) rotate(-200deg);
-    transition: transform .26s cubic-bezier(.3, 1.2, .5, 1) .12s;
+    transition: transform calc(1.3s / var(--tempo)) cubic-bezier(.3, 1.2, .5, 1) calc(.45s / var(--tempo));
 }
 
 /* the quiet button: gold-edged paper that opens like a fan */
@@ -370,7 +370,7 @@
     box-shadow: inset 0 0 0 2px var(--gold-line);
     opacity: 0;
     transform: rotate(-50deg) scale(.55);
-    transition: transform .24s cubic-bezier(.3, .7, .3, 1), opacity .12s;
+    transition: transform calc(1.2s / var(--tempo)) cubic-bezier(.3, .7, .3, 1), opacity calc(.6s / var(--tempo));
 }
 
 .btn.ghost:hover {
@@ -403,7 +403,7 @@
     overflow: hidden;
     visibility: hidden;
     opacity: 0;
-    transition: opacity .14s, visibility 0s .14s;
+    transition: opacity calc(.7s / var(--tempo)), visibility 0s calc(.7s / var(--tempo));
 }
 
 .ln-veil.l {
@@ -455,13 +455,13 @@
 .rk-row:focus-visible .ln-veil {
     visibility: visible;
     opacity: 1;
-    transition: opacity .12s;
+    transition: opacity calc(.3s / var(--tempo));
 }
 
 .rk-row:hover .ln-veil :is(div, i),
 .rk-row:focus-visible .ln-veil :is(div, i) {
     transform: none;
-    transition: transform .3s cubic-bezier(.3, .6, .3, 1);
+    transition: transform calc(1.5s / var(--tempo)) cubic-bezier(.3, .6, .3, 1);
 }
 
 .rk {
@@ -519,7 +519,7 @@
 }
 
 .ln-gold > .sn-pic {
-    transition: transform .52s cubic-bezier(.2, .9, .3, 1);
+    transition: transform calc(2.6s / var(--tempo)) cubic-bezier(.2, .9, .3, 1);
 }
 
 .sn-ready .ln-year:not(.sn-seen) .ln-gold > .sn-pic {

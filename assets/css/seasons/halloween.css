@@ -1,4 +1,8 @@
 /* Halloween: bone and lavender fog by day, a near-black purple night after dark; pumpkin orange, moss, and one strip of blood */
+:root {
+    --blood: 2.25;                /* how fast the blood drips and runs, on the same scale as --tempo */
+}
+
 :root[data-season][data-theme="light"] {
     --bg: #efe9f1;
     --panel: #faf5ec;
@@ -145,7 +149,7 @@
     --tile: calc(var(--tall) * 4.6154);
     background: var(--fog-img) 0 0 / var(--tile) 100% repeat-x;
     opacity: var(--fog);
-    animation: hw-fog var(--pace, 18s) linear infinite;
+    animation: hw-fog calc(var(--pace, 90s) / var(--tempo)) linear infinite;
     pointer-events: none;
 }
 
@@ -162,13 +166,13 @@
 .hero-bg .hw-fog {
     bottom: 170px;
     --tall: 300px;
-    --pace: 28s;
+    --pace: 140s;
 }
 
 .hero-bg .hw-fog.back {
     bottom: 330px;
     --tall: 420px;
-    --pace: 42s;
+    --pace: 210s;
     opacity: calc(var(--fog) * .6);
 }
 
@@ -241,6 +245,18 @@
     height: 100%;
 }
 
+.hw-runs {                  /* over the ad rows: the one place where blood may cross words. The rows under it stay clickable */
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.hw-runs canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .ranks-head {
     margin-bottom: 20px;
 }
@@ -255,7 +271,7 @@
         repeating-linear-gradient(90deg, rgba(158, 58, 0, .42) 0, rgba(255, 196, 104, .3) 9px, rgba(255, 170, 70, .12) 20px, rgba(158, 58, 0, .42) 27px) 50% 0,
         linear-gradient(#ffa53d, #f9861c 52%, #e56f10);
     box-shadow: inset 0 1.5px 1px rgba(255, 236, 196, .8), inset 0 -4px 7px rgba(140, 44, 0, .45), 0 10px 18px -9px rgba(120, 44, 0, .75);
-    transition: transform .12s var(--ease), box-shadow .12s;
+    transition: transform calc(.6s / var(--tempo)) var(--ease), box-shadow calc(.6s / var(--tempo));
 }
 
 .btn:hover {
@@ -278,14 +294,14 @@
     transform: scaleY(.12);
     transform-origin: 0 0;
     opacity: 0;
-    transition: transform .24s ease-in, opacity .12s .14s;
+    transition: transform calc(1.2s / var(--tempo)) ease-in, opacity calc(.5s / var(--tempo)) calc(.7s / var(--tempo));
 }
 
 .btn:hover::after,
 .btn:focus-visible::after {
     transform: none;
     opacity: 1;
-    transition: transform .68s cubic-bezier(.3, .5, .3, 1), opacity .12s;
+    transition: transform calc(3.4s / var(--tempo)) cubic-bezier(.3, .5, .3, 1), opacity calc(.3s / var(--tempo));
 }
 
 /* its stem and a leaf */
@@ -345,13 +361,13 @@
     -webkit-mask: none;
     mask: none;
     transform: translateY(70%);
-    transition: transform .2s ease-in, opacity .12s .12s;
+    transition: transform calc(1s / var(--tempo)) ease-in, opacity calc(.5s / var(--tempo)) calc(.4s / var(--tempo));
 }
 
 .btn.ghost:hover::after,
 .btn.ghost:focus-visible::after {
     transform: none;
-    transition: transform .38s cubic-bezier(.3, 1.25, .5, 1), opacity .12s;
+    transition: transform calc(1.9s / var(--tempo)) cubic-bezier(.3, 1.25, .5, 1), opacity calc(.5s / var(--tempo));
 }
 
 /* ---------- The ads: a cold green and purple breath behind the row, where the pointer is ---------- */
@@ -372,7 +388,7 @@
     inset: -16px -10px;
     overflow: hidden;
     opacity: 0;
-    transition: opacity .22s ease;
+    transition: opacity calc(1.1s / var(--tempo)) ease;
     -webkit-mask: linear-gradient(transparent, #000 34% 66%, transparent);
     mask: linear-gradient(transparent, #000 34% 66%, transparent);
 }
@@ -380,7 +396,7 @@
 .rk-row:hover .hw-wisp,
 .rk-row:focus-visible .hw-wisp {
     opacity: 1;
-    transition: opacity .14s ease;
+    transition: opacity calc(.7s / var(--tempo)) ease;
 }
 
 .hw-wisp > i {
@@ -391,12 +407,12 @@
     height: 150px;
     margin-top: -75px;
     transform: translateX(var(--x, 340px));
-    transition: transform .32s cubic-bezier(.2, .6, .2, 1);
+    transition: transform calc(1.6s / var(--tempo)) cubic-bezier(.2, .6, .2, 1);
 }
 
 .hw-wisp > i + i {           /* green on one side of the pointer, purple trailing on the other: mixed they only make grey */
     left: -500px;
-    transition-duration: .58s;
+    transition-duration: calc(2.9s / var(--tempo));
 }
 
 .rk-row:hover .rk-txt span,
@@ -423,11 +439,11 @@
 }
 
 .rk-row:hover .hw-wisp b {
-    animation: hw-breath 1.6s ease-in-out infinite alternate;
+    animation: hw-breath calc(7s / var(--tempo)) ease-in-out infinite alternate;
 }
 
 .rk-row:hover .hw-wisp i + i b {
-    animation-duration: 1.8s;
+    animation-duration: calc(9s / var(--tempo));
     animation-direction: alternate-reverse;
 }
 
@@ -448,13 +464,13 @@
     height: 38px;
     margin: -3px -2px;
     background: url('../../seasons/halloween/gourd.webp') 50% 100% / contain no-repeat;
-    transition: rotate .18s var(--ease);
+    transition: rotate calc(.9s / var(--tempo)) var(--ease);
 }
 
 .rk::before {
     margin: 7px 0 0 2px;
     border-left-color: #3a1204;
-    transition: border-color .16s;
+    transition: border-color calc(.8s / var(--tempo));
 }
 
 .rk-row:hover .rk {
@@ -488,7 +504,7 @@
     position: absolute;
     z-index: 3;
     pointer-events: none;
-    transition: opacity .36s ease, transform .36s ease-in;
+    transition: opacity calc(1.8s / var(--tempo)) ease, transform calc(1.8s / var(--tempo)) ease-in;
 }
 
 .hw-dust.gone {
@@ -559,7 +575,7 @@
 
 .hw-bob {
     position: absolute;
-    animation: hw-bob .92s ease-in-out infinite alternate;
+    animation: hw-bob calc(4.6s / var(--tempo)) ease-in-out infinite alternate;
 }
 
 @keyframes hw-bob {
@@ -677,14 +693,14 @@
     -webkit-mask: radial-gradient(closest-side, #000 52%, transparent);
     mask: radial-gradient(closest-side, #000 52%, transparent);
     opacity: 0;
-    transition: opacity .36s ease;
+    transition: opacity calc(1.8s / var(--tempo)) ease;
 }
 
 .hw-room.lit {
     opacity: 1;
 }
 
-#results {                  /* above the blood, so a word is never under a drop */
+#results {                  /* above the falling drops, so none of them covers a word */
     position: relative;
 }
 

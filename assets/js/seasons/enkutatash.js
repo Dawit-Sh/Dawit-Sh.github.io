@@ -1,250 +1,620 @@
-// Enkutatash, Ethiopian New Year: the rains end and adey abeba, the yellow daisies, open all over the page
+// Enkutatash, the Ethiopian New Year: the year turns over in adey abeba flowers, tibeb weaves itself down the page, girls sing in
+// the meadow, coffee is poured by a jebena that two bees carry, and a minibus goes home through Addis Ababa.
+
+// ---------- The Ethiopian calendar. Its first day is worked out from the day count, so it is right in every century ----------
+const DAY = 864e5;
+const newYear = (y) => (1724221 + 365 * (y - 1) + Math.floor(y / 4) - 2440588) * DAY;            // 1 Meskerem of year y, as a UTC midnight
+const addis = (d) => { const t = new Date(d.getTime() + 3 * 36e5); return Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); };   // the date in Addis Ababa
+export function ethiopian(d) {
+  const t = addis(d);
+  const y = new Date(t).getUTCFullYear() - 7;
+  return t >= newYear(y) ? y : y - 1;
+}
+export function turn(d) {             // which new year to show: the one that has just begun, or the next one
+  const y = ethiopian(d);
+  if (addis(d) - newYear(y) <= 20 * DAY) return { from: y - 1, to: y, say: `It just turned ${y} in Ethiopia.` };
+  const at = newYear(y + 1);
+  const soon = at - addis(d) <= 10 * DAY;
+  return { from: y, to: y + 1, say: soon ? `It is about to turn ${y + 1} in Ethiopia.` : `On ${new Date(at).getUTCDate()} September it turns ${y + 1} in Ethiopia.` };
+}
+const GEEZ = '፩፪፫፬፭፮፯፰፱፲፳፴፵፶፷፸፹፺፻፼';
+export function geez(n) {             // 2019 is ፳፻፲፱: twenty hundreds, ten, nine
+  const two = (x) => (x > 9 ? GEEZ[8 + Math.floor(x / 10)] : '') + (x % 10 ? GEEZ[x % 10 - 1] : '');
+  const h = Math.floor(n / 100);
+  return (h > 1 ? two(h) : '') + (h ? '፻' : '') + two(n % 100);
+}
+
 export default function enkutatash(k) {
-  const { add, fit, gap, sky, garland, reveal, run, grow, hangLine, hangers, hills, seeded, rnd, seg, soft, back, lerp, clamp, isDark, small, strip, wear } = k;
-  add(document.body, 'sn-mood');
-  const tricolor = ['#1d8a3f', '#ffc400', '#d9230c'];
+  const { add, $, $$, still, rnd, pick, lerp, clamp, scene, rope, air, wrap, dot, each, canvas, onWidth, pic, load, follow, isDark, isPhone } = k;
+  const year = turn(new Date());
 
-  // ---------- Adey abeba ----------
-  const daisy = (r = 10, n = 8) => `${Array.from({ length: n }, (_, i) => `<path d="M0 ${-r * 0.2}C${-r * 0.42} ${-r * 0.45} ${-r * 0.36} ${-r} 0 ${-r} ${r * 0.36} ${-r} ${r * 0.42} ${-r * 0.45} 0 ${-r * 0.2}Z" transform="rotate(${(i * 360) / n})" fill="${i % 2 ? 'var(--petal)' : 'var(--petal-2)'}"/>`).join('')}<circle r="${r * 0.3}" fill="var(--heart)"/><circle cx="${-r * 0.08}" cy="${-r * 0.08}" r="${r * 0.14}" fill="#e8942a"/>`;
-  const leaf = (x, y, a, s = 1) => `<path d="M0 0C4-5 11-5 14 0 11 4 4 4 0 0Z" transform="translate(${x} ${y}) rotate(${a}) scale(${s})" fill="var(--grass)"/>`;
-  garland((i) => (i % 2
-    ? `${leaf(-3, 0, 150)}${leaf(3, 0, 30)}<circle cy="6" r="3.600" fill="${tricolor[((i - 1) / 2) % 3]}"/>`
-    : `<g transform="translate(0 7)">${leaf(-6, -3, 200, 0.8)}${leaf(6, -3, -20, 0.8)}${daisy(12)}</g>`), { per: 6, span: 190, sag: 18, h: 60 });
-
-  const bee = '<g class="sn-bob"><ellipse cx="-2" cy="-7" rx="4" ry="6" fill="#fff" opacity=".75" transform="rotate(-24 -2 -7)"/><ellipse cx="4" cy="-7" rx="4" ry="6" fill="#fff" opacity=".75" transform="rotate(18 4 -7)"/><ellipse rx="9" ry="6" fill="#ffc400"/><path d="M-3-5.600v11.200M2-5.900v11.800" stroke="#2a1d10" stroke-width="2.600"/><circle cx="8" cy="-1" r="3.600" fill="#2a1d10"/></g>';
-  const spray = (s) => `<g transform="scale(${s})">${leaf(0, 4, 60)}${leaf(0, 4, 120)}<g transform="translate(0 9)">${daisy(13)}</g></g>`;
-  hangers([[spray(1.1), 0.36], [spray(0.8), 0.04], [`<g transform="translate(0 7)">${bee}</g>`, 0.66], [spray(0.7), 0.2]]);
-
-  // flowers by the ear, the way they're worn that morning
-  const posy = `<svg viewBox="0 0 120 120">${leaf(30, 86, 120, 2.2)}${leaf(84, 40, -30, 2.2)}${leaf(20, 50, 190, 2)}<g transform="translate(74 34)">${daisy(27)}</g><g transform="translate(34 58) rotate(20)">${daisy(30)}</g><g transform="translate(66 78) rotate(8)">${daisy(23)}</g></svg>`;
-  wear(`<svg viewBox="-13 -13 26 26">${daisy(12.5)}</svg>`, posy, { w: 34, x: 11, y: 4 });
-
-  // ---------- A meadow along the top of the film strip ----------
-  const meadow = (seed, thick, tall, limit = () => 1) => (w) => {
-    const r = seeded(seed);
-    const h = Math.ceil(tall + 14);
-    let blades = '';
-    let blades2 = '';
-    let heads = '';
-    for (let x = 2; x < w; x += 3.4 + r() * 4) {
-      const y = (5 + r() * 11) * Math.min(1, limit(x) * 1.2);
-      const d = `M${x.toFixed(1)} ${h}q${((r() - 0.5) * 3).toFixed(1)} ${(-y * 0.6).toFixed(1)} ${((r() - 0.5) * 8).toFixed(1)} ${(-y).toFixed(1)}`;
-      if (r() < 0.5) blades += d; else blades2 += d;
+  // ---------- Tibeb: a band that weaves itself. A shuttle carries the thread across, there and back, and leaves the pattern behind ----------
+  const ROWS = 4;
+  async function weave(e, s) {        // s runs the clock of the scene it is in; without one the band has its own
+    if (still) { e.classList.add('en-done'); return; }
+    const w = e.clientWidth;
+    const h = e.clientHeight;
+    const ms = clamp(w * 1.5, 1100, 2600);
+    const go = (el, f, o) => (s ? s.run(el, f, o) : el.animate(f, { duration: o.ms, easing: o.ease || 'linear', fill: 'both' }).finished.catch(() => {}));
+    const thread = add(e, 'en-thread');
+    const shuttle = add(e, 'en-shuttle');
+    await go(thread, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { ms: ms * .8, ease: 'cubic-bezier(.4,0,.3,1)' });
+    for (let i = 0; i < ROWS; i++) {
+      const dir = i % 2 ? 1 : -1;
+      const row = add(e, 'en-row', `top:${(i / ROWS) * 100}%;height:${100 / ROWS}%`);
+      const cloth = add(row, '', `top:${-i * 100}%;height:${ROWS * 100}%`);
+      const y = h * ((i + .5) / ROWS) - 5;
+      go(shuttle, [{ transform: `translate(${dir < 0 ? -40 : w}px, ${y}px) scaleX(${-dir})` }, { transform: `translate(${dir < 0 ? w : -40}px, ${y}px) scaleX(${-dir})` }], { ms });
+      go(cloth, [{ transform: `translateX(${-dir * 100}%)` }, { transform: 'none' }], { ms });
+      await go(row, [{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { ms });
     }
-    for (let x = 6; x < w - 4; x += thick * (0.5 + r())) {
-      const y = (12 + r() * (tall - 12)) * limit(x);
-      const lean = (r() - 0.5) * 10;
-      const size = (5 + r() * 5) * (0.7 + 0.3 * limit(x));
-      heads += `<g class="sn-swing" style="transform-origin:${x.toFixed(1)}px ${h}px;animation-delay:${(-r() * 4).toFixed(2)}s"><path d="M${x.toFixed(1)} ${h}q0 ${(-y * 0.5).toFixed(1)} ${lean.toFixed(1)} ${(-y).toFixed(1)}" stroke="var(--grass-2)" stroke-width="1.500" fill="none"/><g transform="translate(${(x + lean).toFixed(1)} ${(h - y).toFixed(1)}) rotate(${(r() * 60).toFixed(0)}) scale(1 ${(0.72 + r() * 0.28).toFixed(2)})">${daisy(size, 7)}</g></g>`;
-    }
-    return `<svg width="${w}" height="${h}"><path d="${blades}" stroke="var(--grass-2)" stroke-width="1.600" stroke-linecap="round" fill="none"/>${heads}<path d="${blades2}" stroke="var(--grass)" stroke-width="1.700" stroke-linecap="round" fill="none"/></svg>`;
-  };
-  // the strip's frame cuts off whatever is too tall, and it's tilted: the room above it shrinks towards the right
-  fit(add(strip, 'sn-field'), (w) => {
-    const tall = small.matches ? 26 : 38;
-    const over = parseFloat(getComputedStyle(strip.parentElement).paddingTop) || 30;
-    const tilt = Math.tan(((small.matches ? 3 : 2) * Math.PI) / 180);
-    return meadow(11, small.matches ? 24 : 21, tall, (x) => clamp((over + (w / 2 - x) * tilt - 9) / tall, 0.2, 1))(w);
-  });
-  // and a little on top of the videos and the form
-  const beds = [...document.querySelectorAll('.card, .film-box, .intro-vid, form.brief')].map((el, i) => {
-    el.classList.add('sn-rel');
-    const f = add(el, 'sn-field sn-bed');
-    f.style.cssText = 'left:12px;right:12px';
-    fit(f, meadow(37 + i * 13, 34, 20));
-    return f;
-  });
-  reveal(beds);
+    e.classList.add('en-done');
+    e.replaceChildren();
+  }
+  const band = (parent, cls = '') => add(parent, `en-band ${cls}`);
 
-  // ---------- The blue and white minibus, flowers on its roof ----------
-  const wheel = (x) => `<g transform="translate(${x} 62)"><circle r="10.500" fill="#23262d"/><g class="sn-wheel sn-run"><circle r="5" fill="#c9cfd9"/><path d="M-5 0h10M0-5v10" stroke="#8d95a3" stroke-width="1.500"/></g></g>`;
-  const bus = `<svg viewBox="0 0 150 74"><g class="sn-bob sn-run" style="animation-duration:.35s"><path d="M30 17h72" stroke="#8d95a3" stroke-width="2.500"/>${[[38, 11, 8], [50, 7, 10], [64, 10, 9], [77, 6, 10], [90, 11, 8]].map(([x, y, r]) => `<g transform="translate(${x} ${y})">${leaf(-5, 5, 160, 0.7)}${daisy(r, 7)}</g>`).join('')}
-    <path d="M8 60V27c0-6 3-9 9-9h88c8 0 13 4 17 12l5 11c10 1 16 4 16 11v8Z" fill="#fff" stroke="#c4cad4" stroke-width="1"/><path d="M8 42h119c10 1 16 3 16 10v8H8Z" fill="#1f62b4"/><path d="M8 42h119" stroke="#ffc400" stroke-width="2.200"/>
-    <g fill="#33507a"><path d="M15 24h20v14H15ZM39 24h20v14H39ZM63 24h20v14H63ZM87 24h18c5 0 8 3 11 9l2 5H87Z"/></g><path d="M19 38l7-14M43 38l7-14M67 38l7-14M92 38l7-14" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M85 24v34" stroke="#c4cad4" stroke-width="1"/><path d="M137 47h6v6h-6Z" fill="#ffe08a"/><path d="M8 47h3v7H8Z" fill="#ff3b1f"/></g>${wheel(36)}${wheel(114)}</svg>`;
-  run(bus, { ratio: 74 / 150, w: 138, phone: 100, feet: 0.97, sink: 2, fly: 0, ms: 11000, rest: 7000 });
+  // the two selvedges of the page
+  ['l', 'r'].forEach((side) => add(document.body, `en-side ${side}`));
+  // and a band over the sections that have no scene
+  const lines = ['#how', '#about', '.foot'].map((sel) => { const e = add(null, 'en-band en-line'); $(sel)?.prepend(e); return e; });
+  if (still) lines.forEach((e) => e.classList.add('en-done'));
+  else {
+    const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { io.unobserve(x.target); weave(x.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    lines.forEach((e) => io.observe(e));
+  }
 
-  // ---------- The scenes ----------
-  // flowers coming up along a line, left to right, as you scroll
-  const bloom = (g, seed, every, tall, skip = () => false) => {
-    const r = seeded(seed);
-    const wide = g.R - g.L;
-    const turf = g.put('', { x: g.L, y: 0, w: wide / g.s });
-    turf.innerHTML = meadow(seed + 1, 9999, 16)(Math.round(wide));
-    turf.style.transformOrigin = '50% 100%';
-    g.on((p) => { turf.style.clipPath = `inset(-20px ${(100 - 100 * soft(seg(p, 0, 0.42))).toFixed(1)}% -4px 0)`; });
-    for (let q = every / 2; q < wide / g.s; q += every * (0.6 + r() * 0.8)) {
-      const h = tall * (0.45 + r() * 0.55);
-      const head = 9 + r() * 7;
-      const lean = (r() - 0.5) * 16;
-      const spin = (r() * 50).toFixed(0);
-      if (skip(q / (wide / g.s))) continue;
-      const it = g.put(`<svg viewBox="-20 ${(-h - 18).toFixed(0)} 40 ${(h + 18).toFixed(0)}"><g class="sn-swing" style="transform-origin:0 0;animation-delay:${(-r() * 4).toFixed(2)}s"><path pathLength="1" class="sn-w" d="M0 0q0 ${(-h * 0.5).toFixed(1)} ${lean.toFixed(1)} ${(-h).toFixed(1)}" stroke="var(--grass-2)" stroke-width="2" fill="none" stroke-linecap="round"/>${leaf(1, -h * 0.35, -40, 0.8)}${leaf(-1, -h * 0.5, 215, 0.7)}<g transform="translate(${lean.toFixed(1)} ${(-h).toFixed(1)}) rotate(${spin})"><g class="sn-f">${daisy(head)}</g></g></g></svg>`, { x: g.L + q * g.s - 20 * g.s, y: 0, w: 40 });
-      const f = it.querySelector('.sn-f');
-      const a = 0.04 + (q / (wide / g.s)) * 0.3;
-      it.style.transformOrigin = '50% 100%';
-      g.on((p) => {
-        it.style.transform = `scaleY(${soft(seg(p, a, a + 0.12)).toFixed(3)})`;
-        f.setAttribute('transform', `scale(${back(seg(p, a + 0.08, a + 0.22)).toFixed(3)})`);
-      });
-    }
-  };
-  // Results to Work: the field opens, bees over it
-  gap(0, (g) => {
-    bloom(g, 51, 34, 58);
-    [[0, 0, 26], [0.12, 14, 20]].forEach(([late, up, w], i) => g.ride(`<svg viewBox="-14 -16 28 26">${bee}</svg>`, { w, from: 0.1 + late, to: 0.95 + late, y: (t) => 62 + up + Math.sin(t * 22 + i) * 11, tilt: (t) => -Math.cos(t * 22 + i) * 14 }));
-  });
-
-  // Work to How I work: coffee. The jebena leans over and fills the cups
-  const jebena = '<svg viewBox="0 0 90 96"><path d="M36 10c0-6 12-6 12 0l2 6-2 20c18 6 28 18 28 34 0 14-12 22-34 22S8 84 8 70c0-16 10-28 28-34L34 16Z" fill="var(--pot)"/><path d="M48 40C62 38 72 26 82 18l5 5C78 34 70 46 58 52Z" fill="var(--pot)"/><path d="M34 22C18 18 8 28 10 42c1 8 6 12 10 10" stroke="var(--pot)" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M20 58c4-8 10-12 18-14" stroke="#fff" stroke-opacity=".2" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M34 14h16" stroke="#d9a520" stroke-width="3"/><path d="M34 8c2-6 12-6 14 0Z" fill="#c98a45"/><path d="M14 74c18 6 38 6 56 0" stroke="#6b4a34" stroke-width="2" stroke-dasharray="4 4" fill="none"/></svg>';
-  const sini = '<svg viewBox="0 0 40 34"><g class="sn-steam" stroke="var(--muted, #8a8f98)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0"><path class="sn-smoke" d="M15 2c-4-5 4-7 0-12M24 2c-4-5 4-7 0-12"/></g><ellipse cx="20" cy="31" rx="16" ry="3" fill="#fff" stroke="#c4cad4"/><path d="M8 8h24c0 12-5 21-12 21S8 20 8 8Z" fill="#fff" stroke="#c4cad4" stroke-width="1"/><ellipse class="sn-brew" cx="20" cy="9" rx="10.500" ry="2.600" fill="#4a2a18" opacity="0"/><path d="M10 15c6 3 14 3 20 0" stroke="#1d8a3f" stroke-width="2" fill="none"/><path d="M11 18.500c6 3 12 3 18 0" stroke="#d9230c" stroke-width="1.500" fill="none"/></svg>';
-  gap(1, (g) => {
-    const wide = g.R - g.L;
-    const n = g.s < 1 ? 3 : 5;
-    const step = 58 * g.s;
-    const x0 = g.L + wide * (g.s < 1 ? 0.42 : 0.5);
-    const tray = grow(g, `<svg viewBox="0 0 ${n * 58 + 30} 20"><path d="M0 0h${n * 58 + 30}v7H0Z" fill="#a5673a"/><path d="M4 7h${n * 58 + 22}v4H4Z" fill="#7d4a26"/><path d="M12 11h7v9h-7ZM${n * 58 + 11} 11h7v9h-7Z" fill="#7d4a26"/></svg>`, { x: x0 - 14 * g.s, y: 0, w: n * 58 + 30 }, 0.02, 0.2);
-    tray.style.transformOrigin = '50% 100%';
-    const from = 0.24;
-    const each = (0.8 - from) / n;
-    for (let i = 0; i < n; i += 1) {
-      const it = grow(g, sini, { x: x0 + i * step + 8 * g.s, y: 20, w: 40 }, 0.06 + i * 0.015, 0.22 + i * 0.015);
-      const brew = it.querySelector('.sn-brew');
-      const steam = it.querySelector('.sn-steam');
-      g.on((p) => { const t = seg(p, from + i * each + each * 0.35, from + (i + 1) * each); brew.style.opacity = t; steam.style.opacity = seg(p, from + (i + 1) * each, from + (i + 1.4) * each) * 0.7; });
-    }
-    const pot = g.put(jebena, { x: 0, y: g.s < 1 ? 44 : 48, w: g.s < 1 ? 62 : 74 });
-    pot.style.transformOrigin = '50% 60%';
-    const stream = g.put('<svg viewBox="0 0 6 40"><path d="M3 0v40" stroke="#4a2a18" stroke-width="3" stroke-linecap="round"/></svg>', { x: 0, y: 50, w: 6 });
-    g.on((p) => {
-      const t = clamp((p - from) / each, 0, n - 0.001);
-      const i = Math.floor(t);
-      const f = t - i;
-      const at = i + soft(seg(f, 0, 0.28)) - 1;
-      const rest = soft(seg(p, 0.06, from));
-      const over = p > 0.8 ? soft(seg(p, 0.8, 0.94)) : 0;
-      const spot = p < from ? lerp(-1.4, -1, rest) : at;
-      const cup = x0 + spot * step + 28 * g.s;
-      const tilt = p > from && !over ? soft(seg(f, 0.22, 0.4)) * (1 - soft(seg(f, 0.86, 1))) : 0;
-      pot.style.opacity = soft(seg(p, 0.04, 0.16));
-      pot.style.transform = `translate(${(cup - (g.s < 1 ? 64 : 76) * g.s).toFixed(1)}px, ${(-tilt * 4 * g.s + over * 6).toFixed(1)}px) rotate(${(tilt * 24).toFixed(1)}deg)`;
-      stream.style.opacity = tilt > 0.8 ? 0.95 : 0;
-      stream.style.transform = `translateX(${(cup - 3 * g.s).toFixed(1)}px)`;
+  // ---------- The year, in flowers ----------
+  const DIGITS = [
+    'M30 9C14 9 9 28 9 50S14 91 30 91 51 72 51 50 46 9 30 9Z',
+    'M13 27L33 9L33 91',
+    'M9 30C9 15 18 9 30 9C43 9 51 17 51 30C51 47 31 63 10 91L53 91',
+    'M10 21C14 12 22 9 30 9C42 9 50 16 50 28C50 41 41 48 28 48C43 48 52 56 52 70C52 84 42 91 30 91C19 91 12 87 8 77',
+    'M40 91L40 9L7 66L55 66',
+    'M49 9L17 9L13 46C18 41 24 39 31 39C45 39 52 50 52 65C52 82 43 91 29 91C19 91 12 88 8 79',
+    'M47 14C42 10 36 9 31 9C14 9 8 29 8 56C8 80 16 91 31 91C44 91 52 81 52 67C52 53 44 44 31 44C20 44 11 51 9 62',
+    'M8 9L52 9C38 35 28 61 24 91',
+    'M30 47C18 47 11 39 11 28C11 16 18 9 30 9C42 9 49 16 49 28C49 39 42 47 30 47C16 47 8 56 8 69C8 84 16 91 30 91C44 91 52 84 52 69C52 56 44 47 30 47',
+    'M13 86C18 90 24 91 29 91C46 91 52 71 52 44C52 20 44 9 29 9C16 9 8 19 8 33C8 47 16 56 29 56C40 56 49 49 51 38',
+  ];
+  function plan(d) {                  // where the flowers of a digit sit, one after another along its stroke
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', DIGITS[d]);
+    const L = p.getTotalLength();
+    const n = Math.round(L / 11.4);
+    const line = Array.from({ length: 61 }, (_, i) => { const q = p.getPointAtLength((L * i) / 60); return [q.x, q.y]; });
+    const closed = DIGITS[d].endsWith('Z');
+    const spots = Array.from({ length: closed ? n : n + 1 }, (_, i) => {
+      const f = i / n;
+      const q = p.getPointAtLength(L * f);
+      const r = (((i * 7 + d * 3) * 73) % 100) / 100;         // the same little accidents every time
+      return { x: q.x + (r - .5) * 3, y: q.y + (((r * 37) % 1) - .5) * 3, f, r, size: 17.5 + r * 5, a: r * 6.28, o: 0 };
     });
-    const popcorn = '<svg viewBox="0 0 90 46"><path d="M8 26c14 5 60 5 74 0-3 12-14 19-37 19S11 38 8 26Z" fill="#d98a3a"/><path d="M12 32c20 5 46 5 66 0M18 38c16 4 38 4 54 0" stroke="#1d8a3f" stroke-width="2.500" fill="none" stroke-dasharray="6 4"/><g fill="#fff8e6" stroke="#e4d6b4">' + Array.from({ length: 17 }, (_, i) => `<circle cx="${14 + (i * 23) % 63}" cy="${24 - ((i * 7) % 15)}" r="${4 + (i % 3)}"/>`).join('') + '</g></svg>';
-    if (g.s === 1) grow(g, popcorn, { x: g.L + wide * 0.16, w: 78 }, 0.06, 0.28);
-  });
+    return { line, spots };
+  }
+  const box = document.createElement('div');
+  box.className = 'en-year';
+  $('.hero-txt')?.prepend(box);
+  const cvBox = add(box, 'en-digits');
+  const cv = add(cvBox, '', '', 'canvas');
+  const old = [...String(year.from)];
+  const now = [...String(year.to)];
+  const side = document.createElement('div');
+  side.className = 'en-words';
+  box.append(side);
+  const gz = add(side, 'en-geez');
+  const letters = (n) => [...geez(n)].map((ch) => add(gz, `g${GEEZ.indexOf(ch)}`, `--i:${GEEZ.indexOf(ch)}`, 'i'));
+  let numerals = letters(still ? year.to : year.from);
+  add(side, 'en-hello');
+  const say = document.createElement('p');
+  say.innerHTML = '<em>Melkam Addis Amet.</em> <span></span>';
+  say.lastChild.textContent = year.say;
+  side.append(say);
 
-  // How I work to What I make: a woven border runs along the line, with the greeting
-  const tibeb = (w) => {
-    const u = 32;
-    let d = '';
-    for (let x = 0; x < w; x += u) {
-      const c = tricolor[(x / u) % 3];
-      d += `<path d="M${x + 16} 2 ${x + 29} 13 ${x + 16} 24 ${x + 3} 13Z" fill="${c}"/><path d="M${x + 16} 7 ${x + 23} 13 ${x + 16} 19 ${x + 9} 13Z" fill="var(--bg)"/><path d="M${x + 16} 10.500 ${x + 19} 13 ${x + 16} 15.500 ${x + 13} 13Z" fill="${c}"/><path d="M${x} 6l5 7-5 7-5-7Z" fill="${tricolor[((x / u) + 1) % 3]}"/>`;
-    }
-    return `<svg viewBox="0 0 ${w} 26"><path d="M0 0h${w}M0 26h${w}" stroke="#d9a520" stroke-width="2"/>${d}</svg>`;
-  };
-  gap(2, (g) => {
-    k.lines[2].style.borderTopColor = 'transparent';
-    const wide = Math.floor((g.R - g.L) / g.s / 32) * 32;
-    const band = g.put(tibeb(wide), { x: g.L + (g.R - g.L - wide * g.s) / 2, y: -13, w: wide });
-    g.on((p) => { const t = soft(seg(p, 0.02, 0.46)) * 50; band.style.clipPath = `inset(-2px ${(50 - t).toFixed(2)}%)`; });
-    const words = g.put('<svg viewBox="0 0 330 48"><text class="sn-ge" x="165" y="24" font-size="25" text-anchor="middle" fill="var(--hi)">መልካም አዲስ ዓመት</text><text x="165" y="43" font-size="12.500" text-anchor="middle" fill="var(--muted, #6b7078)">Happy Ethiopian New Year</text></svg>', { x: (g.L + g.R) / 2 - 165 * g.s, y: 22, w: 330 });
-    if (g.s < 1) { words.style.width = '290px'; words.style.left = `${(g.W - 290) / 2}px`; }
-    g.on((p) => { const t = soft(seg(p, 0.2, 0.42)); words.style.opacity = t; words.style.transform = `translateY(${((1 - t) * 14).toFixed(1)}px)`; });
-  });
-
-  // What I make to About
-  gap(3, (g) => hangLine(g, (i) => (i % 2 ? `${leaf(-3, 0, 140, 0.9 * g.s)}${leaf(3, 0, 40, 0.9 * g.s)}` : `<g transform="translate(0 6)">${daisy(12.5 * g.s)}</g>`), { span: g.s < 1 ? 342 : 290, sag: 13, per: g.s < 1 ? 7 : 6, h: 60, skip: (x) => g.s === 1 && x > g.R - g.L - 292 && x < g.R - g.L - 140 }));
-
-  // About to Contact: the minibus, through the flowers
-  gap(4, (g) => { g.ride(bus, { w: 150, dir: -1, y: () => 1 }); bloom(g, 77, g.s < 1 ? 46 : 62, 34); });
-
-  // Above the footer: the highlands, round houses, the sun coming up
-  gap(5, (g) => {
-    const wide = g.R - g.L;
-    const W = wide / g.s;
-    const sun = g.put(`<svg viewBox="-60 -60 120 120"><g fill="var(--petal)">${Array.from({ length: 16 }, (_, i) => `<path d="M-3-38 0-56 3-38Z" transform="rotate(${i * 22.5})"/>`).join('')}<circle r="33"/></g><circle r="27" fill="#ffdd66"/></svg>`, { x: g.L + wide * (g.s < 1 ? 0.62 : 0.255), y: 0, w: g.s < 1 ? 92 : 124 });
-    g.on((p) => { const t = soft(seg(p, 0.1, 0.9)); sun.style.opacity = seg(p, 0.05, 0.25); sun.style.transform = `translateY(${((1 - t) * 74 * g.s - 18 * g.s).toFixed(1)}px) rotate(${(p * 40).toFixed(1)}deg)`; });
-    // flat-topped mountains, like the Simien
-    const r = seeded(59);
-    let amba = `M0 110V96`;
-    for (let x = 0; x < W;) {
-      const a = 46 + r() * 60;
-      const h = 34 + r() * 44;
-      amba += `L${(x + a * 0.22).toFixed(0)} ${(110 - h).toFixed(0)}l${(a * 0.4).toFixed(0)} ${(-3 + r() * 6).toFixed(0)}L${Math.min(W, x + a).toFixed(0)} ${(110 - 12 - r() * 12).toFixed(0)}`;
-      x += a;
-    }
-    const land = g.put(`<svg viewBox="0 0 ${W.toFixed(0)} 110"><defs><clipPath id="sn-land"><path d="M0 0h${W.toFixed(0)}v110H0Z"/></clipPath></defs><g clip-path="url(#sn-land)"><path d="${amba}L${W.toFixed(0)} 110Z" fill="var(--hill)"/><path d="${hills(71, W, 110, 10, 34, 120)}" fill="var(--hill-2)"/></g></svg>`, { x: g.L, w: W });
-    land.style.transformOrigin = '50% 100%';
-    g.on((p) => { land.style.transform = `scaleY(${soft(seg(p, 0, 0.3)).toFixed(3)})`; });
-    const tukul = '<svg viewBox="0 0 80 66"><path d="M16 34h48v30H16Z" fill="#c98f5e"/><path d="M22 36v28M30 36v28M50 36v28M58 36v28" stroke="#a06a3e" stroke-width="2"/><path d="M34 64V46a6 6 0 0 1 12 0v18Z" fill="#4a2a18"/><path d="M40 4 4 38c10 5 62 5 72 0Z" fill="#b98a3a"/><path d="M40 4 20 40M40 4 32 41M40 4l8 37M40 4l20 36" stroke="#8f6724" stroke-width="1.800"/><path d="M36 6h8l-4-8Z" fill="#8f6724"/></svg>';
-    const acacia = '<svg viewBox="0 0 100 80"><path d="M48 80c2-20 0-32-14-46M50 60c6-12 14-18 26-26M49 50c0-10 2-18 4-24" stroke="#6b4a30" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M4 32C10 16 30 22 40 12c14-10 34-6 40 4 14-2 20 8 16 16-10 6-26 2-38 4-18 4-40 4-54-4Z" fill="var(--grass-2)"/><path d="M14 26c10-8 22-4 32-10 10-6 24-4 30 2" stroke="var(--grass)" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
-    (g.s < 1 ? [[acacia, 0.02, 84], [tukul, 0.34, 58], [tukul, 0.86, 46]] : [[acacia, 0.02, 92], [tukul, 0.13, 66], [tukul, 0.19, 48], [acacia, 0.38, 70], [tukul, 0.66, 52], [acacia, 0.72, 86], [tukul, 0.83, 64], [acacia, 0.92, 70]]).forEach(([art, q, w], i) => grow(g, art, { x: g.L + wide * q, w }, 0.12 + i * 0.03, 0.4 + i * 0.03));
-    const front = g.put('', { x: g.L, y: 0, w: W });
-    front.innerHTML = meadow(83, g.s < 1 ? 26 : 30, 24)(Math.round(wide));
-    front.style.transformOrigin = '50% 100%';
-    g.on((p) => { front.style.transform = `scaleY(${soft(seg(p, 0.3, 0.75)).toFixed(3)})`; });
-  });
-
-  // ---------- The sky: petals and butterflies by day, sparks from the chibo fire at night ----------
-  sky((s) => {
-    const petal = (y) => ({ x: rnd(0, s.w), y, r: rnd(4, 7.5), v: rnd(16, 36), sway: rnd(18, 46), ph: rnd(0, 6.3), a: rnd(0, 6.3), sp: rnd(-1.2, 1.2), px: 0, see: undefined });
-    const petals = Array.from({ length: small.matches ? 12 : 26 }, () => petal(rnd(-40, s.h)));
-    const ember = (y) => ({ x: rnd(0, s.w), y, r: rnd(0.8, 2.2), v: rnd(26, 70), ph: rnd(0, 6.3), see: undefined });
-    const embers = Array.from({ length: small.matches ? 22 : 56 }, () => ember(rnd(0, s.h)));
-    const flies = Array.from({ length: small.matches ? 2 : 5 }, (_, i) => ({ x: rnd(0, s.w), y: rnd(0.15, 0.85) * s.h, vx: 0, vy: 0, tx: 0, ty: 0, wait: 0, c: ['#ffc400', '#ff8a1f', '#ffe08a', '#e8503a', '#ffc400'][i], ph: i, see: undefined }));
-    let top = scrollY;
-    return (dt) => {
-      const { c } = s;
+  (async () => {
+    const [flower, leafs, petal] = await Promise.all(['bloom', 'sprig', 'petal'].map(load));
+    if (!flower) return;
+    const F = k.art.bloom;
+    const PF = k.art.petal;
+    const STEP = 66;                  // from one digit to the next, in digit units; a digit is 60 by 100
+    let c, S;
+    const size = () => { S = cvBox.clientHeight / 110; c = canvas(cv, cvBox.clientWidth, cvBox.clientHeight, 2); };
+    size();
+    // a digit that stays is in flower; one that changes has an old plant and a new one
+    const plants = now.map((d, i) => {
+      const same = old[i] === d;
+      const a = plan(+(still || same ? d : old[i]));
+      a.spots.forEach((p) => { p.o = 1; });
+      return { x: i * STEP, live: a, vine: 1.15, next: same || still ? null : plan(+d) };
+    });
+    const falling = [];
+    let wind = 0;
+    const draw = (t) => {
+      c.clearRect(0, 0, cvBox.clientWidth, cvBox.clientHeight);
       const dark = isDark();
-      const slid = clamp(s.top - top, -200, 200);
-      top = s.top;
-      if (dark) {
-        for (const e of embers) {
-          e.y -= e.v * dt + slid * 0.12;
-          if (e.y < -10) Object.assign(e, ember(s.h + 8)); else if (e.y > s.h + 20) e.y = -5;
-          const x = e.x + Math.sin(s.t * 1.1 + e.ph) * 14;
-          c.globalAlpha = s.see(e, x, e.y, dt) * clamp(e.y / s.h + 0.12) * (0.6 + 0.4 * Math.sin(s.t * 7 + e.ph));
-          c.fillStyle = '#ffb03a'; c.beginPath(); c.arc(x, e.y, e.r, 0, 6.3); c.fill();
-          c.globalAlpha *= 0.25; c.beginPath(); c.arc(x, e.y, e.r * 3.4, 0, 6.3); c.fill();
+      for (const P of plants) {
+        c.save();
+        c.scale(S, S);
+        c.translate(P.x + 5, 5);
+        const n = P.live.line.length;
+        const to = P.vine * (n - 1);
+        c.strokeStyle = dark ? '#4d8f35' : '#2f7d2c';
+        c.lineWidth = 2.1;
+        c.lineCap = c.lineJoin = 'round';
+        c.beginPath();
+        P.live.line.forEach(([x, y], i) => { if (i <= to) c[i ? 'lineTo' : 'moveTo'](x, y); });
+        c.stroke();
+        for (const pass of [0, 1]) {
+          for (const p of P.live.spots) {
+            const grown = clamp((P.vine - p.f) * 7);
+            if (!grown) continue;
+            const sway = Math.sin(t * 1.5 + (P.x + p.x) * .05) * wind;
+            c.save();
+            c.translate(p.x + sway * 1.3, p.y);
+            if (!pass) {
+              if (leafs) { c.rotate(p.a + sway * .1); const w = (15 + p.r * 6) * grown; c.drawImage(leafs, -w / 2, -w * .8, w, w); }
+            } else {
+              const o = clamp(p.o);
+              const w = p.size * grown * lerp(.62, 1.24, o);
+              c.rotate((p.r - .5) * .7 + sway * .09);
+              const i = Math.round(o * (F.n - 1));
+              c.drawImage(flower, i * F.w, 0, F.w, F.h, -w / 2, (-w * F.h) / F.w / 2, w, (w * F.h) / F.w);
+            }
+            c.restore();
+          }
         }
-      }
-      const n = dark ? petals.length / 2 : petals.length;
-      for (let i = 0; i < n; i += 1) {
-        const f = petals[i];
-        f.y += f.v * dt - slid * 0.2;
-        f.a += f.sp * dt;
-        const x = f.x + Math.sin(s.t * 0.7 + f.ph) * f.sway + f.px;
-        const dx = x - s.mx;
-        const d = Math.hypot(dx, f.y - s.my);
-        f.px += ((d < 130 ? (1 - d / 130) * Math.sign(dx || 1) * 80 : 0) - f.px) * Math.min(1, dt * 3);
-        if (f.y > s.h + 12) Object.assign(f, petal(-12)); else if (f.y < -60) Object.assign(f, petal(s.h + 8));
-        c.globalAlpha = s.see(f, x, f.y, dt) * 0.9;
-        c.fillStyle = i % 2 ? '#ffc400' : '#f2ab00';
-        c.save(); c.translate(x, f.y); c.rotate(f.a); c.scale(0.5 + 0.2 * Math.cos(f.a * 1.7), 1);
-        c.beginPath(); c.moveTo(0, f.r); c.bezierCurveTo(-f.r, f.r * 0.2, -f.r * 0.8, -f.r, 0, -f.r); c.bezierCurveTo(f.r * 0.8, -f.r, f.r, f.r * 0.2, 0, f.r); c.fill(); c.restore();
-      }
-      for (const b of flies) {
-        b.wait -= dt;
-        const scare = Math.hypot(b.x - s.mx, b.y - s.my) < 110;
-        if (b.wait < 0 || scare) { b.wait = rnd(1.5, 4); b.tx = clamp(b.x + rnd(-260, 260), 20, s.w - 20); b.ty = clamp(b.y + rnd(-160, 160), 80, s.h - 40); }
-        b.vx += ((b.tx - b.x) * 0.9 - b.vx) * Math.min(1, dt * 1.6);
-        b.vy += ((b.ty - b.y) * 0.9 - b.vy) * Math.min(1, dt * 1.6);
-        b.x += b.vx * dt; b.y += b.vy * dt - slid * 0.35;
-        if (b.y < -40) b.y = s.h + 20; else if (b.y > s.h + 40) b.y = -20;
-        const flap = Math.abs(Math.sin(s.t * 9 + b.ph));
-        const y = b.y + Math.sin(s.t * 3 + b.ph) * 6;
-        c.globalAlpha = s.see(b, b.x, b.y, dt);
-        c.save(); c.translate(b.x, y); c.rotate(clamp(b.vx / 160, -0.6, 0.6));
-        c.fillStyle = b.c;
-        for (const q of [-1, 1]) {
-          c.save(); c.scale(q * (0.25 + 0.75 * flap), 1);
-          c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(3, -11, 14, -12, 13, -4); c.bezierCurveTo(13, 0, 6, 2, 0, 1); c.bezierCurveTo(6, 2, 11, 5, 8, 9); c.bezierCurveTo(5, 12, 1, 7, 0, 2); c.fill();
-          c.restore();
-        }
-        c.fillStyle = dark ? '#d8c9a8' : '#3a2a18'; c.fillRect(-0.9, -5, 1.8, 12);
         c.restore();
+      }
+      for (const p of falling) {
+        c.save();
+        c.globalAlpha = clamp(p.life * 2);
+        c.translate((p.x + 5) * S, (p.y + 5) * S);
+        c.rotate(p.a);
+        const w = 10 * S;
+        c.drawImage(petal, Math.floor(p.t * 9 + p.k) % PF.n * PF.w, 0, PF.w, PF.h, -w / 2, -w / 2, w, w);
+        c.restore();
+      }
+    };
+    draw(0);
+    onWidth(() => { size(); draw(0); });
+    if (still) return;
+    // the slow clock of the year: a list of things that happen, each from one second to another
+    let T = 0;
+    const acts = [];
+    const act = (at, dur, fn) => acts.push({ at, dur, fn });
+    const soft = (x) => x * x * (3 - 2 * x);
+    let end = 3;
+    plants.forEach((P, i) => {
+      if (!P.next) return;
+      const t0 = end;
+      const a = P.live.spots;
+      a.forEach((p) => {              // the old flowers let go of a petal and close, one after another
+        const at = t0 + (1 - p.f) * 2.6;
+        act(at, 1.9, (q) => { p.o = 1 - soft(q); });
+        if (petal && p.r > .35) act(at, 0, () => falling.push({ x: P.x + p.x, y: p.y, vx: rnd(-4, 7), a: rnd(0, 6), k: p.r * 12, t: 0, life: rnd(2.2, 3.4) }));
+      });
+      act(t0 + 3.4, 2.2, (q) => { P.vine = 1.15 * (1 - soft(q)); });                 // the vine draws back
+      const N = P.next;
+      act(t0 + 5.7, 0, () => { P.live = N; P.vine = 0; });
+      act(t0 + 5.75, 3.6, (q) => { P.vine = soft(q) * 1.15; });                     // a new one grows
+      N.spots.forEach((p) => act(t0 + 7.4 + p.f * 3.4, 2.4, (q) => { p.o = soft(q); }));   // and opens
+      end = t0 + 1.6;
+      if (i === now.length - 1) end = t0 + 13.4;
+    });
+    const last = Math.max(end, ...acts.map((a) => a.at + a.dur));
+    act(7.5, 0, () => {             // the old letters are unpicked, the new ones sewn on
+      const gone = numerals;
+      const a = geez(year.from);
+      const b = geez(year.to);
+      let keep = 0;
+      while (a[keep] === b[keep]) keep++;
+      gone.slice(keep).forEach((e, i) => e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(9px) rotate(8deg)' }], { duration: 1500, delay: i * 260, easing: 'ease-in', fill: 'forwards' }));
+      setTimeout(() => {
+        gone.forEach((e) => e.remove());
+        numerals = letters(year.to);
+        numerals.slice(keep).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 2000, delay: i * 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
+      }, 1600 + gone.length * 260);
+    });
+    let idle = 0;
+    each(cv, (dt) => {
+      T += dt;
+      const busy = T < last + 2 || falling.length;
+      const gust = T % 16;            // afterwards a breath of wind now and then, and nothing in between
+      wind = busy ? .35 : gust < 6 ? Math.sin((gust / 6) * Math.PI) : 0;
+      if (!busy && !wind) { if (idle) return; idle = 1; } else idle = 0;
+      for (let i = acts.length - 1; i >= 0; i--) {
+        const a = acts[i];
+        if (T < a.at) continue;
+        const q = a.dur ? clamp((T - a.at) / a.dur) : 1;
+        a.fn(q);
+        if (q === 1) acts.splice(i, 1);
+      }
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const p = falling[i];
+        p.t += dt;
+        p.life -= dt;
+        p.y += 13 * dt;
+        p.x += (p.vx + Math.sin(p.t * 2 + p.k) * 9) * dt;
+        p.a += dt * .7;
+        if (p.life <= 0) falling.splice(i, 1);
+      }
+      draw(T);
+    });
+  })();
+
+  // ---------- The garland under the top bar ----------
+  rope({
+    strip: 'garland', thick: 36, sag: 7, y: 12, swag: 300, thread: 'rgba(96,130,50,.95)', every: 150,
+    hang: [{ id: 'posy', w: 40, drop: 0 }, { id: 'tassel', w: 14, drop: 6 }, { id: 'posy', w: 32, drop: 6 }, { id: 'tassel', w: 12, drop: 4 }],
+  });
+
+  // ---------- Petals, only down the sides ----------
+  load('petal').then((im) => im && air({
+    aside: true,
+    front: true,
+    count: () => 16,
+    make: (w, h) => { const z = Math.random(); return { x: rnd(0, w), y: rnd(-20, h), z: .15 + z * .4, s: 13 + z * 12, v: 11 + z * 13, a: rnd(0, 6), b: rnd(0, 6), n: rnd(0, 12) }; },
+    move: (p, dt, t, w, h) => { p.n += dt * 5; p.a += dt * .25; p.y += p.v * dt * (1 + .4 * Math.sin(t * .8 + p.b)); p.x += Math.sin(t * .5 + p.b) * 14 * dt; wrap(p, w, h); },
+    draw: (c, p) => { const A = k.art.petal; c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.drawImage(im, Math.floor(p.n) % A.n * A.w, 0, A.w, A.h, -p.s / 2, -p.s / 2, p.s, p.s); c.restore(); },
+  }));
+
+  // ---------- The photos: a woven ring and a woven frame, flowers only on the frame ----------
+  const face = $('.mark img');
+  if (face) {
+    const s = add(null, 'sn-head en-ring', '', 'span');
+    face.replaceWith(s);
+    s.append(face);
+    pic(s, 'ring', { w: 40, cls: 'sn-hat en-hoop' });
+  }
+  const photo = $('.about-photo');
+  if (photo) {
+    const s = add(null, 'sn-photo en-frame', '', 'span');
+    s.removeAttribute('aria-hidden');
+    photo.replaceWith(s);
+    s.append(photo);
+    add(s, 'en-hemmed');
+    pic(s, 'spray', { w: 132, cls: 'sn-bighat en-spray' });
+    pic(s, 'spray', { w: 92, cls: 'sn-bighat en-spray en-high' });
+  }
+
+  // ---------- Buttons and rows ----------
+  $$('.btn').forEach((b) => {
+    add(b, 'en-hem', '', 'span');
+    if (!b.matches('.ghost')) pic(b, 'bloom', { w: b.matches('.btn-s') ? 24 : 30, cls: 'en-bud' });
+  });
+  $$('.rk-row').forEach((r) => { const n = add(r, 'en-net'); add(n, '', '', 'i'); });
+
+  // ---------- For the scenes ----------
+  const film = (e, on) => e.classList.toggle('en-hold', !on);
+  // the land, standing on the band at the foot of its scene. X and Y turn the picture's own units into places
+  function ground(s, id, { wide, shift = 0, tall = 600, size = 1 } = {}) {
+    const H = Math.max((tall / 2) * s.u * size, (s.w * tall) / 3200);
+    const W = (H * 3200) / tall;
+    const B = s.phone ? 16 : 26;
+    const left = (s.w - W) / 2 - shift * (W / (wide || 21));
+    s.duo(id, { cls: 'en-land', css: `width:${W}px;left:${left}px;bottom:${B}px` });
+    const strip = band(s.el, 'en-foot');
+    return { H, W, B, left, strip, f: H / (tall / 2), X: (x) => left + W / 2 + (x * W) / wide };
+  }
+  const put = (e, x, bottom) => { e.style.left = `${x}px`; e.style.bottom = `${bottom}px`; return e; };
+  // someone small with wings, who goes from flower to flower by curved ways and rests on each
+  function flier(s, id, w, spots, { speed = 55, rest = [4000, 9000], fps = 16, first = 0 } = {}) {
+    const e = s.add('en-fly');
+    const flip = add(e, 'en-flip');
+    const p = pic(flip, id, { w, fps });
+    const at = (q) => [q[0] * s.w, s.h - q[1] * s.h];
+    let i = first % spots.length;
+    let [x, y] = at(spots[i]);
+    const place = (a, b, r = 0) => `translate(${a.toFixed(1)}px, ${b.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`;
+    e.style.transform = place(x, y);
+    if (still) return null;
+    return async () => {
+      await s.wait(rnd(300, 2500));
+      for (;;) {
+        i = (i + 1 + Math.floor(Math.random() * (spots.length - 1))) % spots.length;
+        const [x2, y2] = at(spots[i]);
+        const d = Math.hypot(x2 - x, y2 - y);
+        const up = Math.min(s.h * .3, d * .28);
+        const loop = d > 260 && Math.random() < .4 ? 26 * s.u : 0;                    // sometimes a little loop, for the joy of it
+        const n = 36;
+        const k1 = rnd(.2, .4);
+        const k2 = rnd(.6, .8);
+        const f = Array.from({ length: n + 1 }, (_, j) => {
+          const q = j / n;
+          const m = 1 - q;
+          const bx = m ** 3 * x + 3 * m * m * q * lerp(x, x2, k1) + 3 * m * q * q * lerp(x, x2, k2) + q ** 3 * x2;
+          const by = m ** 3 * y + 3 * m * m * q * (Math.min(y, y2) - up) + 3 * m * q * q * (Math.min(y, y2) - up * .5) + q ** 3 * y2;
+          const w1 = Math.sin(q * Math.PI);
+          const a = clamp((q - .4) / .24) * Math.PI * 2;
+          return { transform: place(bx + Math.sin(a) * loop, Math.max(14, by + Math.sin(q * 21) * 5 * w1 * s.u - (1 - Math.cos(a)) * loop), Math.sin(q * 13) * 6 * w1) };
+        });
+        film(p, true);
+        flip.style.transform = x2 < x ? 'scaleX(-1)' : 'none';
+        await s.run(e, f, { ms: (d / (speed * s.u)) * 1000 + 900, ease: 'cubic-bezier(.4,.05,.5,1)' });
+        [x, y] = [x2, y2];
+        film(p, id !== 'bee');
+        await s.wait(rnd(...rest));
+      }
+    };
+  }
+  // a flower that grows out of the grass when you get there
+  function stalk(s, x, bottom, w, late) {
+    const e = s.pic('stalk', { w, cls: 'en-hold en-stalk' });
+    put(e, x, bottom);
+    const n = k.art.stalk.n;
+    const open = `translateX(${(-(n - 1) / n) * 100}%)`;
+    if (still) { e.firstChild.style.transform = open; return; }
+    s.run(e.firstChild, [{ transform: 'none' }, { transform: open }], { ms: 5200, delay: late, ease: `steps(${n - 1})` });
+  }
+  // smoke or steam: a few ribbons that rise, widen, curl and thin out
+  function ribbons(c, list, t, u) {
+    const dark = isDark();
+    c.lineCap = 'round';
+    for (const r of list) {
+      if (!(r.on > .01)) continue;
+      for (let j = 0; j < 15; j++) {
+        const q = j / 15;
+        const at = (z) => [r.x + Math.sin(z * 5.2 - t * r.v + r.p) * (2 + 13 * z) * u * (r.wide || 1), r.y - z * r.h];
+        const [x0, y0] = at(q);
+        const [x1, y1] = at(q + 1 / 15);
+        const al = Math.sin(Math.min(1, q * 1.12 + .04) * Math.PI) * r.on;
+        c.strokeStyle = dark ? '#ffeeda' : '#fff';
+        c.lineWidth = (2 + q * 9) * u;
+        c.globalAlpha = al * (dark ? .13 : .24);
+        c.beginPath();
+        c.moveTo(x0, y0);
+        c.lineTo(x1, y1);
+        c.stroke();
+        c.lineWidth = (1 + q * 3) * u;
+        c.globalAlpha = al * (dark ? .26 : .55);
+        c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  // ---------- Under the headline: the strip lies over a field in flower ----------
+  scene('.strip-wrap', (s) => {
+    const g = ground(s, 'field', { wide: 21, tall: 520 });
+    const y = (v) => (g.B + v * g.H) / s.h;
+    const low = s.phone ? [[.08, y(.2)], [.3, y(.12)], [.55, y(.2)], [.78, y(.12)], [.92, y(.24)]] : [[.1, y(.2)], [.24, y(.1)], [.38, y(.2)], [.52, y(.12)], [.66, y(.22)], [.79, y(.12)], [.9, y(.24)]];
+    const all = [flier(s, 'bee', 30, low, { first: 1 }), flier(s, 'butterfly', 34, low, { first: 4, speed: 38, fps: 13, rest: [6000, 12000] })];
+    if (!s.phone) all.push(flier(s, 'bee', 25, low, { first: 6, speed: 48 }));
+    if (still) { weave(g.strip); return null; }
+    return () => { weave(g.strip, s); all.forEach((f) => f()); };
+  }, { start: .1 });
+
+  // ---------- The meadow: girls in white dresses go from house to house with flowers, and stop to sing ----------
+  scene('#work', (s) => {
+    const { u } = s;
+    s.add('en-sun');
+    const g = ground(s, 'meadow', { wide: 21 });
+    const W = s.phone ? 128 : 118 * Math.max(1, g.f * .94);
+    const names = ['b', 'a', 'c'];
+    const wide = (id) => (W * k.art[id].w) / 198;       // every sheet has the same scale, so nobody grows when she stops, and the little one stays little
+    const from = [0, wide('girl-b') * .8, wide('girl-b') * .8 + wide('girl-a') * .86];
+    const L = from[2] + wide('girl-c');
+    const choir = s.add('en-choir', `width:calc(var(--u)*${L});bottom:${g.B + 12 * u * g.f}px`);
+    const kids = names.map((n, i) => {
+      const css = `position:absolute;bottom:0;left:calc(var(--u)*${from[i]})`;
+      return { walk: pic(choir, `girl-${n}`, { w: wide(`girl-${n}`), fps: 9, phase: i * .31, css }), sing: pic(choir, `sing-${n}`, { w: wide(`sing-${n}`), fps: 7, phase: i * .27, css }) };
+    });
+    const mode = (sing) => kids.forEach((q) => { q.walk.style.visibility = sing ? 'hidden' : ''; q.sing.style.visibility = sing ? '' : 'hidden'; });
+    const vh = s.phone ? 68 * u : Math.max(76, s.w * .05);
+    s.duo('verge', { cls: 'en-land', css: `width:${(vh * 3200) / 190}px;left:${(s.w - (vh * 3200) / 190) / 2}px;bottom:${g.B - 1}px` });
+    const base = g.B - 6 * u;
+    (s.phone ? [.05, .21, .83, .93] : [.095, .15, .27, .43, .62, .74, .86, .905]).forEach((x, i) => stalk(s, x * s.w, base, (s.phone ? 58 : [74, 86, 62, 54, 52, 60, 84, 72][i]) * Math.min(1.25, g.f), 500 + i * 620));
+    const y = (v) => (g.B + v * g.H) / s.h;
+    const spots = s.phone ? [[.09, y(.34)], [.27, y(.5)], [.5, y(.62)], [.72, y(.5)], [.9, y(.36)]] : [[.11, y(.3)], [.2, y(.52)], [.34, y(.4)], [.45, y(.66)], [.58, y(.44)], [.7, y(.6)], [.8, y(.36)], [.89, y(.32)]];
+    const all = [flier(s, 'bee', 32, spots, { first: 0 }), flier(s, 'butterfly', 38, spots, { first: 3, speed: 36, fps: 13, rest: [6000, 13000] }), flier(s, 'bee', 25, spots, { first: 5, speed: 46 }), flier(s, 'butterfly', 28, spots, { first: 6, speed: 32, fps: 11, rest: [7000, 14000] })];
+    mode(still);
+    const mid = (s.w - L * u) / 2;
+    if (still) { choir.style.transform = `translateX(${mid}px)`; weave(g.strip); return null; }
+    const out = -L * u - 40;
+    choir.style.transform = `translateX(${out}px)`;
+    const speed = (s.phone ? 34 : 56) * (s.phone ? 1 : g.f);
+    const walk = (a, b) => s.run(choir, [{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { ms: (Math.abs(b - a) / speed) * 1000 });
+    return async () => {
+      weave(g.strip, s);
+      all.forEach((f) => f());
+      for (;;) {
+        mode(false);
+        const stop = mid + rnd(-.08, .08) * s.w * !s.phone;
+        await walk(out, stop);
+        mode(true);
+        await s.wait(17000);
+        mode(false);
+        await walk(stop, s.w + 40);
+        await s.wait(3500);
+      }
+    };
+  });
+
+  // ---------- The coffee: two bees carry the jebena from cup to cup ----------
+  scene('#formats', (s) => {
+    const { u } = s;
+    const wide = 12;
+    const g = ground(s, 'buna', { wide, ...(s.phone && { shift: -.32, size: .82 }) });     // a phone sees from the stove to the popcorn
+    const one = g.W / wide;                                          // one unit of the picture, in pixels
+    const Z = (z, y = 0) => g.B + g.H * (.5 + ((z - .98) * .9397 + y * .342) / (wide * .1875));
+    const CUPS = [-1.16, -.58, 0, .58, 1.16];
+    // the same cups, full: a slice of picture over each
+    const cw = g.W * .25;
+    const y0 = Z(.6, -.2);
+    const ch = (cw * k.art['cups-day'].h) / k.art['cups-day'].w;
+    const full = CUPS.map((x) => {
+      const w = one * .58;
+      const e = s.add('en-cup', `left:${g.X(x) - w / 2}px;bottom:${y0}px;width:${w}px;height:${ch}px`);
+      k.duo(e, 'cups', { css: `position:absolute;left:${-(g.X(x) - w / 2 - g.X(-1.5))}px;top:0;width:${cw}px` });
+      e.style.opacity = still ? 1 : 0;
+      return e;
+    });
+    // the jebena: a box around the middle of its belly, so it turns about that
+    const jw = 1.36 * one;
+    const jh = (jw * k.art.jebena.h) / k.art.jebena.w;
+    const lift = s.add('en-lift');
+    const pot = add(lift, 'en-pot');
+    const px = (v) => `${(v * one).toFixed(1)}px`;
+    pic(pot, 'jebena', { css: `position:absolute;width:${jw}px;left:${-jw * .456}px;top:${-jh * .668}px` });
+    // where the two of them hold it: by the neck and by the handle
+    const pals = [[.02, .62, s.phone ? 54 : 36], [-.44, .3, s.phone ? 48 : 32]].map(([x, z, w], i) => {
+      const hold = add(pot, 'en-hold-on', `left:${px(x)};top:${px(-z)}`);
+      const up = add(hold, 'en-up');
+      return { hold, up, p: pic(up, 'bee', { w: w * g.f, fps: 18, phase: i * .5, css: `position:absolute;left:calc(var(--u)*${(-w * g.f) / 2});bottom:0` }) };
+    });
+    const at = (x, z, y = 0) => `translate(${g.X(x).toFixed(1)}px, ${(s.h - Z(z, y)).toFixed(1)}px)`;
+    const HOME = at(-2.78, .5 + .34, -.1);
+    lift.style.transform = HOME;
+    const steam = s.add('en-cv', '', 'canvas');
+    let c = canvas(steam, s.w, s.h, 1.5);
+    const wisps = CUPS.map((x, i) => ({ x: g.X(x), y: s.h - Z(.74, -.06), h: 62 * u * g.f, v: .9 + (i % 3) * .13, p: i * 2.1, on: still ? .9 : 0, to: 0 }));
+    const spout = { x: g.X(-2.78 + .56), y: s.h - Z(1.36, -.1), h: 66 * u * g.f, v: 1, p: 1, on: .8, to: .8 };
+    const incense = { x: g.X(-3.5), y: s.h - Z(.36, -.55), h: 150 * u * g.f, v: .6, p: 3, on: 1, to: 1, wide: 1.5 };
+    const all = [...wisps, spout, incense];
+    if (still) { ribbons(c, all, 1, u * g.f); pals.forEach((q) => { q.p.style.display = 'none'; }); weave(g.strip); return null; }
+    s.each((dt, t) => {
+      c.clearRect(0, 0, s.w, s.h);
+      all.forEach((r) => { r.on += clamp(r.to - r.on, -dt * .4, dt * .4); });
+      ribbons(c, all, t, u * g.f);
+    });
+    pals.forEach((q) => { q.p.style.opacity = 0; });
+    // the thin stream
+    const stream = s.add('en-stream', `width:${2.6 * u * g.f}px`);
+    const TILT = 52;
+    const rad = (TILT * Math.PI) / 180;
+    const tip = [.6 * Math.cos(rad) + .47 * Math.sin(rad), -.6 * Math.sin(rad) + .47 * Math.cos(rad)];      // where the spout's mouth is once tilted
+    const POUR = 1.42;
+    // popcorn: a kernel jumps for joy
+    const pop = async () => {
+      for (;;) {
+        await s.wait(rnd(3200, 8000));
+        const e = s.pic('kernel', { w: 15 * g.f, fps: 6 });
+        const x = g.X(s.phone ? rnd(2.08, 2.45) : rnd(2.32, 2.92));
+        const h = rnd(46, 82) * u * g.f;
+        const d = pick([-1, 1]) * rnd(12, 34) * u * g.f;
+        put(e, x, Z(.72, -.16));
+        await s.run(e, Array.from({ length: 17 }, (_, i) => { const q = i / 16; return { transform: `translate(${d * q}px, ${-h * 4 * q * (1 - q) + 8 * q * u}px) rotate(${q * 220 * Math.sign(d)}deg)`, opacity: q < .04 || q > .97 ? 0 : 1 }; }), { ms: 1700 });
+        e.remove();
+      }
+    };
+    const carry = (from, to, ms) => s.run(lift, [{ transform: from }, { transform: to }], { ms, ease: 'cubic-bezier(.45,.05,.35,1)' });
+    const tilt = (a, b, ms) => {      // the pot turns, the bees stay upright
+      const o = { ms, ease: 'cubic-bezier(.45,.05,.4,1)' };
+      pals.forEach((q) => s.run(q.up, [{ transform: `rotate(${-a}deg)` }, { transform: `rotate(${-b}deg)` }], o));
+      return s.run(pot, [{ transform: `rotate(${a}deg)` }, { transform: `rotate(${b}deg)` }], o);
+    };
+    return async () => {
+      weave(g.strip, s);
+      pop();
+      for (;;) {
+        await s.wait(2600);
+        await Promise.all(pals.map((q, i) => s.run(q.p, [{ transform: `translate(${(i ? -1 : 1) * 90 * u}px, ${-120 * u}px)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { ms: 3400, delay: i * 700, ease: 'cubic-bezier(.3,.1,.3,1)' })));
+        spout.to = 0;
+        await s.run(lift, [{ transform: HOME }, { transform: `${HOME} translateY(${-3 * u}px) rotate(2deg)`, offset: .3 }, { transform: `${HOME} rotate(-1deg)`, offset: .5 }, { transform: at(-2.78, 1.42) }], { ms: 3000, ease: 'ease-in-out' });   // it is heavy
+        let here = at(-2.78, 1.42);
+        for (let i = 0; i < CUPS.length; i++) {
+          const over = at(CUPS[i] - tip[0], POUR, -.06);
+          await carry(here, over, i ? 1700 : 3600);
+          here = over;
+          await tilt(0, TILT, 1500);
+          const top = s.h - Z(POUR + tip[1], -.06);
+          const drop = s.h - Z(.7, -.06) - top;
+          stream.style.cssText = `width:${2.6 * u * g.f}px;left:${g.X(CUPS[i]) - 1.3 * u * g.f}px;top:${top}px;height:${drop}px`;
+          s.run(full[i], [{ opacity: 0 }, { opacity: 1 }], { ms: 2400, delay: 500, ease: 'ease-in' });
+          await s.run(stream, [{ transform: 'translateY(0) scaleY(0)', opacity: 1 }, { transform: 'translateY(0) scaleY(1)', opacity: 1 }], { ms: 420, ease: 'ease-in' });
+          await s.wait(2100);
+          wisps[i].to = 1;
+          tilt(TILT, 0, 1300);
+          await s.run(stream, [{ transform: 'translateY(0) scaleY(1)', opacity: 1 }, { transform: `translateY(${drop}px) scaleY(0)`, opacity: 1 }], { ms: 420, ease: 'ease-in' });
+          await s.wait(700);
+        }
+        await carry(here, at(-2.78, 1.42), 4200);
+        await carry(at(-2.78, 1.42), HOME, 1900);
+        spout.to = .8;
+        pals.forEach((q, i) => s.run(q.p, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: `translate(${(i ? -1 : 1) * 130 * u}px, ${-130 * u}px)`, opacity: 0 }], { ms: 3600, delay: i * 500, ease: 'cubic-bezier(.5,0,.7,.6)' }));
+        await s.wait(15000);
+        await Promise.all(full.map((e, i) => { wisps[i].to = 0; return s.run(e, [{ opacity: 1 }, { opacity: 0 }], { ms: 2600, delay: i * 900, ease: 'ease-in-out' }); }));      // drunk up
+      }
+    };
+  });
+
+  // ---------- Addis Ababa: the sun comes up over the city, or the chibo burns on the eve; the minibus takes everyone home ----------
+  scene('#contact', (s) => {
+    const { u } = s;
+    const sun = s.add('en-sun sn-day', 'left:58%');
+    s.add('en-stars sn-night');
+    const g = ground(s, 'addis', { wide: 21 });
+    const road = g.B + g.H * .155;
+    const BW = 176 * g.f;
+    const bus = s.add('en-bus', `width:calc(var(--u)*${BW});bottom:${road}px`);
+    const body = add(bus, 'en-body');
+    const sheep = pic(body, 'bus-sheep', { w: BW * .27, fps: 5, css: 'position:absolute;left:50.5%;bottom:68.5%' });
+    pic(body, 'bus', { w: BW });
+    body.append(sheep);
+    [.22, .7857].forEach((x) => pic(bus, 'bus-wheel', { w: BW * .1425, cls: 'en-wheel', css: `position:absolute;left:${(x - .0712) * 100}%;bottom:5%` }));
+    // the eve
+    const eve = s.add('en-eve sn-night');
+    const cx = s.w * (s.phone ? .5 : .5);
+    const TW = (s.phone ? 118 : 88) * g.f;
+    const foot = g.B + g.H * .03;
+    const fire = add(eve, 'en-cv sn-abs', '', 'canvas');
+    const torch = pic(eve, 'chibo', { w: TW, cls: 'sn-abs' });
+    put(torch, cx - (TW * u) / 2, foot);
+    const KW = (s.phone ? 136 : 100) * g.f;
+    (s.phone ? [['a', -1.45], ['c', .45]] : [['b', -2.35], ['a', -1.4], ['c', .42], ['a', 1.36]]).forEach(([n, x], i) => put(pic(eve, `sing-${n}`, { w: (KW * k.art[`sing-${n}`].w) / 190, fps: 7, phase: i * .23, cls: 'sn-abs' }), cx + x * KW * u, foot - (i % 2) * 3 * u));
+    const c = canvas(fire, s.w, s.h, 1);
+    const flame = [dot(48, [[0, '#fff3b0'], [.35, 'rgba(255,190,60,.85)'], [1, 'rgba(255,120,20,0)']]), dot(48, [[0, 'rgba(255,170,50,.95)'], [.4, 'rgba(255,96,16,.6)'], [1, 'rgba(210,40,0,0)']])];
+    const glow = dot(64, [[0, 'rgba(255,140,40,.5)'], [1, 'rgba(255,110,20,0)']]);
+    const top = s.h - foot - ((TW * k.art.chibo.h) / k.art.chibo.w) * u * .86;
+    const licks = Array.from({ length: 44 }, () => ({ q: Math.random(), x: rnd(-1, 1), v: rnd(.55, 1), s: rnd(.7, 1.3) }));
+    const sparks = Array.from({ length: 16 }, () => ({ q: Math.random(), x: rnd(-1, 1), v: rnd(.16, .3), p: rnd(0, 6) }));
+    const burn = (dt, t) => {
+      if (!isDark()) return;
+      const f = u * g.f * (s.phone ? 1.35 : 1);
+      c.globalCompositeOperation = 'source-over';
+      c.clearRect(cx - 150 * f, 0, 300 * f, s.h);
+      c.globalCompositeOperation = 'lighter';
+      const R = (120 + 6 * Math.sin(t * 5.1) + 4 * Math.sin(t * 8.3)) * f;
+      c.globalAlpha = .8;
+      c.drawImage(glow, cx - R, top - R * .9, R * 2, R * 2);
+      for (const p of licks) {
+        p.q += dt * p.v;
+        if (p.q > 1) { p.q = 0; p.x = rnd(-1, 1); }
+        const w = 30 * f * p.s * (1 - p.q * .72);
+        c.globalAlpha = Math.sin(Math.min(1, p.q + .12) * Math.PI) * .62;
+        c.drawImage(flame[p.q > .34 ? 1 : 0], cx + p.x * 17 * f * (1 - p.q * .8) + Math.sin(t * 3 + p.x * 6 + p.q * 4) * 6 * f * p.q - w / 2, top + 26 * f - p.q * 92 * f - w * .7, w, w * 1.5);
+      }
+      c.fillStyle = '#ffc65a';
+      for (const p of sparks) {
+        p.q += dt * p.v;
+        if (p.q > 1) { p.q = 0; p.x = rnd(-1, 1); }
+        c.globalAlpha = (1 - p.q) * .95;
+        c.beginPath();
+        c.arc(cx + p.x * 14 * f + Math.sin(p.q * 7 + p.p) * 24 * f * p.q + p.x * 40 * f * p.q, top - p.q * (top - 8), 1.5 * f, 0, 7);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    };
+    const y = (v) => (g.B + v * g.H) / s.h;
+    const bee = flier(s, 'bee', 30, s.phone ? [[.1, y(.3)], [.4, y(.26)], [.72, y(.32)], [.9, y(.25)]] : [[.14, y(.27)], [.28, y(.33)], [.42, y(.25)], [.64, y(.32)], [.78, y(.26)], [.88, y(.31)]], { first: 1 });
+    if (still) { burn(0, 1); bus.style.transform = `translateX(${s.w * (s.phone ? .02 : .13)}px)`; weave(g.strip); return null; }
+    s.each(burn);
+    const L = BW * u;
+    bus.style.transform = `translateX(${-L - 30}px)`;
+    return async () => {
+      weave(g.strip, s);
+      bee();
+      s.run(sun, [{ transform: `translateY(${g.H * .62}px)`, opacity: .4 }, { transform: 'none', opacity: 1 }], { ms: 16000, ease: 'cubic-bezier(.2,.5,.3,1)' });
+      const speed = s.phone ? 38 : 62;
+      for (;;) {
+        await s.wait(1800);
+        // it stops half way, because somebody always wants to get off
+        const stop = s.w * (s.phone ? .06 : .16);
+        await s.run(bus, [{ transform: `translateX(${-L - 30}px)` }, { transform: `translateX(${stop}px)` }], { ms: ((stop + L + 30) / speed) * 1000, ease: 'cubic-bezier(.2,.2,.4,1)' });
+        bus.classList.add('en-stop');
+        await s.wait(5200);
+        bus.classList.remove('en-stop');
+        await s.run(bus, [{ transform: `translateX(${stop}px)` }, { transform: `translateX(${s.w + 30}px)` }], { ms: ((s.w + 30 - stop) / speed) * 1000, ease: 'cubic-bezier(.45,.05,.8,.8)' });
+        await s.wait(9000);
       }
     };
   });

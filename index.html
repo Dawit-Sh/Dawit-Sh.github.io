@@ -78,8 +78,9 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-italic-latin.woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/main.css?v=20261225a">
     <!-- Holidays: the page changes its colours by itself on these days, by the visitor's own date, 3 days before to 2 days after
-         (Black Friday: its whole week). It happens here, before the first paint; the scenes are loaded by main.js. To see one at any
-         time add ?season=christmas, newyear, lunar, enkutatash, halloween or blackfriday to the address; ?season=off for none. -->
+         (Black Friday: its whole week; Christmas: 22 to 31 December, then New Year: 1 to 3 January). It happens here, before
+         the first paint; the scenes are loaded by main.js. To see one at any time add ?season=christmas, newyear, lunar,
+         enkutatash, halloween or blackfriday to the address; ?season=off for none. -->
     <script>
         (() => {
             const no = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
@@ -91,12 +92,12 @@
             for (const y of day ? [] : [t.getFullYear(), t.getFullYear() + 1]) {
                 const m = (moon.match(`${y}-(..)-(..)`) || [0, 1, -9999]).map(Number);
                 const list = [   // name, the day itself, days before, days after
-                    ['newyear', no(y, 1, 1), 3, 2],
+                    ['newyear', no(y, 1, 1), 0, 2],                                                         // takes over from Christmas at midnight
                     ['lunar', no(y, m[1], m[2]), 3, 2],
                     ['enkutatash', no(y, 9, leap(y + 1) ? 12 : 11), 3, 2],                                    // Ethiopian New Year
                     ['halloween', no(y, 10, 31), 3, 2],
                     ['blackfriday', no(y, 11, 23 + (11 - new Date(Date.UTC(y, 10, 1)).getUTCDay()) % 7), 4, 3], // the day after the fourth Thursday
-                    ['christmas', no(y, 12, 25), 3, 2],
+                    ['christmas', no(y, 12, 25), 3, 6],                                                      // stays up to 31 December
                 ];
                 day ||= (list.find(([, d, a, b]) => now >= d - a && now <= d + b) || [])[0];
             }

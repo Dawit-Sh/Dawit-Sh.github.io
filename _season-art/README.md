@@ -54,6 +54,8 @@ Everything is modelled in code and rendered as soft, toy-like 3D with real light
 - Buttons get their own material for the day and stay readable, with a small surprise on hover.
 - Special letters, words and numbers must be true. No invented facts, no em dashes, no names of people or clients.
 - It runs by itself every year: never write a year by hand, work it out from the date.
+- Christmas stays up from 22 to 31 December and New Year takes over on 1 January, up to the 3rd. The dates are the list in the
+  head of `index.html`. The countdown in the New Year scene therefore only shows with `?season=newyear` before midnight.
 - The page says "The red tip of each bar is the test": keep that tip red in every theme (`.rk-bar i`).
 - Nothing may run for ever where nobody sees it: loops belong in a scene, or under `rest()`, or only on hover. Few moving layers:
   fade five sheets of tiles, not seventy tiles.

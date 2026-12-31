@@ -20,7 +20,8 @@
     --fizz: rgba(240, 190, 86, .3);
 }
 
-:root[data-season][data-theme="dark"] {
+:root[data-season][data-theme="dark"],
+[data-season] [data-theme="dark"] {
     --bg: #0a0e26;
     --panel: #11173a;
     --field: #0d1230;
@@ -61,22 +62,13 @@
 }
 
 /* ---------- Behind the headline: rays of gold and the year on a flap board ---------- */
-.hero {
-    padding-top: 104px;
-}
-
 .hero-bg {
-    background: none;
-    -webkit-mask: none;
-    mask: none;
     overflow: clip;
 }
 
 .hero-bg::after {
     inset: 0;
     background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 246, 214, .6), transparent 240px);
-    -webkit-mask: none;
-    mask: none;
 }
 
 [data-theme="dark"] .hero-bg::after {
@@ -206,7 +198,8 @@
     padding-right: .06em;
 }
 
-[data-theme="dark"] .hero h1 em {
+[data-theme="dark"] .say h1 em,
+.say h1[data-theme="dark"] em {
     background-image: linear-gradient(100deg, #f3c969, #e0a93f 30%, #fff0c4 48%, #e6b24c 66%, #f3c969);
 }
 
@@ -234,17 +227,17 @@
     background: #e2b255;
 }
 
-[data-theme="dark"] .strip {
+:root[data-theme="dark"] .strip {
     background: linear-gradient(100deg, #d79c36, #f6d584 34%, #e6b04a 58%, #f3cd78 78%, #cf9331);
     color: #171433;
 }
 
-[data-theme="dark"] .strip-in em {
+:root[data-theme="dark"] .strip-in em {
     color: #7a3a10;
 }
 
-[data-theme="dark"] .strip::before,
-[data-theme="dark"] .strip::after {
+:root[data-theme="dark"] .strip::before,
+:root[data-theme="dark"] .strip::after {
     background: #12184a;
 }
 
@@ -762,25 +755,25 @@
         --room: 260px;
     }
 
-    .hero {
-        padding-top: 82px;
-    }
-
     .sn-rope {
         --rope: 130px;
     }
 
     .ny-board {
-        top: 128px;
+        top: 8px;
         gap: 5px;
-        height: 400px;
+        height: 324px;
         font-size: 47vw;
-        --tall: 1.7;
+        --tall: 1.5;
     }
 
     .ny-flap::before,
     .ny-flap::after {
         display: none;
+    }
+
+    .ny-sky {
+        opacity: .45;
     }
 
     .ny-flap > .t {

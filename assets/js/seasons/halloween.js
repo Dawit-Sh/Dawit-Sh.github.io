@@ -13,40 +13,40 @@ export default function halloween(k) {
   // ---------- Behind the headline ----------
   const bg = $('.hero-bg');
   const hero = $('.hero');
-  const reel = $('.hero-reel video');
+  const film = $('.fr');
+  const reel = $('.res-reel video');
+  const moon = pic(bg, 'moon', { w: 640, cls: 'hw-moon' });
+  const ring = still ? null : add(null, 'hw-orbit');
   const place = () => {
     const b = bg.getBoundingClientRect();
-    const r = reel.getBoundingClientRect();
-    let x = r.left + r.width / 2 - b.left;
-    if (!isPhone()) {                 // behind the reel, and never behind the headline: on a narrow window it moves out to the right
-      const range = document.createRange();
-      const ends = $$('h1, .lede', hero).flatMap((e) => { range.selectNodeContents(e); return [...range.getClientRects()].map((q) => q.right); });
-      x = Math.max(x, Math.max(...ends) - b.left + 16 + 320);
-    }
-    bg.style.setProperty('--rx', `${Math.round(x)}px`);
-    bg.style.setProperty('--ry', `${Math.round(r.top + r.height / 2 - b.top)}px`);
+    const r = film.getBoundingClientRect();
+    // it hangs over the words on the right, partly behind the film, as big as the room above them; on a phone it stands behind the words under the film
+    const words = $('.lede').getBoundingClientRect().top;
+    const room = isPhone() ? 330 : clamp(words - r.top + 54, 150, 460);
+    moon.style.setProperty('--w', Math.round(room));
+    ring?.style.setProperty('scale', room / 640);
+    bg.style.setProperty('--rx', `${Math.round(isPhone() ? b.width * .72 : r.right - b.left + room * .36)}px`);
+    bg.style.setProperty('--ry', `${Math.round(isPhone() ? 210 : words - b.top - 16 - room / 2)}px`);
   };
   place();
   onWidth(place);
   addEventListener('load', place, { once: true });
   document.fonts?.ready.then(place);
-  pic(bg, 'moon', { w: isPhone() ? 440 : 640, cls: 'hw-moon' });
   add(bg, 'hw-fog back');
   pic(bg, 'tree-a', { w: isPhone() ? 460 : 680, cls: 'hw-tree l' });
   pic(bg, 'tree-b', { w: isPhone() ? 460 : 680, cls: 'hw-tree r' });
   add(bg, 'hw-fog');
   const moves = [];
   if (!still) {
-    // three bats that circle the moon, out of sight behind the reel for half of the way
-    const ring = add(bg, 'hw-orbit');
+    // three bats that circle the moon, out of sight behind the film for part of the way
+    bg.append(ring);
     [[104, 258, 226, 34, 0, 1], [74, 246, 268, 43, .4, -1], [58, 266, 176, 51, .72, 1]].forEach(([w, rx, ry, sec, at, dir], n) => {
-      const q = isPhone() ? .66 : 1;
-      const e = pic(ring, 'bat', { w: w * q, fps: 13, least: .28, phase: at });
+      const e = pic(ring, 'bat', { w, fps: 13, least: .28, phase: at });
       const N = 32;
       const path = Array.from({ length: N + 1 }, (_, i) => {
         const a = dir * (i / N + at) * Math.PI * 2;
         const lift = Math.sin(a * 3 + n) * 16;
-        return { transform: `translate(${(Math.cos(a) * rx * q - (w * q) / 2).toFixed(1)}px, ${(Math.sin(a) * ry * q + lift).toFixed(1)}px) rotate(${(-dir * Math.sin(a) * 9).toFixed(1)}deg) scale(${(.86 + .14 * Math.sin(a + 1)).toFixed(3)})` };
+        return { transform: `translate(${(Math.cos(a) * rx - w / 2).toFixed(1)}px, ${(Math.sin(a) * ry + lift).toFixed(1)}px) rotate(${(-dir * Math.sin(a) * 9).toFixed(1)}deg) scale(${(.86 + .14 * Math.sin(a + 1)).toFixed(3)})` };
       });
       moves.push(e.animate(path, { duration: (sec * 1000) / TEMPO, iterations: Infinity }));
     });
@@ -58,7 +58,7 @@ export default function halloween(k) {
   ['jack', 'jack2'].forEach((id) => load(id).then((i) => { lamps[id] = i; }));
   const lantern = (id) => (c, w, h, drop, t, me) => {   // the dark pumpkin first; the kit then draws the lit one over it, as bright as the candle is
     const f = still ? .85 : clamp(.66 + .2 * Math.sin(t * 2.3 + me.i) + .13 * Math.sin(t * 7.1 + me.i * 3) + .1 * Math.sin(t * 13.7 + me.i));
-    c.globalAlpha = f * (isDark() ? .75 : .4);
+    c.globalAlpha = f * (isDark(hero) ? .75 : .4);
     c.drawImage(halo('#ff8c1f'), -w * 1.15, drop + h / 2 - w * 1.15, w * 2.3, w * 2.3);
     c.globalAlpha = 1;
     if (lamps[id]) c.drawImage(lamps[id], -w / 2, drop, w, h);
@@ -484,8 +484,8 @@ void main(){
       const line = ranks.getBoundingClientRect().top - hb.top;
       const say = (node) => { range.selectNodeContents(node); for (const r of range.getClientRects()) if (r.top - hb.top < line) words.push([r.left - 15, r.right + 15, r.top - hb.top - top, r.bottom - hb.top - top]); };
       while (tw.nextNode()) if (tw.currentNode.data.trim()) say(tw.currentNode);
-      $$('.hero-reel figcaption').forEach((f) => { const r = f.getBoundingClientRect(); words.push([r.left - 12, r.right + 12, r.top - hb.top - top, r.bottom - hb.top - top]); });
-      const rr = reel.getBoundingClientRect();
+      const at = reel.getBoundingClientRect();
+      const rr = at.top - hb.top < line ? at : { left: 1e5, right: 1e5, top: 1e5 };   // the showreel beside the list; on a phone it comes after it
       const lr = ranks.getBoundingClientRect();
       ex = cx;
       ey = cy - top;
@@ -819,9 +819,10 @@ void main(){
     }, { rootMargin: '260px 0px' });
     near.observe(host);
   }
-  dust($('.hero-reel'), reel, { no: 0 });
+  dust($('.res-reel'), reel, { no: 0 });
   $$('.grid .card').forEach((card, i) => { const v = $('video', card); if (v) dust(card, v, { no: i + 1 }); });
-  [['.intro-vid', 3], ['.film-box', 7]].forEach(([sel, no]) => { const e = $(sel); const v = e && $(':scope > video', e); if (v) dust(e, v, { light: true, no }); });
+  const intro = $('.intro-vid');
+  if (intro) dust(intro, $(':scope > video', intro), { light: true, no: 3 });
   $$('.card.more, .brief').forEach((e) => add(e, 'hw-web'));
 
   // ---------- The ads: a cold breath behind the row ----------

@@ -3,11 +3,12 @@ export default function blackfriday(k) {
   const { add, $, $$, still, fine, rnd, pick, clamp, scene, rope, air, wrap, dot, pic, duo, follow, rest, wear } = k;
 
   // ---------- The hero: down the aisle, with a torch in your hand ----------
+  const hero = $('.hero');
   const back = $('.hero-bg');
   duo(back, 'aisle', { cls: 'bf-aisle' });
   if (fine) duo(back, 'aisle', { cls: 'bf-aisle bf-torch' });
   const lampLight = (c, w, h, drop, t, me) => {                     // the lamps switch on one after another, in the dark theme
-    if (!k.isDark()) return;
+    if (!k.isDark(hero)) return;
     const y = drop + h * .92;
     const on = still ? 1 : clamp((t - (me.at ??= t + .6 + me.i * .012)) * .9);
     const g = c.createRadialGradient(0, y, 0, 0, y, w * .62);

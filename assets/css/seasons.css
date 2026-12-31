@@ -80,6 +80,22 @@
     display: none !important;
 }
 
+/* the first screen is dark in the light theme too (on a computer): there it is always night */
+[data-theme="light"] .hero[data-theme="dark"] .sn-night {
+    display: block !important;
+}
+
+/* the garland hangs over the first screen, so everything in it starts lower */
+:root {
+    --drop: 68px;
+}
+
+@media (min-width: 861px) {
+    .hero::before {
+        background: var(--sky, none) no-repeat var(--bg);
+    }
+}
+
 /* land that runs edge to edge, sitting on the bottom of its scene */
 .sn-land {
     left: 50%;

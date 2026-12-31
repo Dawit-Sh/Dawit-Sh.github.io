@@ -21,7 +21,8 @@
     --lantern: rgba(255, 140, 60, .32);
 }
 
-:root[data-season][data-theme="dark"] {
+:root[data-season][data-theme="dark"],
+[data-season] [data-theme="dark"] {
     --bg: #17070a;
     --panel: #260d11;
     --field: #1c090c;
@@ -63,14 +64,7 @@
 }
 
 /* ---------- Behind the headline: clouds in gold wire that light up round the pointer, plum branches, far mountains ---------- */
-.hero {
-    padding-top: 114px;
-}
-
 .hero-bg {
-    background: none;
-    -webkit-mask: none;
-    mask: none;
     overflow: clip;
 }
 
@@ -117,20 +111,13 @@
     color: var(--red);
 }
 
-[data-theme="dark"] .hero h1 em {
+[data-theme="dark"] .say h1 em,
+.say h1[data-theme="dark"] em {
     background: linear-gradient(100deg, #f2b950, #ffe2a0 45%, #eaa63c);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
     padding-right: .06em;
-}
-
-.hero-reel figcaption {      /* the mountains stand behind it */
-    width: fit-content;
-    padding: 3px 11px;
-    margin-left: -11px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--bg) 76%, transparent);
 }
 
 .status {
@@ -487,11 +474,9 @@
     background: linear-gradient(90deg, #ff4a3a max(var(--t), 2px), #e2ac4c 0);
 }
 
-/* ---------- The year's animal on a coin, in the empty corner beside the results ---------- */
+/* ---------- The year's animal on a coin, over the showreel beside the results ---------- */
 .ln-year {
-    position: absolute;
-    right: 0;
-    top: 34px;
+    position: relative;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -538,22 +523,23 @@
     rotate: 20deg;
 }
 
-@media (max-width: 1130px) {
-    .ln-year .ln-pal {
-        display: none;
-    }
-}
-
-@media (max-width: 1000px) {
+@media (min-width: 861px) {
     .ln-year {
-        position: relative;
-        top: 0;
-        width: max-content;
-        margin-bottom: 40px;
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: start;
+        gap: 10px;
+        font-size: 20px;
+        --u: .76px;
     }
 
-    .ln-year .ln-pal {
-        display: block;
+    .ln-year b {
+        font-size: 40px;
+    }
+
+    #results > .res-reel {
+        align-self: start;
+        padding-top: 132px;
     }
 }
 
@@ -565,7 +551,8 @@
     box-shadow: inset 0 0 0 1px var(--gold-line), inset 0 0 0 6px var(--panel), inset 0 0 0 7px color-mix(in srgb, var(--gold-line) 50%, transparent), 0 24px 46px -34px rgba(110, 40, 10, .7);
 }
 
-.hero-reel video,
+.fr,
+.res-reel video,
 .card video {
     box-shadow: 0 0 0 1px var(--gold-line), 0 26px 60px -34px rgba(90, 20, 10, .6);
 }
@@ -739,10 +726,6 @@
 }
 
 @media (max-width: 860px) {
-    .hero {
-        padding-top: 84px;
-    }
-
     .hero-bg::before {
         background-size: 420px auto;
         opacity: calc(var(--wire) * .7);

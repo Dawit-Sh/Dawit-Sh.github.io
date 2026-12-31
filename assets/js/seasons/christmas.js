@@ -23,7 +23,85 @@ export default function christmas(k) {
   const rows = $$('.rk-row');
   rows.forEach((r) => add(r, 'xm-cubes'));
   follow(rows);
-  $$('.card, .hero-reel, .intro-vid, .brief').forEach((c, i) => add(c, 'xm-roof', `--at:${-i * 83}px`));
+
+  // ---------- Snow that lies on things: drawn for each button, card and film from its own width and round corners ----------
+  // It follows the corners, thins out where they get steep and hangs a little over the edge.
+  const wave = (seed) => {                                   // smooth hills, the same every time for the same thing
+    const n = (i) => { const v = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return v - Math.floor(v); };
+    return (x) => { const i = Math.floor(x); const f = x - i; const u = f * f * (3 - 2 * f); return n(i) * (1 - u) + n(i + 1) * u; };
+  };
+  function cap(cv, w, h, round, seed) {
+    const r = Math.min(round, h / 2, w / 2);
+    const d = Math.min(3, Math.max(2, devicePixelRatio || 1));
+    const T = Math.min(13, 5 + w * .026);                    // how deep it lies, and how far it hangs
+    const D = Math.min(9, 3.4 + w * .017);
+    const up = Math.ceil(T * 1.5) + 2;
+    const tall = up + Math.ceil(r + D) + 6;
+    cv.width = w * d;
+    cv.height = tall * d;
+    cv.style.cssText = `top:${-up}px;width:${w}px;height:${tall}px`;
+    const c = cv.getContext('2d');
+    c.scale(d, d);
+    const a = wave(seed);
+    const b = wave(seed + 40);
+    const x0 = r * (1 - Math.sin(1.02)) + .5;                // it holds on the corner up to about 58 degrees
+    const x1 = w - x0;
+    const edge = (x) => { const q = x < r ? r - x : x > w - r ? x - (w - r) : 0; return r - Math.sqrt(Math.max(0, r * r - q * q)); };
+    const hills = Math.max(26, Math.min(58, w * .16));
+    const drips = Math.max(13, Math.min(27, w * .085));
+    const slope = Math.min(34, w * .2);
+    const ends = (x) => Math.sin(Math.max(0, Math.min(1, Math.min(x - x0, x1 - x) / slope)) * Math.PI / 2) ** .8;
+    const top = (x) => up + edge(x) - T * ends(x) * (.62 + .62 * a(x / hills) + .16 * a(x / 11 + 9));
+    const low = (x) => up + edge(x) + 1 + D * ends(x) * (.12 + 1.05 * b(x / drips) ** 1.7);
+    const shape = new Path2D();
+    shape.moveTo(x0, up + edge(x0));
+    for (let x = x0; x <= x1; x += .5) shape.lineTo(x, top(x));
+    for (let x = x1; x >= x0; x -= .5) shape.lineTo(x, low(x));
+    shape.closePath();
+    c.save();
+    c.shadowColor = 'rgba(12, 28, 56, .5)';
+    c.shadowBlur = 3.5 * d;
+    c.shadowOffsetY = 1.6 * d;
+    c.fillStyle = '#fff';
+    c.fill(shape);
+    c.restore();
+    c.save();
+    c.clip(shape);
+    for (let x = x0 - 1; x < x1 + 1; x += 1 / d) {           // white where the sky reaches it, blue underneath and on the side away from the light
+      const t = top(x);
+      const l = low(x);
+      const lean = Math.max(0, Math.min(1, (top(x + 2) - top(x - 2)) / 3)) * 26;
+      const tone = (v) => `rgb(${255 - v * 1.25 - lean}, ${255 - v * .68 - lean * .7}, ${255 - v * .2 - lean * .2})`;
+      const g = c.createLinearGradient(0, t, 0, l + .01);
+      [[0, 4], [.22, 0], [.55, 9], [.82, 30], [1, 52]].forEach(([stop, v]) => g.addColorStop(stop, tone(v)));
+      c.fillStyle = g;
+      c.fillRect(x, t - 1, 1 / d + .2, l - t + 2);
+    }
+    const q = wave(seed + 90);
+    for (let i = 0; i < w * .7; i++) {                       // a few crystals
+      const x = x0 + (x1 - x0) * q(i * 7.3);
+      c.fillStyle = q(i * 5.7 + 2) > .5 ? 'rgba(255, 255, 255, .8)' : 'rgba(150, 185, 225, .3)';
+      c.fillRect(x, top(x) + (low(x) - top(x)) * q(i * 3.1 + 5), .7, .7);
+    }
+    c.restore();
+  }
+  let laid = 0;
+  function lay(on, shape = on) {
+    const cv = add(on, 'xm-snow', '', 'canvas');
+    const seed = ++laid * 3.7;
+    new ResizeObserver(() => {
+      const w = shape.offsetWidth;
+      const r = parseFloat(getComputedStyle(shape).borderTopLeftRadius) || 0;
+      cv.hidden = !w || r < 4;                               // nothing on what is hidden, or runs from edge to edge
+      if (cv.hidden) return;
+      cap(cv, w, shape.offsetHeight, r, seed);
+      if (shape === on) return;
+      cv.style.left = `${shape.offsetLeft}px`;
+      cv.style.top = `${shape.offsetTop + parseFloat(cv.style.top)}px`;
+    }).observe(shape);
+  }
+  $$('.btn:not(.ghost)').forEach((b) => lay(b));
+  $$('.card, .first, .res-reel, .intro-vid, .brief').forEach((e) => lay(e, e.matches('.brief') ? e : $('.fr, video, img', e) || e));
 
   // ---------- Snow, in three depths ----------
   const flake = [dot(24, [[0, 'rgba(255,255,255,1)'], [.45, 'rgba(255,255,255,.95)'], [1, 'rgba(255,255,255,0)']]), dot(48, [[0, 'rgba(255,255,255,.75)'], [1, 'rgba(255,255,255,0)']])];

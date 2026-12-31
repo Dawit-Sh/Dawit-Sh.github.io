@@ -16,7 +16,8 @@
     --rule: #111110;
 }
 
-:root[data-season][data-theme="dark"] {
+:root[data-season][data-theme="dark"],
+[data-season] [data-theme="dark"] {
     --bg: #0a0a09;
     --panel: #151512;
     --field: #0e0e0c;
@@ -66,14 +67,7 @@
 }
 
 /* ---------- Behind the headline: the long aisle of a warehouse, and a torch that follows you ---------- */
-.hero {
-    padding-top: 108px;
-}
-
 .hero-bg {
-    background: none;
-    -webkit-mask: none;
-    mask: none;
     overflow: clip;
 }
 
@@ -115,16 +109,8 @@
     --deep: .42;
 }
 
-[data-theme="dark"] .hero.lit .bf-torch {
+.hero.lit[data-theme="dark"] .bf-torch {
     --deep: .9;
-}
-
-.hero-reel figcaption {
-    width: fit-content;
-    padding: 3px 11px;
-    margin-left: -11px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
 .status {
@@ -183,7 +169,7 @@
     box-shadow: 0 26px 34px -18px rgba(0, 0, 0, .55);
 }
 
-[data-theme="dark"] .strip {
+:root[data-theme="dark"] .strip {
     box-shadow: 0 0 90px -30px rgba(255, 210, 0, .3);
 }
 
@@ -434,11 +420,16 @@
 
 /* ---------- Videos, cards and the form: carton labels ---------- */
 video,
-.film-box,
 .intro-cover,
 .intro-vid > video,
-.hero-reel video {
+.res-reel video {
     border-radius: 9px;
+}
+
+@media (min-width: 861px) {
+    .fr {
+        border-radius: 9px;
+    }
 }
 
 .card:not(.more) .tag {
@@ -815,10 +806,6 @@ video,
     #formats,
     #contact {
         --room: 236px;
-    }
-
-    .hero {
-        padding-top: 92px;
     }
 
     .sn-rope {

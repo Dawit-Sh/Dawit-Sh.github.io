@@ -43,7 +43,7 @@ export default function newyear(k) {
     const draw = (dt) => {
       if (!shells.length) return;
       c.clearRect(0, 0, w, h);
-      const dark = isDark();
+      const dark = isDark(host);
       c.globalCompositeOperation = dark ? 'lighter' : 'source-over';
       c.lineCap = 'round';
       for (let i = shells.length - 1; i >= 0; i--) {
@@ -128,12 +128,18 @@ export default function newyear(k) {
   });
   if (!still) {
     const fire = sky(back, 'ny-sky');
-    // only where there are no words: the two sides of the page, and between the text and the reel
+    // only where there are no words: the two sides of the page, and over the words on the right
     const spots = () => {              // x, y and how big
       const m = (innerWidth - 1152) / 2;
-      if (m < 60) return [[innerWidth * .93, .1, 42], [innerWidth * .08, .07, 36]];
+      if (isPhone()) return [[innerWidth * .93, .1, 42], [innerWidth * .08, .07, 36]];
+      const words = $('.lede').getBoundingClientRect();
+      const top = back.getBoundingClientRect().top;
+      const room = words.top - $('.fr').getBoundingClientRect().top;
+      const y = (words.top - top - room / 2) / fire.h;
+      const big = Math.min(150, room * .42);
+      if (m < 60) return [[words.right - big * 1.3, y, big], [words.left + big * 1.2, y, big * .8]];
       const r = Math.min(150, m * .52);
-      return [[m * .46, .3, r], [innerWidth - m * .46, .24, r], [m * .46, .56, r], [innerWidth - m * .46, .52, r]];
+      return [[m * .46, .3, r], [innerWidth - m * .46, .24, r], [words.left + words.width / 2, y, big], [m * .46, .56, r], [innerWidth - m * .46, .52, r]];
     };
     const volley = async (n = 7) => {
       const list = spots();

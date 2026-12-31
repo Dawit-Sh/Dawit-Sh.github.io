@@ -33,7 +33,7 @@ themeBtn?.addEventListener('click', () => {
 });
 if (themeBtn) paintThemeButton();
 
-// ---------- Hero grid: the dots light up in red around the mouse ----------
+// ---------- Behind the first screen a holiday's light follows the mouse ----------
 const hero = document.querySelector('.hero');
 const heroBg = hero?.querySelector('.hero-bg');
 if (heroBg && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -139,101 +139,140 @@ if (introVid) {
   });
 }
 
-// ---------- The film: press the cover and the words squeeze into the left corner while the player grows into their place ----------
-// On a phone it plays where it is; full screen is the visitor's own choice. Without JavaScript the cover stays hidden and the plain player shows.
-const wrap = document.getElementById('film');
-if (wrap) {
-  const sec = document.getElementById('formats');
-  const film = wrap.querySelector('video');
-  const cover = wrap.querySelector('.film-cover');
-  const box = wrap.querySelector('.film-box');
-  const glow = wrap.querySelector('.glow');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+// ---------- The film first: a silent preview on the page; a press starts the film from the beginning, with sound ----------
+// On a computer it grows into the middle of the screen with its looks beside it. On a phone it plays where it is;
+// full screen is the visitor's own choice. Without JavaScript the plain player shows.
+const first = document.getElementById('first');
+if (first) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia('(min-width: 861px)');
-  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
-  const words = [...sec.querySelectorAll('.makes h2, .fm h3, .uses h2, .tools li:not(.always) span')];
-  const around = [...sec.parentElement.children, ...document.querySelectorAll('body > footer')].filter((el) => el !== sec);
-  let moving = false;
-  cover.hidden = false;
+  const box = first.querySelector('.fr');
+  const cover = first.querySelector('.fr-cover');
+  const pre = first.querySelector('.fr-pre');
+  const full = first.querySelector('.fr-full');
+  const hold = first.querySelector('.fr-hold');
+  const stage = document.getElementById('stage');
+  const big = stage.querySelector('video');
+  const bigBox = stage.querySelector('.stage-box');
+  const fin = stage.querySelector('.fin');
+  const looks = [...stage.querySelectorAll('.lk')];
 
-  const measure = () => ({
-    words: words.map((el) => ({ r: el.getBoundingClientRect(), size: parseFloat(getComputedStyle(el).fontSize) })),
-    box: box.getBoundingClientRect(),
-    glow: glow.getBoundingClientRect(),
-    around: around.map((el) => el.getBoundingClientRect().top),
-  });
-  const seen = () => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-  const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
-
-  async function lay(open) {
-    if (moving || sec.classList.contains('open') === open) return;
-    moving = true;
-    const inView = seen();
-    const move = inView && !still.matches;
-    if (move) { sec.classList.add('going'); await wait(150); }
-    const a = measure();
-    root.style.overflowAnchor = 'none';
-    sec.classList.toggle('open', open);
-    if (inView) {   // the player ends up in the middle of the screen
-      const r = wrap.getBoundingClientRect();
-      scrollBy({ top: r.top + r.height / 2 - (innerHeight + 68) / 2, behavior: 'instant' });
-    } else {        // out of sight: what's on screen stays put
-      const i = around.findIndex((el) => el.getBoundingClientRect().bottom > 0);
-      if (i >= 0) scrollBy({ top: around[i].getBoundingClientRect().top - a.around[i], behavior: 'instant' });
-    }
-    if (move) {
-      const b = measure();
-      const go = (el, from, delay = 0) => el.animate([{ transform: from, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }],
-        { duration: 760, delay, easing: 'cubic-bezier(.3, .1, .1, 1)', fill: 'backwards' });
-      words.forEach((el, i) => {
-        const p = a.words[i];
-        const q = b.words[i];
-        go(el, `translate(${p.r.left - q.r.left}px, ${p.r.top - q.r.top}px) scale(${p.size / q.size})`, i * 12);
-      });
-      around.forEach((el, i) => { if (a.around[i] !== b.around[i]) go(el, `translateY(${a.around[i] - b.around[i]}px)`); });
-      [[box, a.box, b.box], [glow, a.glow, b.glow]].forEach(([el, p, q]) => go(el, `translate(${p.left - q.left}px, ${p.top - q.top}px) scale(${p.width / q.width})`));
-      sec.classList.remove('going');
-      await wait(960);
-    }
-    root.style.overflowAnchor = '';
-    moving = false;
+  // The end of the headline says what the film is showing: "so let's make a podcast clip."
+  const SAY = {
+    woman: ['the next', 'one.'], doctor: ['an expert', 'one.'], man: ['a little', 'drama.'], clay: ['a clay', 'one.'],
+    podcast: ['a podcast', 'clip.'], stick: ['a stick', 'figure one.'], baker: ['a cartoon', 'one.'], boy: ['a video', 'game one.'],
+    street: ['a street', 'interview.'], green: ['a green', 'screen one.'], girl: ['a paper', 'one.'],
+  };
+  const words = [...hero.querySelectorAll('h1 em')];
+  let said = 'woman';
+  function mark(look) {
+    looks.forEach((b) => b.classList.toggle('on', b.dataset.look === look));
+    const now = SAY[look] ? look : 'woman';
+    if (now === said) return;
+    said = now;
+    words.forEach((e, i) => {
+      e.textContent = SAY[now][i];
+      if (!calm) e.animate([{ transform: 'translateY(.14em)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
+    });
   }
 
-  ambience(wrap, film);
-
-  // A phone: leaving full screen turns it upright and moves the page, so go back to the film. It plays on.
-  if (phone) film.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement === film) return;
-    const find = () => wrap.scrollIntoView({ block: 'center', behavior: 'instant' });
-    find();
-    addEventListener('resize', find);
-    setTimeout(() => removeEventListener('resize', find), 1200);
-  });
-
-  const shut = async () => {
-    if (moving) return;
-    film.pause();
-    wrap.classList.remove('lit');
-    if (document.fullscreenElement === film) await document.exitFullscreen().catch(() => {});
-    if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen();
-    cover.hidden = false;
-    requestAnimationFrame(() => cover.classList.remove('gone'));
-    await lay(false);
-    film.currentTime = 0;
+  // The preview: the hook, then 20 frames of every look. It loads after the page is ready, runs while it's on screen and can be paused
+  const EACH = 20 / 24;
+  const ORDER = ['doctor', 'man', 'clay', 'podcast', 'stick', 'baker', 'boy', 'street', 'green', 'girl'];
+  let held = calm;
+  let seen = false;
+  let busy = false;   // the film itself is playing
+  function run() {
+    if (seen && !held && !busy) pre.play().then(() => box.classList.add('moving')).catch(() => { /* the cover stays */ });
+    else pre.pause();
+    hold.classList.toggle('off', held);
+    hold.setAttribute('aria-label', held ? 'Play the preview' : 'Pause the preview');
+  }
+  const start = () => new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .2 }).observe(box);
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+  hold.addEventListener('click', () => { held = !held; run(); });
+  const at = (t) => {
+    if (busy) return;
+    const n = Math.floor((t - ((pre.duration || 235 / 24) - ORDER.length * EACH)) / EACH + .02);
+    mark(n < 0 ? 'woman' : ORDER[Math.min(ORDER.length - 1, n)]);
   };
+  if (pre.requestVideoFrameCallback) {   // on the very frame of each cut
+    const each = (_, frame) => { at(frame.mediaTime); pre.requestVideoFrameCallback(each); };
+    pre.requestVideoFrameCallback(each);
+  } else pre.addEventListener('timeupdate', () => at(pre.currentTime));
 
-  cover.addEventListener('click', async () => {
-    if (moving) return;
-    cover.classList.add('gone');
-    film.play().catch(() => { /* fine: the controls are there */ });
-    if (wide.matches && !phone) await lay(true); else await wait(350);
-    cover.hidden = true;
-    film.focus({ preventScroll: true });
+  // The preview's colours on the wall behind it, drawn 18 pixels wide and blurred by the CSS
+  const wall = hero.querySelector('.wash');
+  const paint = wall.getContext('2d');
+  const put = (alpha, from) => { paint.globalAlpha = alpha; paint.drawImage(from, 0, 0, wall.width, wall.height); };
+  if (cover.complete) put(1, cover); else cover.addEventListener('load', () => put(1, cover));
+  let last = 0;
+  const wash = (t) => {
+    if (pre.paused) return;
+    if (t - last > 60) { last = t; if (wide.matches) put(.12, pre); }
+    requestAnimationFrame(wash);
+  };
+  if (!calm) pre.addEventListener('playing', () => requestAnimationFrame(wash));
+
+  // The first screen is dark on a computer, and the top bar is dark for as long as the film is under it
+  const bar = document.querySelector('.top');
+  const strip = hero.querySelector('.strip-wrap');
+  const dark = (el, on) => { if (on) el.dataset.theme = 'dark'; else delete el.dataset.theme; };
+  const under = () => dark(bar, (wide.matches ? strip.getBoundingClientRect().top + 100 : first.getBoundingClientRect().bottom) > 60);
+  const head = hero.querySelector('h1');
+  const shape = () => { dark(hero, wide.matches); dark(head, wide.matches || !busy); under(); };
+  wide.addEventListener('change', shape);
+  addEventListener('scroll', under, { passive: true });
+  addEventListener('resize', under);
+  shape();
+
+  // Where the film is, among its looks. The woman comes back for the ending
+  const times = [...looks.map((b) => [+b.dataset.t, b.dataset.look]), [107.3, 'woman']].reverse();
+  [big, full].forEach((film) => film.addEventListener('timeupdate', () => mark(times.find(([t]) => film.currentTime >= t - .3)?.[1])));
+
+  const glow = stage.querySelector('.glow');
+  const light = glow.getContext('2d');
+  let tick = 0;
+  function shine() {
+    if (big.readyState > 1) { light.globalAlpha = .2; light.drawImage(big, 0, 0, glow.width, glow.height); }
+    tick = stage.open ? setTimeout(shine, 60) : 0;
+  }
+
+  first.querySelector('.fr-go').addEventListener('click', () => {
+    busy = true;
+    run();
+    if (!wide.matches) {
+      first.classList.add('playing');
+      shape();                            // the words go under the film, on the page's own colours
+      full.hidden = false;
+      full.currentTime = 0;
+      full.play().catch(() => { /* fine: the controls are there */ });
+      scrollBy({ top: first.getBoundingClientRect().top - 66, behavior: calm ? 'auto' : 'smooth' });
+      return;
+    }
+    const a = box.getBoundingClientRect();
+    fin.hidden = true;
+    stage.showModal();
+    root.style.overflow = 'hidden';
+    big.currentTime = 0;
+    big.play().catch(() => { /* fine: the controls are there */ });
+    if (calm) return;
+    if (!tick) shine();
+    const b = bigBox.getBoundingClientRect();
+    bigBox.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }],
+      { duration: 620, easing: 'cubic-bezier(.3, .1, .1, 1)' });
   });
-  wrap.querySelector('.film-close').addEventListener('click', async () => { await shut(); cover.focus({ preventScroll: true }); });
-  sec.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sec.classList.contains('open')) shut(); });
-  film.addEventListener('play', () => { if (wide.matches && !phone) lay(true); });   // also when the film was started without the cover
-  film.addEventListener('ended', shut);
+  const back = () => { busy = false; shape(); mark(); run(); };
+  const shut = () => { if (stage.open) stage.close(); };
+  stage.addEventListener('close', () => { big.pause(); root.style.overflow = ''; back(); });
+  stage.addEventListener('click', (e) => { if (e.target === stage || e.target.classList.contains('stage-in')) shut(); });
+  stage.querySelector('.stage-x').addEventListener('click', shut);
+  stage.querySelectorAll('a[href="#contact"]').forEach((a) => a.addEventListener('click', shut));
+  stage.querySelector('.fin-again').addEventListener('click', () => { big.currentTime = 0; big.play(); });
+  looks.forEach((b) => b.addEventListener('click', () => { big.currentTime = +b.dataset.t; big.play(); }));
+  big.addEventListener('ended', () => { fin.hidden = false; });
+  big.addEventListener('play', () => { fin.hidden = true; });
+  full.addEventListener('ended', () => { first.classList.remove('playing'); full.hidden = true; back(); });
 }
 
 // ---------- Addis Ababa time ----------

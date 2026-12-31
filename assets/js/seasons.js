@@ -7,7 +7,7 @@ const media = (q) => window.matchMedia(q).matches;
 const still = media('(prefers-reduced-motion: reduce)');
 const fine = media('(hover: hover) and (pointer: fine)');
 const isPhone = () => innerWidth <= 860;
-const isDark = () => root.dataset.theme === 'dark';
+const isDark = (e = root) => !!e.closest('[data-theme="dark"]');   // the page, or the part of it that e is in: the first screen is dark in both themes
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -203,14 +203,14 @@ function rope(o) {
     for (const p of P) { p.px = p.x; p.py = p.y; }
     dress();
   }
-  function dress() {                                   // hangs the things on it, and keeps every one of them off the reel and the words
+  function dress() {                                   // hangs the things on it, and keeps every one of them off the film and the words
     hangs = [];
     const list = o.hang || [];
     if (!list.length) return;
     const b = hero.getBoundingClientRect();            // not the box: that slides in from above
     const top = b.top + box.offsetTop;
     const left = b.left + box.offsetLeft;
-    const keep = $$('.hero-reel video, .hero .status').map((e) => e.getBoundingClientRect());
+    const keep = isPhone() ? [] : $$('.fr, .hero .status').map((e) => e.getBoundingClientRect());   // on a phone the film starts right under the bar: there they hang over its top edge
     const tall = (h) => (art[h.id] ? (h.w * k * art[h.id].h) / art[h.id].w : h.w * k) + (h.dy || 0) + 8;
     const gap = Math.round(((o.every || 150) * (isPhone() ? .6 : 1)) / STEP);
     for (let i = Math.round(gap / 2), j = 0; i < P.length - 2; i += gap, j++) {
@@ -250,7 +250,7 @@ function rope(o) {
   function draw(t) {
     c.clearRect(0, 0, W, H);
     if (o.cord) {
-      c.strokeStyle = typeof o.cord === 'function' ? o.cord(isDark()) : o.cord;
+      c.strokeStyle = typeof o.cord === 'function' ? o.cord(isDark(box)) : o.cord;
       c.lineWidth = o.cordWidth || 2;
       c.beginPath();
       P.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p.x, p.y));
@@ -282,7 +282,7 @@ function rope(o) {
         const col = o.glow[j % o.glow.length];
         const lum = still ? .8 : .55 + .45 * Math.sin(t * .9 * TEMPO + j * 2.1);
         const y = p.y + (o.glowY || 0) * k + Math.sin(j * 5) * 4;
-        c.globalAlpha = lum * (isDark() ? .6 : .38);
+        c.globalAlpha = lum * (isDark(box) ? .6 : .38);
         c.drawImage(halo(col), p.x - 20 * k, y - 20 * k, 40 * k, 40 * k);
         c.globalAlpha = 1;
         c.fillStyle = col;
@@ -374,12 +374,12 @@ function rope(o) {
     if (!still) each(box, (dt, t) => step(Math.min(.05, dt * EASY), t));
   });
   onWidth(() => { build(); draw(0); });
-  // the words and the reel move a little while the page settles (letters, pictures): look again when they have
-  const place = () => $$('.hero-reel video, .hero .status').map((e) => Math.round(e.getBoundingClientRect().top - hero.getBoundingClientRect().top)).join();
+  // the words and the film move a little while the page settles (letters, pictures): look again when they have
+  const place = () => $$('.fr, .hero .status').map((e) => Math.round(e.getBoundingClientRect().top - hero.getBoundingClientRect().top)).join();
   let last = place();
   const again = () => { const now = place(); if (now !== last) { last = now; dress(); draw(0); } };
   const eye = new ResizeObserver(again);
-  [hero, ...$$('.hero-copy, .hero-reel, .hero h1')].forEach((e) => eye.observe(e));
+  [hero, ...$$('.first, .hero h1')].forEach((e) => eye.observe(e));
   document.fonts?.ready.then(again);
   addEventListener('load', again);
 }

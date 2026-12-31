@@ -73,11 +73,6 @@
     --red: #d9230c;
     --ok: #12a26a;
     --sticky: rgba(247, 247, 248, 0.85);
-    /* the dotted grid behind the hero */
-    --grid-line: rgba(17, 18, 20, 0.045);
-    --grid-dot: rgba(17, 18, 20, 0.17);
-    --grid-lit: rgba(217, 35, 12, 0.16);
-    --grid-lit-dot: rgba(217, 35, 12, 0.75);
     color-scheme: light;
 }
 
@@ -92,14 +87,11 @@
     --red: #ff3b1f;
     --ok: #3ecf8e;
     --sticky: rgba(15, 16, 18, 0.82);
-    --grid-line: rgba(237, 237, 238, 0.04);
-    --grid-dot: rgba(237, 237, 238, 0.15);
-    --grid-lit: rgba(255, 59, 31, 0.16);
-    --grid-lit-dot: rgba(255, 59, 31, 0.8);
     color-scheme: dark;
 }
 
 :root {
+    --page: var(--bg);   /* the page's own ground, for what stands half on the dark first screen */
     --font: 'Geist', 'Noto Sans Ethiopic', 'Nyala', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'Geist Mono', ui-monospace, Consolas, monospace;
     --ease: cubic-bezier(.2, .7, .2, 1);
@@ -256,6 +248,7 @@ ul {
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
+    transition: background .35s, border-color .35s;
 }
 
 .bar {
@@ -348,56 +341,32 @@ section,
     height: 0;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- The first screen: the film in the middle, the words on both sides ----------
+   On a computer it is dark in both themes, like a cinema; the dark ends behind the numbers strip. On a phone
+   the film fills the first screen and the words after it are on the page's own colours. What is dark carries
+   data-theme="dark" (the script sets it), so on a holiday it wears that day's night colours and pictures. */
 .hero {
     position: relative;
-    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-    gap: 0 72px;
-    align-items: center;
-    padding: 44px 0 16px;
 }
 
-.hero-txt {
-    grid-area: 1 / 1;
+.hero-txt,
+.say {
+    display: contents;
 }
 
-/* A dotted grid behind the hero, edge to edge and up under the top bar: faint
-   everywhere, fading out toward the numbers, and lit up in red around the
-   mouse (main.js sets --mx and --my). Touch screens get the faint grid only. */
-.hero-bg,
-.hero-bg::after {
-    position: absolute;
-    pointer-events: none;
-    --g: 44px;
-    background-size: var(--g) var(--g);
-    background-position: calc(50% + var(--g) / 2) 0, 50% calc(var(--g) / -2), 50% calc(var(--g) / -2);
-}
-
+/* Where a holiday puts its scenes: behind everything, edge to edge. On other days it is empty */
 .hero-bg {
+    position: absolute;
     z-index: -1;
-    top: -72px;
-    bottom: 0;
     left: calc(50% - 50vw);
     right: calc(50% - 50vw);
-    background-image:
-        radial-gradient(circle at calc(50% + .5px) calc(50% + .5px), var(--grid-dot) 1.25px, transparent 1.75px),
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 0%, #000 30%, transparent 100%);
-    mask-image: radial-gradient(ellipse 85% 90% at 50% 0%, #000 30%, transparent 100%);
+    pointer-events: none;
 }
 
 .hero-bg::after {
     content: "";
-    inset: 0;
-    background-image:
-        radial-gradient(circle at calc(50% + .5px) calc(50% + .5px), var(--grid-lit-dot) 1.5px, transparent 2px),
-        linear-gradient(var(--grid-lit) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-lit) 1px, transparent 1px);
-    -webkit-mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 72%);
-    mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 72%);
+    position: absolute;
     opacity: 0;
     transition: opacity .5s ease;
 }
@@ -406,12 +375,8 @@ section,
     opacity: 1;
 }
 
-.hero-reel {
-    grid-area: 1 / 2;
-}
-
-.hero > .strip-wrap {
-    grid-area: 2 / 1 / 3 / -1;
+:root:not([data-season]) .hero-bg {
+    display: none;
 }
 
 .status {
@@ -424,8 +389,6 @@ section,
     font: 500 12.5px var(--mono);
     color: var(--hi);
     white-space: nowrap;
-    flex-wrap: wrap;
-    row-gap: 2px;
 }
 
 .status i {
@@ -460,38 +423,64 @@ section,
     font-weight: 500;
 }
 
+/* the time and the place: inside the status line where they fit, right beside it where they don't */
+@container (max-width: 372px) {
+    .status {
+        position: relative;
+    }
+
+    .status .here {
+        position: absolute;
+        left: calc(100% + 13px);
+        top: 50%;
+        translate: 0 -50%;
+        display: flex;
+        flex-direction: column-reverse;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .status .sep {
+        display: none;
+    }
+}
+
 .hero h1 {
-    margin-top: 24px;
     color: var(--hi);
-    font-size: clamp(40px, 5.4vw, 70px);
     font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.03;
-    max-width: 15ch;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
 }
 
 .hero h1 em {
-    /* the accent words in a red serif italic, a touch bigger so they sit level with the sans */
+    /* the accent words in a red serif italic, a touch bigger so they sit level with the sans. They say what the film is showing */
+    display: inline-block;
     font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
     font-style: italic;
     font-weight: 400;
     font-size: 1.12em;
     line-height: .9;
+    padding-bottom: .16em;       /* room for the tail of a p, for the days that paint the letters */
+    margin-bottom: -.16em;
     letter-spacing: -0.01em;
     color: var(--red);
 }
 
+/* it always stands on something dark: the first screen on a computer, the film on a phone */
+:root:not([data-season]) h1[data-theme="dark"] {
+    --hi: #fff;
+    --red: #ff553a;
+}
+
 .lede {
-    margin-top: 24px;
     max-width: 52ch;
-    font-size: 18px;
+    text-wrap: pretty;
 }
 
 .cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 32px;
 }
 
 video {
@@ -503,21 +492,554 @@ video {
     border-radius: 14px;
 }
 
-.hero-reel video {
+/* the film: its cover, the silent preview over it, and the player a phone uses, all in one frame */
+.fr {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #111;
+}
+
+.fr > img,
+.fr > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.fr > video[hidden] {
+    display: block;
+    visibility: hidden;
+}
+
+.fr > .fr-pre {
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    opacity: 0;
+    transition: opacity .4s;
+}
+
+.fr.moving > .fr-pre {
+    opacity: 1;
+}
+
+.fr-go {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    padding: 0 0 18px;
+}
+
+.fr-go .ic-play {
+    margin: 0;
+    font-size: 15px;
+    white-space: nowrap;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+}
+
+.fr-go .len {
+    opacity: .55;
+    font-weight: 500;
+}
+
+.fr-go:hover .ic-play,
+.fr-go:focus-visible .ic-play {
+    transform: scale(1.05);
+}
+
+.fr:has(.fr-go:focus-visible) {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+}
+
+.fr-hold {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(10, 10, 12, .5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity .2s;
+}
+
+.fr:hover .fr-hold,
+.fr-hold:focus-visible,
+.fr-hold.off {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .fr-hold {
+        opacity: .8;
+    }
+}
+
+.fr-hold::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 11px;
+    transform: translate(-50%, -50%);
+    border: solid #fff;
+    border-width: 0 3px;
+}
+
+.fr-hold.off::before {
+    width: 0;
+    height: 0;
+    margin-left: 1px;
+    border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent #fff;
+}
+
+.playing :is(.fr-go, .fr-hold, .fr-pre, .fr-cover) {
+    visibility: hidden;
+}
+
+.first figcaption {
+    display: none;
+}
+
+/* the colours of the film, blurred, on the wall behind it */
+.wash {
+    position: absolute;
+    z-index: -1;
+    left: calc(50% - 50vw);
+    top: 0;
+    width: 100vw;
+    height: 100%;
+    opacity: .5;
+    filter: blur(70px) saturate(1.5);
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 46% 78% at 50% 50%, #000 10%, transparent 100%);
+    mask-image: radial-gradient(ellipse 46% 78% at 50% 50%, #000 10%, transparent 100%);
+}
+
+[data-season] .wash {
+    opacity: .3;
+}
+
+.top[data-theme="dark"] {
+    --hi: #fff;
+    --text: rgba(255, 255, 255, .8);
+    --dim: rgba(255, 255, 255, .66);
+    --line: rgba(255, 255, 255, .22);
+    --red: #ff3b1f;
+    --sticky: rgba(12, 13, 15, .72);
+    border-bottom-color: rgba(255, 255, 255, .1);
+}
+
+@media (min-width: 861px) {
+    .hero {
+        --bg: #0c0d0f;
+        --hi: #fff;
+        --text: rgba(255, 255, 255, .84);
+        --dim: rgba(255, 255, 255, .66);
+        --line: rgba(255, 255, 255, .28);
+        --red: #ff553a;
+        /* the film is as tall as the window allows, so the numbers strip still shows under it */
+        --fh: clamp(420px, calc(100svh - 218px - var(--drop, 0px)), 711px);
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto;
+        gap: 0 clamp(32px, 3.6vw, 52px);
+        align-items: end;
+        min-height: calc(100svh - 60px);
+        padding-top: calc(28px + var(--drop, 0px));
+        color: var(--text);
+    }
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        grid-row: auto / 3;
+        left: calc(50% - 50vw);
+        top: -72px;          /* under the top bar too */
+        bottom: 0;
+        width: 100vw;
+        background: var(--bg);
+    }
+
+    .hero-bg {
+        grid-row: auto / 3;
+        top: -72px;
+        bottom: 0;
+    }
+
+    .wash {
+        grid-row: auto / 3;
+    }
+
+    .first {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: center;
+        padding-bottom: 122px;
+    }
+
+    .fr {
+        height: var(--fh);
+        border-radius: 20px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 120px -30px rgba(0, 0, 0, .8);
+    }
+
+    .say {
+        grid-area: 1 / 1 / 3 / 2;
+        align-self: center;
+        container-type: inline-size;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        height: var(--fh);
+        margin-bottom: 122px;
+    }
+
+    .status {
+        background: rgba(10, 11, 13, .3);
+    }
+
+    /* six lines, the widest 4.5 letters' widths: as big as the column and the film's height allow */
+    .hero h1 {
+        width: 100%;
+        margin-bottom: -.06em;
+        font-size: min(100cqi / 4.5, (var(--fh) - 52px) / 6 / .95);
+        line-height: .95;
+    }
+
+    .hero h1 .m {
+        display: none;
+    }
+
+    .lede {
+        grid-area: 1 / 3;
+        font-size: 16.5px;
+    }
+
+    .cta {
+        grid-area: 2 / 3;
+        margin-top: 26px;
+        padding-bottom: 160px;
+    }
+
+    .hero > .strip-wrap {
+        --bg: var(--page);
+        grid-area: 3 / 1 / 4 / -1;
+        margin-top: -122px;
+    }
+}
+
+@media (max-width: 860px) {
+    .hero::before {             /* dark behind the top bar, until the film slides under it */
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -72px calc(50% - 50vw) auto;
+        height: 72px;
+        background: #0c0d0f;
+    }
+
+    .hero-bg {
+        grid-row: 2 / auto;
+        top: 0;
+        bottom: 0;
+    }
+
+    .wash {
+        display: none;
+    }
+
+    .first,
+    .hero h1 {
+        grid-area: 1 / 1;
+    }
+
+    .first {
+        margin: 0 calc(-1 * var(--pad));
+    }
+
+    .fr {
+        width: 100%;
+        border-radius: 0;
+        height: clamp(160vw, 100svh - 51px, 100vw * 16 / 9);
+        aspect-ratio: auto;
+    }
+
+    .fr > :is(img, .fr-pre) {
+        object-position: 50% 100%;
+    }
+
+    .first:not(.playing) .fr::after {
+        content: "";
+        position: absolute;
+        inset: 55% 0 0;
+        background: linear-gradient(transparent, rgba(8, 9, 11, .82) 55%);
+        pointer-events: none;
+    }
+
+    .fr-go {
+        z-index: 1;
+        justify-content: flex-start;
+        padding: 0 0 22px var(--pad);
+    }
+
+    .fr-hold {
+        z-index: 2;
+        top: auto;
+        bottom: 28px;
+        right: var(--pad);
+    }
+
+    /* the promise stands on the film: three lines, the widest 8.16 letters' widths */
+    .hero h1 {
+        z-index: 1;
+        align-self: end;
+        margin: 0 0 80px;
+        font-size: min((100vw - 48px) / 8.16, 36px);
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    .hero h1 .w {
+        display: none;
+    }
+
+    .status {
+        grid-area: 2 / 1;
+        justify-self: start;
+        margin-top: 26px;
+    }
+
+    .lede {
+        margin-top: 26px;
+        font-size: 17px;
+    }
+
+    .cta {
+        margin-top: 24px;
+    }
+
+    .hero > .strip-wrap {
+        margin-top: 16px;
+    }
+
+    /* while it plays, the whole picture shows, never taller than the screen, and the words go under it */
+    .playing .fr {
+        height: auto;
+        max-height: calc(100svh - 51px);
+        aspect-ratio: 9 / 16;
+    }
+
+    .playing .fr-full {
+        object-fit: contain;
+    }
+
+    .first.playing figcaption {
+        display: block;
+        margin: 14px var(--pad) 0;
+        font-size: 13.5px;
+        color: var(--dim);
+    }
+
+    .hero:has(.playing) h1 {
+        grid-area: auto;
+        margin: 22px 0 0;
+    }
+}
+
+/* tablets and narrow windows: as tall as the screen, cut from the middle */
+@media (min-width: 500px) and (max-width: 860px) {
+    .fr {
+        height: max(320px, 100svh - 51px);
+    }
+
+    .fr > :is(img, .fr-pre) {
+        object-position: 50% 30%;
+    }
+}
+
+@media (max-width: 400px) {
+    .status {
+        font-size: 11.5px;
+    }
+}
+
+/* ---------- The film on a computer: it grows into the middle of the screen, its looks beside it ---------- */
+.stage {
+    --hi: #fff;
+    --text: #a7abb2;
+    --line: #25272b;
+    --red: #ff3b1f;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    overflow: hidden;
+}
+
+.stage::backdrop {
+    background: rgba(10, 11, 13, .985);
+}
+
+.stage[open] {
+    animation: st-in .3s;
+}
+
+.stage[open]::backdrop {
+    animation: st-in .4s;
+}
+
+@keyframes st-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.stage-in {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    height: 100%;
+    padding: 24px 40px;
+}
+
+.stage-film {
+    position: relative;
+    isolation: isolate;
+    height: min(100%, 980px);
+    aspect-ratio: 9 / 16;
+}
+
+.stage-film .glow {
+    opacity: .55;
+    filter: saturate(2) blur(60px);
+}
+
+.stage-box {
+    position: relative;
+    height: 100%;
     border-radius: 20px;
-    box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0, 0, 0, .6);
+    overflow: hidden;
+    background: #000;
 }
 
-.hero-reel figcaption {
-    margin-top: 14px;
-    font-size: 13.5px;
-    color: var(--dim);
+.stage-box video {
+    height: 100%;
+    border-radius: 0;
 }
 
-.hero-reel figcaption b {
-    color: var(--hi);
+.stage-side {
+    width: 372px;
+}
+
+.stage-looks {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: start;
+    gap: 14px 10px;
+    margin: 18px 0 22px;
+}
+
+.lk {
+    display: block;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.lk img {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: box-shadow .25s, transform .25s var(--ease);
+}
+
+.lk:hover img,
+.lk:focus-visible img {
+    transform: translateY(-3px);
+}
+
+.lk.on {
+    color: #fff;
+}
+
+.lk.on img {
+    box-shadow: 0 0 0 2px #0f1012, 0 0 0 4px var(--red);
+}
+
+.stage-line {
+    max-width: 34ch;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.stage-x {
+    position: absolute;
+    z-index: 2;
+    top: 20px;
+    right: 24px;
+    padding: 6px 15px;
+    border: 1px solid #33363b;
+    border-radius: 999px;
+    background: #16171a;
+    color: #ededee;
+    font: 500 13px var(--font);
+}
+
+/* what the film ends on */
+.fin {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-bottom: 19%;
+    pointer-events: none;
+    animation: st-in .5s;
+}
+
+.fin[hidden] {
+    display: none;
+}
+
+.fin > * {
+    pointer-events: auto;
+}
+
+.fin p {
+    margin-bottom: 8px;
+    color: #fff;
+    font-size: 24px;
     font-weight: 600;
-    margin-right: 6px;
+    letter-spacing: -0.02em;
+}
+
+.stage-in:has(.fin:not([hidden])) .stage-side .btn {
+    visibility: hidden;
 }
 
 /* ---------- About: the intro video under a cover that works like a thumbnail ---------- */
@@ -1218,7 +1740,7 @@ video {
     color: var(--dim);
 }
 
-/* The film under What I use (never name anything here "ad-...": ad blockers hide it) */
+/* What I make and What I use: two columns as tall as each other */
 .makes,
 .uses {
     display: flex;
@@ -1235,50 +1757,10 @@ video {
     flex: 1 0 auto;
 }
 
-.film {
-    margin-top: 26px;
-}
-
-.film-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 14px;
-}
-
-.film-top p {
-    color: var(--hi);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.4;
-    text-wrap: balance;
-}
-
-.film-close {
-    display: none;
-    flex: none;
-    padding: 5px 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--panel);
-    color: var(--hi);
-    font: 500 13px var(--font);
-    cursor: pointer;
-}
-
-.film-close:hover {
-    border-color: var(--dim);
-}
-
 /* the glow around a player while it plays: the film, tiny and blurred, behind everything in the section */
 .two,
 #about {
     isolation: isolate;
-}
-
-.film-screen {
-    position: relative;
 }
 
 .glow {
@@ -1306,76 +1788,8 @@ video {
     opacity: .62;
 }
 
-.film-box {
-    position: relative;
-    z-index: 2;
-    aspect-ratio: 16 / 9;
-    container-type: inline-size;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #000;
-    box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0, 0, 0, .6);
-    transition: box-shadow .9s var(--ease);
-}
-
-.lit .film-box,
 .lit.intro-vid>video {
     box-shadow: 0 0 0 1px transparent, 0 12px 34px -22px rgba(0, 0, 0, .45);
-}
-
-.film-box video,
-.film-cover img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.film-cover {
-    position: absolute;
-    inset: 0;
-    padding: 0;
-    border: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    background: #000;
-    cursor: pointer;
-    transition: opacity .35s var(--ease);
-}
-
-.film-cover[hidden] {
-    display: none;
-}
-
-.film-cover.gone {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.film-cover .ic-play {
-    position: absolute;
-    left: 5.6cqw;
-    top: 72%;
-    margin: 0;
-    padding: .35em 1.1em .35em .35em;
-    font-size: clamp(12px, 2.7cqw, 24px);
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.film-cover .ic-play i {
-    width: 1.75em;
-    height: 1.75em;
-}
-
-.film-cover:hover .ic-play,
-.film-cover:focus-visible .ic-play {
-    transform: scale(1.05);
-}
-
-.film-box:has(.film-cover:focus-visible) {
-    outline: 3px solid var(--red);
-    outline-offset: 3px;
 }
 
 @media (max-width: 860px) {
@@ -1385,103 +1799,10 @@ video {
     }
 }
 
-/* no film behind the cover: after full screen, Chrome on Android draws the paused film over it */
-.film-box:has(.film-cover:not([hidden], .gone)) video {
-    visibility: hidden;
-    transition: visibility 0s .35s;
-}
-
 /* full screen always shows the whole picture, whatever shape the screen is */
 video:fullscreen {
     background: #000 !important;
     object-fit: contain !important;
-}
-
-/* what doesn't come along to the side fades out, then back in */
-.two :is(.num, .fm p, .tools p, .always, .film-top) {
-    transition: opacity .3s var(--ease) .35s;
-}
-
-.two :is(.fm li, .tools li) {
-    transition: opacity .3s var(--ease) .35s, border-color .3s var(--ease) .35s;
-}
-
-.two.going :is(.num, .fm p, .tools p, .always, .film-top) {
-    opacity: 0;
-    transition: opacity .15s linear;
-}
-
-.two.going :is(.fm li, .tools li) {
-    border-color: transparent;
-    transition: opacity .15s linear, border-color .15s linear;
-}
-
-/* playing: the words sit small in the left corner, the player takes the rest */
-@media (min-width: 861px) {
-    .two.open {
-        grid-template-columns: 168px minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        gap: 26px 32px;
-        align-items: start;
-    }
-
-    .open .uses {
-        display: contents;
-    }
-
-    .open .film {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        margin-top: 0;
-    }
-
-    .open .film-box {
-        border-radius: 20px;
-    }
-
-    .open .film-close {
-        display: block;
-    }
-
-    .open :is(.num, .fm p, .tools .always) {
-        display: none;
-    }
-
-    .open .head {
-        margin-bottom: 10px;
-    }
-
-    .open .head h2 {
-        margin-top: 0;
-        font-size: 20px;
-        letter-spacing: -0.02em;
-    }
-
-    .open :is(.fm li, .tools li) {
-        display: block;
-        padding: 3px 0;
-        border-color: transparent;
-    }
-
-    .open .fm h3 {
-        font-size: 13px;
-        font-weight: 500;
-    }
-
-    .open .tools li {
-        padding: 0 0 8px;
-    }
-
-    .open .tools span {
-        display: block;
-        font-size: 10px;
-        line-height: 1.7;
-    }
-
-    .open .tools p {
-        font-size: 12px;
-        line-height: 1.4;
-    }
 }
 
 /* Contact */
@@ -1643,13 +1964,74 @@ video:fullscreen {
     color: var(--hi);
 }
 
-/* ---------- Laptops ---------- */
-@media (max-width: 1080px) {
-    .hero {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-        gap: 0 48px;
+/* ---------- The showreel, beside the results it talks about; on a phone it comes after the list ---------- */
+.res-reel {
+    position: relative;
+}
+
+.res-reel video {
+    border-radius: 18px;
+    box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0, 0, 0, .6);
+}
+
+.res-reel figcaption {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--dim);
+}
+
+.res-reel figcaption b {
+    margin-right: 6px;
+    color: var(--hi);
+    font-weight: 600;
+}
+
+@media (min-width: 861px) {
+    #results {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 264px;
+        column-gap: 72px;
     }
 
+    #results > .head {
+        max-width: 660px;
+    }
+
+    #results > :is(.head, .ranks-head, .ranks) {
+        grid-column: 1;
+    }
+
+    #results > .ranks-head {
+        margin-top: 12px;
+    }
+
+    #results > .res-reel {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+    }
+
+    #results .rk-row {
+        grid-template-columns: 34px minmax(0, 1.35fr) minmax(0, .8fr) 176px;
+    }
+}
+
+@media (max-width: 860px) {
+    #results {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #results > .res-reel {
+        order: 5;
+        max-width: 300px;
+        margin-top: 40px;
+    }
+}
+
+/* ---------- Laptops ---------- */
+@media (max-width: 1080px) {
     .grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -1677,28 +2059,8 @@ video:fullscreen {
         display: none;
     }
 
-    .hero {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 20px;
-        padding: 48px 0 16px;
-    }
-
-    .hero-txt,
-    .hero-reel,
-    .hero > .strip-wrap {
-        grid-area: auto;
-    }
-
     .hero + .sec {
         padding-top: 56px;
-    }
-
-    .hero-reel {
-        max-width: 360px;
-    }
-
-    .lede {
-        font-size: 17px;
     }
 
 
@@ -1821,11 +2183,6 @@ video:fullscreen {
 @media (max-width: 420px) {
     .mark span {
         display: none;
-    }
-
-    .status {
-        font-size: 11.5px;
-        border-radius: 14px;
     }
 
     .cta .btn {

@@ -30,7 +30,7 @@
                 "@id": "https://dawitsh.dev/#page",
                 "url": "https://dawitsh.dev/",
                 "name": "Dawit Sharon, video editor and creative strategist for UGC ads",
-                "dateModified": "2026-12-29",
+                "dateModified": "2026-12-31",
                 "mainEntity": { "@id": "https://dawitsh.dev/#person" }
             },
             {
@@ -76,7 +76,9 @@
     <!-- The fonts of the first screen; the rest are declared in main.css -->
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-italic-latin.woff2" crossorigin>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261225a">
+    <link rel="preload" as="image" href="assets/film/cover.webp?v=1" fetchpriority="high">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261231a">
+    <noscript><style>.fr :is(.fr-cover, .fr-pre, .fr-go, .fr-hold) { display: none } .fr > .fr-full { visibility: visible !important }</style></noscript>
     <!-- Holidays: the page changes its colours by itself on these days, by the visitor's own date, 3 days before to 2 days after
          (Black Friday: its whole week; Christmas: 22 to 31 December, then New Year: 1 to 3 January). It happens here, before
          the first paint; the scenes are loaded by main.js. To see one at any time add ?season=christmas, newyear, lunar,
@@ -108,7 +110,7 @@
                 try { own ||= localStorage.getItem('site-theme'); } catch (e) { /* storage blocked */ }
                 if (!/^(light|dark)$/.test(own || '')) document.documentElement.dataset.theme = 'dark';
             }
-            const v = '?v=20261225m';
+            const v = '?v=20261231a';
             document.documentElement.dataset.season = day;
             document.documentElement.dataset.sv = v;
             document.write(`<link rel="stylesheet" href="assets/css/seasons.css${v}"><link rel="stylesheet" href="assets/css/seasons/${day}.css${v}">`);
@@ -122,7 +124,7 @@
 <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <header class="top">
+    <header class="top" data-theme="dark">
         <div class="bar">
             <a class="mark" href="#top" aria-label="Dawit Sharon, back to the top">
                 <img src="assets/me.webp?v=5" width="30" height="30" alt="">
@@ -146,12 +148,16 @@
     </header>
 
     <main id="main">
-        <!-- ---------- Hero: the promise, the proof and the reel ---------- -->
+        <!-- ---------- The first screen: the promise, the film and the proof ---------- -->
         <section class="hero" id="top">
-            <span class="hero-bg" aria-hidden="true"></span><!-- the dotted grid behind the hero -->
+            <script>if (matchMedia('(min-width: 861px)').matches) document.getElementById('top').dataset.theme = 'dark';</script><!-- dark on a computer, before the first paint -->
+            <span class="hero-bg" aria-hidden="true"></span><!-- the holidays put their scenes in here -->
             <div class="hero-txt">
-                <p class="status"><i aria-hidden="true"></i>Open to new briefs<span> · Addis Ababa, <b id="now-time">--:--</b></span></p>
-                <h1>UGC ads that stop the scroll, with <em>three hooks</em> to test on every one.</h1>
+                <div class="say">
+                    <p class="status"><i aria-hidden="true"></i>Open to new briefs<span class="here"><span class="sep"> · </span><span>Addis Ababa</span><span class="sep">, </span><b id="now-time">--:--</b></span></p>
+                    <!-- w: a new line on a computer, m: on a phone. The last two bits change with the film (main.js) -->
+                    <h1 data-theme="dark">Your best <br class="w">ad won't <br class="w"><br class="m">last, so <br class="w">let's make <br class="w"><br class="m"><em>the next</em> <br class="w"><em>one.</em></h1>
+                </div>
                 <p class="lede">I'm Dawit, a video editor and creative strategist for DTC skincare and haircare brands on Meta and TikTok. Talking heads, b-roll ads, AI UGC, AI dramas and Pixar-style animated ads, 15 to 20 a week.</p>
                 <div class="cta">
                     <a class="btn" href="#contact">Send me a brief</a>
@@ -173,11 +179,17 @@
                     </ul>
                 </div>
             </div>
-            <figure class="hero-reel">
-                <video controls playsinline preload="metadata" poster="assets/video/reel.jpg?v=10">
-                    <source src="https://media.dawitsh.dev/video/reel.mp4?v=16" type="video/mp4"><source src="assets/video/reel.mp4?v=16" type="video/mp4">
-                </video>
-                <figcaption><b>Showreel</b> 0:39 · what my winning ads spent, and how one is made.</figcaption>
+            <!-- ---------- The film (2026-12-31): a silent 10-second preview; a press plays it from the beginning with sound. No class or file here starts with "ad": ad blockers hide those ---------- -->
+            <canvas class="wash" width="18" height="32" aria-hidden="true"></canvas>
+            <figure class="first" id="first">
+                <div class="fr">
+                    <img class="fr-cover" src="assets/film/cover.webp?v=1" width="720" height="1280" alt="A woman doing her makeup raises her hand. On screen: POV: you just raised the budget" fetchpriority="high">
+                    <video class="fr-pre" muted playsinline loop preload="none" data-ambient src="assets/film/preview.mp4?v=1" aria-hidden="true" tabindex="-1"></video>
+                    <video class="fr-full" controls playsinline preload="none" poster="assets/film/cover.webp?v=1" aria-label="An ad I made for myself, using the AI tools available as of December 2026" hidden><source src="https://media.dawitsh.dev/video/next-one.mp4?v=1" type="video/mp4"><source src="assets/video/next-one.mp4?v=1" type="video/mp4"></video>
+                    <button class="fr-go" type="button" aria-label="Play the film with sound, 1 minute 56 seconds"><span class="ic-play"><i aria-hidden="true"></i><span>Play with sound<span class="len">, 1:56</span></span></span></button>
+                    <button class="fr-hold" type="button" aria-label="Pause the preview"></button>
+                </div>
+                <figcaption>An ad I made for myself, using the AI tools available as of December 2026.</figcaption>
             </figure>
         </section>
 
@@ -192,6 +204,12 @@
                 <h3>From test to scale</h3>
                 <p>My biggest ads, ranked by spend after scale. The red tip of each bar is the test. Tap an ad to watch it.</p>
             </div>
+            <figure class="res-reel">
+                <video controls playsinline preload="metadata" poster="assets/video/reel.jpg?v=10">
+                    <source src="https://media.dawitsh.dev/video/reel.mp4?v=16" type="video/mp4"><source src="assets/video/reel.mp4?v=16" type="video/mp4">
+                </video>
+                <figcaption><b>Showreel</b> 0:39 · what my winning ads spent, and how one is made.</figcaption>
+            </figure>
             <ol class="ranks">
                     <li>
                         <a class="rk-row" href="https://media.dawitsh.dev/video/winners/ad-01.mp4" data-fallback="assets/video/winners/ad-01.mp4" data-poster="assets/video/winners/ad-01.jpg" data-cap="Ad 1 · Complex talking head · skincare · 1.97 ROAS">
@@ -327,14 +345,6 @@
                         <li class="always"><span>Always</span><p>Experimenting and messing around with new cutting-edge tools, seeing what can change, breaking things that need breaking and improving the workflow.</p></li>
                     </ul>
                 </div>
-                <!-- the film (2026-12-23). Pressing the cover squeezes the words of this section to the side and the player takes their place; on a phone it plays where it is. No class here starts with "ad-": ad blockers hide those -->
-                <figure class="film" id="film">
-                    <figcaption class="film-top"><p>An ad I made for myself, using the AI tools available as of December 2026.</p><button class="film-close" type="button">Close</button></figcaption>
-                    <div class="film-screen"><canvas class="glow" width="48" height="27" aria-hidden="true"></canvas><div class="film-box">
-                        <video controls playsinline preload="none" poster="assets/video/who-made-these.jpg?v=1" aria-label="An ad I made for myself, using the AI tools available as of December 2026"><source src="https://media.dawitsh.dev/video/who-made-these.mp4?v=5" type="video/mp4"><source src="assets/video/who-made-these.mp4?v=5" type="video/mp4"></video>
-                        <button class="film-cover" type="button" hidden aria-label="Play the ad, 3 minutes"><img src="assets/video/who-made-these.jpg?v=1" width="1600" height="900" alt="Just hire Dave." loading="lazy" decoding="async"><span class="ic-play"><i aria-hidden="true"></i>Play, 3:00</span></button>
-                    </div></div>
-                </figure>
             </div>
         </section>
 
@@ -421,6 +431,41 @@
                 </div>
             </form>
         </section>
+        <!-- The film on a computer: it opens over the page, with its looks to jump to -->
+        <dialog class="stage" id="stage" data-theme="dark" aria-label="The film">
+            <button class="stage-x" type="button">Close</button>
+            <div class="stage-in">
+                <div class="stage-film">
+                    <canvas class="glow" width="27" height="48" aria-hidden="true"></canvas>
+                    <div class="stage-box">
+                        <video controls playsinline preload="none" poster="assets/film/cover.webp?v=1"><source src="https://media.dawitsh.dev/video/next-one-1080.mp4?v=1" type="video/mp4"><source src="assets/video/next-one-1080.mp4?v=1" type="video/mp4"></video>
+                        <div class="fin" hidden>
+                            <p>Got an ad to test?</p>
+                            <a class="btn" href="#contact">Send me a brief</a>
+                            <button type="button" class="btn ghost fin-again">Watch again</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="stage-side">
+                    <p class="num">Eleven looks in one ad</p>
+                    <div class="stage-looks">
+                        <button type="button" class="lk" data-t="0" data-look="woman" aria-label="AI creator, jump to it in the film"><img src="assets/film/woman-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">AI creator</button>
+                        <button type="button" class="lk" data-t="15.4" data-look="doctor" aria-label="Expert, jump to it in the film"><img src="assets/film/doctor-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Expert</button>
+                        <button type="button" class="lk" data-t="22.7" data-look="man" aria-label="Drama, jump to it in the film"><img src="assets/film/man-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Drama</button>
+                        <button type="button" class="lk" data-t="43.6" data-look="clay" aria-label="Claymation, jump to it in the film"><img src="assets/film/clay-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Claymation</button>
+                        <button type="button" class="lk" data-t="50.5" data-look="podcast" aria-label="Podcast clip, jump to it in the film"><img src="assets/film/podcast-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Podcast clip</button>
+                        <button type="button" class="lk" data-t="57.3" data-look="stick" aria-label="Stick figure, jump to it in the film"><img src="assets/film/stick-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Stick figure</button>
+                        <button type="button" class="lk" data-t="66.5" data-look="baker" aria-label="Pixar-style, jump to it in the film"><img src="assets/film/baker-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Pixar-style</button>
+                        <button type="button" class="lk" data-t="80.2" data-look="boy" aria-label="Video game, jump to it in the film"><img src="assets/film/boy-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Video game</button>
+                        <button type="button" class="lk" data-t="86.2" data-look="street" aria-label="Street interview, jump to it in the film"><img src="assets/film/street-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Street interview</button>
+                        <button type="button" class="lk" data-t="94.4" data-look="green" aria-label="Green screen, jump to it in the film"><img src="assets/film/green-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Green screen</button>
+                        <button type="button" class="lk" data-t="100.1" data-look="girl" aria-label="Paper cut-out, jump to it in the film"><img src="assets/film/girl-s.webp?v=1" width="120" height="213" alt="" loading="lazy" decoding="async">Paper cut-out</button>
+                    </div>
+                    <p class="stage-line">An ad I made for myself, using the AI tools available as of December 2026.</p>
+                    <a class="btn" href="#contact">Send me a brief</a>
+                </div>
+            </div>
+        </dialog>
         <!-- Plays an ad from the results list -->
         <dialog class="player" id="player" aria-label="Ad player">
             <button class="player-x" type="button" aria-label="Close the player">×</button>
@@ -434,7 +479,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261225m"></script>
+    <script src="assets/js/main.js?v=20261231a"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

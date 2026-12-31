@@ -130,7 +130,7 @@ export default function enkutatash(k) {
     let wind = 0;
     const draw = (t) => {
       c.clearRect(0, 0, cvBox.clientWidth, cvBox.clientHeight);
-      const dark = isDark();
+      const dark = isDark(cv);
       for (const P of plants) {
         c.save();
         c.scale(S, S);

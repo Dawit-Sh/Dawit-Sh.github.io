@@ -17,7 +17,8 @@
     --frost: .95;
 }
 
-:root[data-season][data-theme="dark"] {
+:root[data-season][data-theme="dark"],
+[data-season] [data-theme="dark"] {
     --bg: #071427;
     --panel: #0e2138;
     --field: #0a1a2f;
@@ -36,6 +37,7 @@
 }
 
 :root {
+    --drop: 80px;
     --ice-img: url('../../seasons/christmas/cubes.webp');
     --snow-img: url('../../seasons/christmas/snowcap.webp');
 }
@@ -58,22 +60,13 @@
 }
 
 /* ---------- Behind the headline: the sky, frost in the corners, a fir forest in the mist ---------- */
-.hero {
-    padding-top: 106px;
-}
-
 .hero-bg {
-    background: none;
-    -webkit-mask: none;
-    mask: none;
     overflow: clip;
 }
 
 .hero-bg::after {
     inset: 0;
     background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .55), transparent 260px);
-    -webkit-mask: none;
-    mask: none;
 }
 
 [data-theme="dark"] .hero-bg::after {
@@ -92,6 +85,10 @@
 
 [data-theme="light"] .xm-aurora {
     display: none;
+}
+
+[data-theme="light"] .hero[data-theme="dark"] .xm-aurora {
+    display: block;
 }
 
 .xm-aurora i {
@@ -142,7 +139,7 @@
     }
 }
 
-[data-theme="light"] .xm-frost {
+[data-theme="light"] .hero:not([data-theme]) .xm-frost {
     filter: drop-shadow(0 1px 0 rgba(58, 116, 172, .55));
 }
 
@@ -155,7 +152,7 @@
 .xm-forest {
     position: absolute;
     left: 50%;
-    bottom: 246px;
+    bottom: 34px;
     height: 170px;
     aspect-ratio: 2400 / 512;
     translate: -50% 0;
@@ -168,14 +165,6 @@
     object-fit: cover;
     width: 100%;
     height: 100%;
-}
-
-.hero-reel figcaption {
-    width: fit-content;
-    padding: 3px 11px;
-    margin-left: -11px;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--bg) 72%, transparent);
 }
 
 /* ---------- The film strip: a bough-green ribbon under snow, with icicles ---------- */
@@ -199,8 +188,8 @@
     opacity: .9;
 }
 
-[data-theme="dark"] .strip::before,
-[data-theme="dark"] .strip::after {
+:root[data-theme="dark"] .strip::before,
+:root[data-theme="dark"] .strip::after {
     background: #071427;
 }
 
@@ -275,21 +264,9 @@
     transform: translateY(-2px);
 }
 
-.btn:not(.ghost)::before {
-    content: "";
-    position: absolute;
-    left: 9%;
-    right: 9%;
-    top: -7px;
-    height: 13px;
-    background: var(--snow-img) 30% 0 / 230px 100%;
-    -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
-    mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
-    transition: translate calc(.7s / var(--tempo)) cubic-bezier(.5, 0, .7, .4), opacity calc(.5s / var(--tempo)) calc(.25s / var(--tempo));
-}
-
-.btn:not(.ghost):active::before {
-    translate: 0 26px;
+/* the snow on it falls off when you press */
+.btn:active > .xm-snow {
+    translate: 0 24px;
     opacity: 0;
 }
 
@@ -387,21 +364,17 @@
 }
 
 /* ---------- Videos, cards and the form: snow on top, frosted glass ---------- */
-.xm-roof {
+.xm-snow {
     position: absolute;
-    z-index: 1;
-    left: 8px;
-    right: 8px;
-    top: -11px;
-    height: 18px;
-    background: var(--snow-img) var(--at, 0) 0 / 330px 100%;
-    -webkit-mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
-    mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+    z-index: 2;
+    left: 0;
+    max-width: none;
     pointer-events: none;
+    transition: translate calc(1s / var(--tempo)) cubic-bezier(.5, 0, .7, .4), opacity calc(.8s / var(--tempo)) calc(.3s / var(--tempo));
 }
 
 .card,
-.hero-reel,
+.res-reel,
 .intro-vid,
 .brief {
     position: relative;
@@ -580,15 +553,12 @@
         --room: 210px;
     }
 
-    .hero {
-        padding-top: 78px;
-    }
-
     .sn-rope {
         --rope: 120px;
     }
 
     .xm-forest {
+        bottom: 246px;
         height: 190px;
     }
 

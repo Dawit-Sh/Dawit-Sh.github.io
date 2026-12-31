@@ -23,7 +23,8 @@
     --bar: #5b2c80;
 }
 
-:root[data-season][data-theme="dark"] {
+:root[data-season][data-theme="dark"],
+[data-season] [data-theme="dark"] {
     --bg: #0e0714;
     --panel: #190e23;
     --field: #130a1b;
@@ -68,23 +69,14 @@
     --gap: 56px;
 }
 
-/* ---------- Behind the headline: the moon in the mist, bare trees that lean in, bats round the reel ---------- */
-.hero {
-    padding-top: 104px;
-}
-
+/* ---------- Behind the headline: the moon in the mist, bare trees that lean in, bats round it ---------- */
 .hero-bg {
-    background: none;
-    -webkit-mask: none;
-    mask: none;
     overflow: clip;
 }
 
 .hero-bg::after {
     inset: 0;
     background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 246, 232, .6), transparent 260px);
-    -webkit-mask: none;
-    mask: none;
 }
 
 [data-theme="dark"] .hero-bg::after {
@@ -115,12 +107,12 @@
     background: radial-gradient(closest-side, rgba(255, 190, 110, .42) 58%, rgba(214, 120, 200, .16) 76%, transparent);
 }
 
-[data-theme="light"] .hero-bg .hw-moon > img {
+[data-theme="light"] .hero:not([data-theme]) .hw-moon > img {
     opacity: .82;
 }
 
 .hw-tree {
-    bottom: 210px;
+    bottom: 10px;
     opacity: .5;
 }
 
@@ -135,8 +127,10 @@
 }
 
 .hw-tree.r {
-    right: -190px;
-    opacity: .8;
+    right: -300px;
+    opacity: .55;
+    -webkit-mask: linear-gradient(270deg, #000 calc(300px + (50vw - 600px) * .6), transparent calc(470px + max(50vw - 600px, 0px)));
+    mask: linear-gradient(270deg, #000 calc(300px + (50vw - 600px) * .6), transparent calc(470px + max(50vw - 600px, 0px)));
 }
 
 /* fog: one picture that repeats, on a sheet a tile wider than the page; only the sheet moves */
@@ -164,13 +158,13 @@
 }
 
 .hero-bg .hw-fog {
-    bottom: 170px;
+    bottom: -30px;
     --tall: 300px;
     --pace: 140s;
 }
 
 .hero-bg .hw-fog.back {
-    bottom: 330px;
+    bottom: 130px;
     --tall: 420px;
     --pace: 210s;
     opacity: calc(var(--fog) * .6);
@@ -185,19 +179,12 @@
     position: absolute;
 }
 
-.hero-reel figcaption {
-    width: fit-content;
-    padding: 3px 11px;
-    margin-left: -11px;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-}
-
 .hero h1 em {
     color: #b8430a;
 }
 
-[data-theme="dark"] .hero h1 em {
+[data-theme="dark"] .say h1 em,
+.say h1[data-theme="dark"] em {
     color: #ff8f33;
 }
 
@@ -222,8 +209,8 @@
     opacity: .9;
 }
 
-[data-theme="dark"] .strip::before,
-[data-theme="dark"] .strip::after {
+:root[data-theme="dark"] .strip::before,
+:root[data-theme="dark"] .strip::after {
     background: #0e0714;
 }
 
@@ -493,9 +480,8 @@
 
 /* ---------- Dust and webs on the videos (drawn by the script), old paper, purple glass ---------- */
 .card,
-.hero-reel,
+.res-reel,
 .intro-vid,
-.film-box,
 .brief {
     position: relative;
 }
@@ -705,6 +691,10 @@
 }
 
 @media (max-width: 860px) {
+    [data-theme="dark"] .hw-moon {        /* the words stand on it */
+        opacity: .24;
+    }
+
     #work {
         --room: 270px;
     }
@@ -715,10 +705,6 @@
 
     #contact {
         --room: 270px;
-    }
-
-    .hero {
-        padding-top: 84px;
     }
 
     .sn-rope {

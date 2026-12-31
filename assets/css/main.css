@@ -1008,6 +1008,19 @@ video {
     font: 500 13px var(--font);
 }
 
+@media (max-width: 1100px) {        /* room for Close beside the looks */
+    .stage-in {
+        gap: 44px;
+        padding: 24px 108px 24px 24px;
+    }
+}
+
+@media (max-height: 680px) {
+    .stage-line {
+        display: none;
+    }
+}
+
 /* what the film ends on */
 .fin {
     position: absolute;

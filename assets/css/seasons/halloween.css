@@ -107,7 +107,7 @@
     background: radial-gradient(closest-side, rgba(255, 190, 110, .42) 58%, rgba(214, 120, 200, .16) 76%, transparent);
 }
 
-[data-theme="light"] .hero:not([data-theme]) .hw-moon > img {
+[data-theme="light"] .hw-moon > img {
     opacity: .82;
 }
 

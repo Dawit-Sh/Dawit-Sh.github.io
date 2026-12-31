@@ -109,7 +109,7 @@
     --deep: .42;
 }
 
-.hero.lit[data-theme="dark"] .bf-torch {
+[data-theme="dark"] .hero.lit .bf-torch {
     --deep: .9;
 }
 

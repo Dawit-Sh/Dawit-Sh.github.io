@@ -214,16 +214,10 @@ if (first) {
   };
   if (!calm) pre.addEventListener('playing', () => requestAnimationFrame(wash));
 
-  // The first screen is dark on a computer, and the top bar is dark for as long as the film is under it
-  const bar = document.querySelector('.top');
-  const strip = hero.querySelector('.strip-wrap');
-  const dark = (el, on) => { if (on) el.dataset.theme = 'dark'; else delete el.dataset.theme; };
-  const under = () => dark(bar, (wide.matches ? strip.getBoundingClientRect().top + 100 : first.getBoundingClientRect().bottom) > 60);
+  // On a phone the headline stands on the film, so its letters are light in both themes; while the film plays they go under it
   const head = hero.querySelector('h1');
-  const shape = () => { dark(hero, wide.matches); dark(head, wide.matches || !busy); under(); };
+  const shape = () => { if (!wide.matches && !busy) head.dataset.theme = 'dark'; else delete head.dataset.theme; };
   wide.addEventListener('change', shape);
-  addEventListener('scroll', under, { passive: true });
-  addEventListener('resize', under);
   shape();
 
   // Where the film is, among its looks. The woman comes back for the ending

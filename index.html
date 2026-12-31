@@ -77,7 +77,7 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-italic-latin.woff2" crossorigin>
     <link rel="preload" as="image" href="assets/film/cover.webp?v=1" fetchpriority="high">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261231b">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261231c">
     <noscript><style>.fr :is(.fr-cover, .fr-pre, .fr-go, .fr-hold) { display: none } .fr > .fr-full { visibility: visible !important }</style></noscript>
     <!-- Holidays: the page changes its colours by itself on these days, by the visitor's own date, 3 days before to 2 days after
          (Black Friday: its whole week; Christmas: 22 to 31 December, then New Year: 1 to 3 January). It happens here, before
@@ -110,7 +110,7 @@
                 try { own ||= localStorage.getItem('site-theme'); } catch (e) { /* storage blocked */ }
                 if (!/^(light|dark)$/.test(own || '')) document.documentElement.dataset.theme = 'dark';
             }
-            const v = '?v=20261231a';
+            const v = '?v=20261231c';
             document.documentElement.dataset.season = day;
             document.documentElement.dataset.sv = v;
             document.write(`<link rel="stylesheet" href="assets/css/seasons.css${v}"><link rel="stylesheet" href="assets/css/seasons/${day}.css${v}">`);
@@ -124,7 +124,7 @@
 <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <header class="top" data-theme="dark">
+    <header class="top">
         <div class="bar">
             <a class="mark" href="#top" aria-label="Dawit Sharon, back to the top">
                 <img src="assets/me.webp?v=5" width="30" height="30" alt="">
@@ -150,13 +150,13 @@
     <main id="main">
         <!-- ---------- The first screen: the promise, the film and the proof ---------- -->
         <section class="hero" id="top">
-            <script>if (matchMedia('(min-width: 861px)').matches) document.getElementById('top').dataset.theme = 'dark';</script><!-- dark on a computer, before the first paint -->
             <span class="hero-bg" aria-hidden="true"></span><!-- the holidays put their scenes in here -->
             <div class="hero-txt">
                 <div class="say">
                     <p class="status"><i aria-hidden="true"></i>Open to new briefs<span class="here"><span class="sep"> · </span><span>Addis Ababa</span><span class="sep">, </span><b id="now-time">--:--</b></span></p>
                     <!-- w: a new line on a computer, m: on a phone. The last two bits change with the film (main.js) -->
                     <h1 data-theme="dark">Your best <br class="w">ad won't <br class="w"><br class="m">last, so <br class="w">let's make <br class="w"><br class="m"><em>the next</em> <br class="w"><em>one.</em></h1>
+                    <script>if (matchMedia('(min-width: 861px)').matches) document.querySelector('h1').removeAttribute('data-theme');</script><!-- on a phone it stands on the film, so it is always light there -->
                 </div>
                 <p class="lede">I'm Dawit, a video editor and creative strategist for DTC skincare and haircare brands on Meta and TikTok. Talking heads, b-roll ads, AI UGC, AI dramas and Pixar-style animated ads, 15 to 20 a week.</p>
                 <div class="cta">
@@ -479,7 +479,7 @@
         <a href="#top">Back to top ↑</a>
     </footer>
 
-    <script src="assets/js/main.js?v=20261231a"></script>
+    <script src="assets/js/main.js?v=20261231c"></script>
     <!-- Cloudflare Web Analytics: counts visits, no cookies -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b056ac54aaf14489951bb5ea82d26d9a"}'></script>
 </body>

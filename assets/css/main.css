@@ -342,9 +342,9 @@ section,
 }
 
 /* ---------- The first screen: the film in the middle, the words on both sides ----------
-   On a computer it is dark in both themes, like a cinema; the dark ends behind the numbers strip. On a phone
-   the film fills the first screen and the words after it are on the page's own colours. What is dark carries
-   data-theme="dark" (the script sets it), so on a holiday it wears that day's night colours and pictures. */
+   It follows the switch: a day in the light theme, a cinema in the dark one, and on a holiday that day's own day
+   and night. On a phone the film fills the first screen; the headline stands on it, so there it carries
+   data-theme="dark" in both themes (the script takes it off while the film plays, when the words go under it). */
 .hero {
     position: relative;
     display: grid;
@@ -466,10 +466,11 @@ section,
     color: var(--red);
 }
 
-/* it always stands on something dark: the first screen on a computer, the film on a phone */
-:root:not([data-season]) h1[data-theme="dark"] {
-    --hi: #fff;
-    --red: #ff553a;
+@media (max-width: 860px) {      /* on a phone it stands on the film */
+    :root:not([data-season]) h1[data-theme="dark"] {
+        --hi: #fff;
+        --red: #ff553a;
+    }
 }
 
 .lede {
@@ -633,24 +634,31 @@ video {
     opacity: .3;
 }
 
-.top[data-theme="dark"] {
-    --hi: #fff;
-    --text: rgba(255, 255, 255, .8);
-    --dim: rgba(255, 255, 255, .66);
-    --line: rgba(255, 255, 255, .22);
-    --red: #ff3b1f;
-    --sticky: rgba(12, 13, 15, .72);
-    border-bottom-color: rgba(255, 255, 255, .1);
+[data-theme="light"] .wash {        /* by day only the film's colours, not its shadows */
+    opacity: .42;
+    filter: blur(70px) brightness(1.7) saturate(2.1);
+    mix-blend-mode: multiply;
+}
+
+[data-season][data-theme="light"] .wash {
+    opacity: .2;
 }
 
 @media (min-width: 861px) {
-    .hero {
+    :root[data-theme="light"]:not([data-season]) .hero {
+        --line: #c6c8ce;
+    }
+
+    :root[data-theme="dark"]:not([data-season]) .hero {
         --bg: #0c0d0f;
         --hi: #fff;
         --text: rgba(255, 255, 255, .84);
         --dim: rgba(255, 255, 255, .66);
         --line: rgba(255, 255, 255, .28);
         --red: #ff553a;
+    }
+
+    .hero {
         /* the film is as tall as the window allows, so the numbers strip still shows under it */
         --fh: clamp(420px, calc(100svh - 218px - var(--drop, 0px)), 711px);
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -693,6 +701,10 @@ video {
     .fr {
         height: var(--fh);
         border-radius: 20px;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 34px 80px -34px rgba(20, 22, 30, .45);
+    }
+
+    [data-theme="dark"] .fr {
         box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 120px -30px rgba(0, 0, 0, .8);
     }
 
@@ -709,7 +721,7 @@ video {
     }
 
     .status {
-        background: rgba(10, 11, 13, .3);
+        background: color-mix(in srgb, var(--bg) 62%, transparent);
     }
 
     /* six lines, the widest 4.5 letters' widths: as big as the column and the film's height allow */
@@ -743,13 +755,13 @@ video {
 }
 
 @media (max-width: 860px) {
-    .hero::before {             /* dark behind the top bar, until the film slides under it */
+    .hero::before {             /* the page's colour behind the top bar, until the film slides under it */
         content: "";
         position: absolute;
         z-index: -1;
         inset: -72px calc(50% - 50vw) auto;
         height: 72px;
-        background: #0c0d0f;
+        background: var(--bg);
     }
 
     .hero-bg {

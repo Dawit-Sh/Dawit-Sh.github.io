@@ -87,10 +87,6 @@
     display: none;
 }
 
-[data-theme="light"] .hero[data-theme="dark"] .xm-aurora {
-    display: block;
-}
-
 .xm-aurora i {
     position: absolute;
     inset: 0;
@@ -139,7 +135,7 @@
     }
 }
 
-[data-theme="light"] .hero:not([data-theme]) .xm-frost {
+[data-theme="light"] .xm-frost {
     filter: drop-shadow(0 1px 0 rgba(58, 116, 172, .55));
 }
 

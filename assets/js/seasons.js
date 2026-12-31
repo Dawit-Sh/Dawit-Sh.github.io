@@ -7,7 +7,7 @@ const media = (q) => window.matchMedia(q).matches;
 const still = media('(prefers-reduced-motion: reduce)');
 const fine = media('(hover: hover) and (pointer: fine)');
 const isPhone = () => innerWidth <= 860;
-const isDark = (e = root) => !!e.closest('[data-theme="dark"]');   // the page, or the part of it that e is in: the first screen is dark in both themes
+const isDark = (e = root) => !!e.closest('[data-theme="dark"]');   // the page, or the part of it that e is in: some parts are dark in both themes
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
